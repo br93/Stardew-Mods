@@ -1,7 +1,7 @@
 {
   "Name": "Craftable (and drinkable) Stardrop Tea",
   "Author": "br93",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Description": "Craftable and drinkable stardrop tea, with a quest involving Old Master Cannoli",
   "UniqueID": "br93.StardropTea",
   "MinimumApiVersion": "3.13.0",
