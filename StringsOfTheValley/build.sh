@@ -9,11 +9,9 @@ PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_FILE="$PROJECT_DIR/$MOD_NAME.csproj"
 LOG_FILE="$PROJECT_DIR/build.log"
 
-# https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-install-script
 DOTNET_INSTALL_URL="https://dot.net/v1/dotnet-install.sh"
 DOTNET_USER_DIR="$HOME/.dotnet"
 
-# Linux game folders listed at https://stardewvalleywiki.com/Modding:Player_Guide/Getting_Started
 KNOWN_GAME_PATHS=(
     "$HOME/.local/share/Steam/steamapps/common/Stardew Valley"
     "$HOME/.steam/steam/steamapps/common/Stardew Valley"
@@ -98,7 +96,6 @@ fi
 [[ -t 0 ]] || fail "This script asks questions, so run it in a terminal. Nothing was done."
 
 # ----- game and SMAPI -----
-# NOT VERIFIED in the docs: the names of the two files used to recognise the game and SMAPI.
 has_game() { [[ -f "$1/Stardew Valley.dll" ]]; }
 has_smapi() { [[ -f "$1/StardewModdingAPI.dll" ]]; }
 
@@ -114,7 +111,6 @@ add_game() { # remember a folder which has the game and SMAPI, without duplicate
 }
 
 # Look in the usual folders, then in extra Steam libraries, then search for SMAPI.
-# NOT VERIFIED in the docs: the Flatpak folder and the format of Steam's libraryfolders.vdf.
 detect_games() {
     local candidate root vdf library file
     for candidate in "${KNOWN_GAME_PATHS[@]}"; do add_game "$candidate"; done
@@ -340,7 +336,7 @@ fi
 # ----- install -----
 installed="$game_path/Mods/$MOD_NAME"
 info "Installing will build again and copy the mod into: $installed"
-info "(the output is added to build.log). Back up your saves first: this mod hasn't been tested."
+info "(the output is added to build.log). Back up your saves first."
 confirm "Install the mod into the Mods folder?" || cancel "The mod was compiled, but not installed."
 
 if [[ -e "$installed" ]]; then

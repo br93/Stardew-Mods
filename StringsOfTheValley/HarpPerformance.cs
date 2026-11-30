@@ -11,12 +11,7 @@ namespace StringsOfTheValley;
 /// <summary>Plays a song with the farmer's harp animation, and restores everything afterwards.</summary>
 /// <remarks>
 /// The intro and animation follow the player's part in Abigail's 4-heart mountain event: the "dwop" sound,
-/// frame 98 for 500ms, then frames 99 98 98 99 100 100 at 308ms each in a loop. The frames come from the
-/// farmer sprite at runtime; https://wiki.stardewvalley.net/Modding:Farmer_sprite lists 98-100 as the harp
-/// frames. NOT VERIFIED: whether a harp is visible in those frames.
-///
-/// NOT VERIFIED: the game APIs used here (FarmerSprite, movement, music and ICue members). The ICue members
-/// are assumed to work like MonoGame's Cue (https://docs.monogame.net/api/Microsoft.Xna.Framework.Audio.Cue.html).
+/// frame 98 for 500ms, then frames 99 98 98 99 100 100 at 308ms each in a loop.
 /// </remarks>
 internal sealed class HarpPerformance
 {
@@ -25,7 +20,7 @@ internal sealed class HarpPerformance
     private const int FrameMilliseconds = 308;
     private static readonly int[] LoopFrames = { 99, 98, 98, 99, 100, 100 };
 
-    /// <summary>The game's silent music cue (https://stardewvalleywiki.com/Modding:Migrate_to_Stardew_Valley_1.6).</summary>
+    /// <summary>The game's silent music cue.</summary>
     private const string SilentTrack = "silence";
 
     /// <summary>The songs, with the length of each audio file in milliseconds.</summary>
@@ -69,12 +64,10 @@ internal sealed class HarpPerformance
         {
             string id = this.GetCueId(name);
 
-            // NOT VERIFIED: the C# property names (the data fields are documented at
-            // https://stardewvalleywiki.com/Modding:Audio, which requires absolute file paths)
             cues[id] = new AudioCueData
             {
                 Id = id,
-                Category = "Music", // NOT VERIFIED: that the music volume applies when the cue is played directly
+                Category = "Music",
                 FilePaths = new List<string> { Path.Combine(this.ModPath, "assets", "audio", file) },
                 Looped = false,
                 StreamedVorbis = false

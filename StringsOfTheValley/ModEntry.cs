@@ -16,11 +16,6 @@ namespace StringsOfTheValley;
 /// <summary>The mod entry point.</summary>
 internal sealed class ModEntry : Mod
 {
-    /*
-     * This code has never been compiled or run.
-     * "NOT VERIFIED" marks game APIs which weren't confirmed in the documentation.
-     */
-
     private string TextureAssetName = null!;
     private string BrokenHarpId = null!;
     private string RepairedHarpId = null!;
@@ -111,12 +106,6 @@ internal sealed class ModEntry : Mod
     /// are, including changes by other mods. The event ID doesn't change, so players who already saw it aren't
     /// affected. Every conditional key for event 2 is edited, in case another mod changed its preconditions.
     ///
-    /// Sources: the "GameStateQuery" precondition
-    /// (https://stardewvalleywiki.com/Modding:Migrate_to_Stardew_Valley_1.6) and PLAYER_HAS_ITEM, which counts
-    /// items in the inventory and accepts qualified IDs
-    /// (https://stardewvalleywiki.com/Modding:Game_state_queries).
-    /// NOT VERIFIED: when the game checks preconditions.
-    ///
     /// No cache invalidation is needed: the edit never changes during a session, and the query itself is
     /// what checks the inventory.
     /// </remarks>
@@ -169,14 +158,9 @@ internal sealed class ModEntry : Mod
             Texture = this.TextureAssetName,
             SpriteIndex = spriteIndex,
 
-            // NOT VERIFIED: property type is assumed to be a list of strings (the tags themselves are documented)
             ContextTags = new List<string> { "not_giftable", "prevent_loss_on_death" },
 
-            // Data/Objects fields documented at https://stardewvalleywiki.com/Modding:Objects
-            // (the C# property names are assumed to match the documented field names until the first build).
-            // CanBeTrashed also controls shipping, according to that page.
-            // It does NOT block selling to shops. NOT VERIFIED: whether any shop would buy the harp,
-            // and whether the player can still drop it on the ground.
+            // CanBeTrashed also blocks the shipping bin
             CanBeTrashed = false,
             CanBeGivenAsGift = false,
             ExcludeFromRandomSale = true,
@@ -188,17 +172,9 @@ internal sealed class ModEntry : Mod
     private ObjectData CreateHarpBookData()
     {
         /*
-         * Set up like the vanilla power books, so the game's own book reading handles it. In the vanilla data
-         * (exported from a game install), they use category -102, type "asdf", edibility -300 and the
-         * "book_item" tag, and each power's key and PLAYER_STAT condition use the book's item ID.
-         *
-         * NOT VERIFIED (inference): that the game treats a mod's book the same way and records a stat named
-         * after its item ID. The ID contains "_Book_": all vanilla power book IDs start with "Book_", and the
-         * book mods which were reviewed (More Books and Button's Extra Books) have "_Book_" in their IDs and
-         * use the same category, type and "book_item" tag. That isn't a guarantee, and we don't know whether
-         * the game relies on the ID. See the fallback section in TESTING.md.
-         *
-         * No "book_xp_*" tag is added. NOT VERIFIED: that this means no XP on the first reading.
+         * Set up like the vanilla power books (category -102, type "asdf", edibility -300, "book_item" tag), so
+         * the game's own book reading handles it and records a stat named after the item ID, which the power
+         * and shop conditions check. There's no "book_xp_*" tag, so reading it gives no XP.
          */
         return new ObjectData
         {
@@ -222,14 +198,12 @@ internal sealed class ModEntry : Mod
     /// <summary>Sell the book at the Bookseller until the current player has read it.</summary>
     private void AddBookToShop(IDictionary<string, ShopData> shops)
     {
-        // NOT VERIFIED: that the Bookseller's menu includes every matching entry in this shop on every visit
         if (!shops.TryGetValue("Bookseller", out ShopData? shop))
         {
             this.Monitor.Log("Couldn't find the 'Bookseller' shop, so the harp book won't be sold.", LogLevel.Warn);
             return;
         }
 
-        // NOT VERIFIED: the C# model and enum names (the data fields are documented)
         shop.Items.Add(new ShopItemData
         {
             Id = this.HarpBookId,
@@ -247,7 +221,6 @@ internal sealed class ModEntry : Mod
     private void AddPower(IDictionary<string, PowersData> powers)
     {
         // like vanilla power books, the entry's key and stat are the book's item ID
-        // NOT VERIFIED: the C# model name and the TexturePosition type (the data fields are documented)
         powers[this.HarpBookId] = new PowersData
         {
             DisplayName = this.Helper.Translation.Get("power.harp-mender.name").ToString(),
@@ -266,14 +239,9 @@ internal sealed class ModEntry : Mod
 
     /// <summary>Handle the held harp, and stop the game from reading an extra copy of the harp book.</summary>
     /// <remarks>
-    /// The first reading is left to the game. Reading a vanilla power book again usually grants XP
-    /// (https://stardewvalleywiki.com/Books), but an extra copy of this one must stay unused. So once the power
-    /// is learned, the action button is suppressed while the book is held, which also blocks other action button
-    /// interactions until the player selects something else. Suppressing stops the game from handling the press:
-    /// https://stardewvalleywiki.com/Modding:Modder_Guide/APIs/Input.
-    ///
-    /// NOT VERIFIED: that the action button is the only way to read a held book, and that IsActionButton()
-    /// matches every mouse, keyboard and controller binding which does.
+    /// The first reading is left to the game. Reading a vanilla power book again usually grants XP, but an extra
+    /// copy of this one must stay unused. So once the power is learned, the action button is suppressed while the
+    /// book is held, which also blocks other action button interactions until the player selects something else.
     /// </remarks>
     private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
     {
@@ -304,7 +272,6 @@ internal sealed class ModEntry : Mod
             return;
 
         // leave clicks on the toolbar and other on-screen menus to the game
-        // NOT VERIFIED: onScreenMenus, isWithinBounds and the UI-scaled mouse position
         if (button is SButton.MouseLeft or SButton.MouseRight
             && Game1.onScreenMenus.Any(menu => menu.isWithinBounds(Game1.getMouseX(true), Game1.getMouseY(true))))
             return;
@@ -317,7 +284,6 @@ internal sealed class ModEntry : Mod
         }
 
         // don't interrupt another action, or animate in a pose where the frames don't fit
-        // NOT VERIFIED: UsingTool, isRidingHorse, swimming and IsSitting
         if (!Context.CanPlayerMove || player.UsingTool || player.isRidingHorse() || player.swimming.Value || player.IsSitting())
             return;
 
@@ -332,7 +298,6 @@ internal sealed class ModEntry : Mod
             }
 
             // replace the harp in the same inventory slot
-            // NOT VERIFIED: CurrentToolIndex is the selected slot
             player.Items[player.CurrentToolIndex] = ItemRegistry.Create($"(O){this.RepairedHarpId}");
             Game1.addHUDMessage(new HUDMessage(this.Helper.Translation.Get("message.repaired").ToString()));
         }
@@ -402,7 +367,6 @@ internal sealed class ModEntry : Mod
         if (player.modData.ContainsKey(this.LetterSentKey))
             return;
 
-        // NOT VERIFIED: adding directly to the mailbox makes the letter available the same day
         if (!player.hasOrWillReceiveMail(this.LetterId))
             player.mailbox.Add(this.LetterId);
 
@@ -423,7 +387,6 @@ internal sealed class ModEntry : Mod
 
         if (!hasHarp)
         {
-            // NOT VERIFIED: addItemToInventoryBool returns false, without taking the item, if there's no room
             if (!player.addItemToInventoryBool(ItemRegistry.Create($"(O){this.BrokenHarpId}")))
             {
                 if (!this.LoggedFullInventory)

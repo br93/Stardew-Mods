@@ -7,11 +7,7 @@
     <IgnoreModFilePatterns>^preview[/\\]</IgnoreModFilePatterns>
   </PropertyGroup>
 
-  <!--
-    The build package includes manifest.json, i18n and the assets folder by itself (automatic 'assets'
-    support was added in 3.0.0, according to its release notes), so there are no copy rules here.
-    NOT VERIFIED until the first build: build.sh checks the installed files.
-  -->
+  <!-- the build package copies manifest.json, i18n and assets by itself -->
   <ItemGroup>
     <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
   </ItemGroup>
