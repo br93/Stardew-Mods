@@ -1,0 +1,10 @@
+{
+  "Name": "Strings of the Valley",
+  "Author": "br93",
+  "Version": "0.1.0",
+  "Description": "Adds a playable harp: repair it with a new special power, play three original songs, and unlock Abigail's duet.",
+  "UniqueID": "br93.StringsOfTheValley",
+  "EntryDll": "StringsOfTheValley.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": []
+}
