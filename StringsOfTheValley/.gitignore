@@ -1,0 +1,8 @@
+bin/
+obj/
+*.log
+*.zip
+.vs/
+.idea/
+*.user
+/config.json
