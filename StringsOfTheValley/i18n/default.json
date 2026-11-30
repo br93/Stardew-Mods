@@ -1,0 +1,19 @@
+{
+  "mail.joja-apology.text": "Dear @,^^JojaMart regrets to inform you that your harp was damaged while in our care.^^We apologize for any inconvenience. Repairs are not covered by your Joja membership, coupon, or good intentions.^^Thank you for choosing Joja.^^- Joja Customer Satisfaction Team",
+  "mail.joja-apology.title": "Joja Apology",
+
+  "item.broken-harp.name": "Broken Harp",
+  "item.broken-harp.description": "Its frame is cracked and its strings have come loose. Someone who knows how could bring it back to life.",
+  "item.repaired-harp.name": "Repaired Harp",
+  "item.repaired-harp.description": "Good as new. Use it to play a song.",
+
+  "item.harp-book.name": "The Art of Harp Mending",
+  "item.harp-book.description": "A well-worn guide to mending frames and restringing harps.",
+
+  "power.harp-mender.name": "Harp Mender",
+  "power.harp-mender.description": "You know how to repair your broken harp.",
+
+  "message.cannot-repair": "The harp is broken. You don't know how to fix it yet.",
+  "message.learned": "You learned how to mend a harp!",
+  "message.repaired": "You carefully repaired the harp."
+}
