@@ -175,7 +175,7 @@ ends with `GameStateQuery PLAYER_HAS_ITEM Current (O)br93.StringsOfTheValley_Rep
 
 ## Installed files
 
-Build with `./build.sh --game-path "/path/to/Stardew Valley"` so the script checks them. There should be no
+Build with `bash build.sh` and answer its questions; after installing, it checks them. There should be no
 `preview` folder.
 
 After the first build, check that the installed mod folder contains `manifest.json`, the DLL,
