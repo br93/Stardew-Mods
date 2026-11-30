@@ -3,14 +3,15 @@
 A Stardew Valley mod: repair your harp with a new special power, play three original songs, and unlock
 Abigail's duet.
 
-## Status: untested
+## Status
 
-**This mod has never been compiled or run.** The code was written without access to the game, SMAPI or a .NET
-SDK. Expect possible build errors and bugs. Many game APIs are marked `NOT VERIFIED` in the code.
+Version 0.1.0 was built with the .NET 6 SDK and tested in game on Linux by the author (Stardew Valley 1.6.15,
+SMAPI 4.5.2). The tests reported passed; see `TESTING.md` for what was covered. This doesn't cover other
+systems or every setup.
 
-Use a new save or a copy of your save, and back up your saves first.
+Back up your saves before installing.
 
-## Features (intended)
+## Features
 
 - A Broken Harp is added to your inventory, once, and a letter from Joja arrives in your mailbox. This also
   works with existing saves. If your inventory is full, free a slot (the notice is only in the SMAPI console).
@@ -77,8 +78,11 @@ The script also turns off .NET usage data (`DOTNET_CLI_TELEMETRY_OPTOUT=1`) for 
 | `bash build.sh --no-dotnet-install` | Never offers to download or install .NET. |
 | `bash build.sh --help` | Shows the options. |
 
-Detection through Flatpak and extra Steam libraries is untested. To remove an SDK installed by the script, delete
+Detection through extra Steam libraries is untested. To remove an SDK installed by the script, delete
 the files it added in `~/.dotnet` (delete the whole folder only if you don't use it for anything else).
+
+With the .NET 6 SDK, the build shows warning `CS9057`: the analyzer in the build package needs a newer compiler,
+so its extra code checks aren't expected to run. The mod built and loaded with this warning.
 
 If the build fails, the full output is in `build.log`. It may contain paths with your user name, so review it
 before sharing it.
@@ -97,20 +101,13 @@ Keep a backup of the save from before you installed the mod.
 
 ## Known limitations and risks
 
-- Nothing has been tested in game. In particular: whether the game reads the new book like a vanilla one
-  (it could use up the book without giving the power), whether reading it gives XP or shows another message,
-  and whether movement, animation and music are restored after playing. If your character stays stuck, close
-  the game without saving.
-- The farmer animation uses the game's own frames from Abigail's event. NOT VERIFIED: whether a harp is
-  visible in them.
-- The harps are set so they can't be trashed, shipped or gifted. This doesn't block selling them to a shop,
-  and dropping them hasn't been checked. A lost harp isn't replaced.
-- The songs were made as loops but play once, so you may hear leftovers at the start or a sudden ending.
-- Single-player only was considered. Multiplayer and split-screen are untested.
-- Windows, macOS, Steam Deck and Android are untested. `build.sh` is meant for Linux. Building
-  with a Flatpak installation of Steam is untested.
-- Compatibility with other mods is untested, especially mods which change the Bookseller, music, books or
-  Abigail's events.
+- A lost harp isn't replaced. Losing it wasn't possible in the ways tested (see `TESTING.md`), which may not
+  cover every shop or action.
+- While you hold an extra copy of the book, the action button is blocked.
+- Tested single-player only. Multiplayer and split-screen are untested.
+- Windows, macOS, Steam Deck and Android are untested. `build.sh` is meant for Linux.
+- Compatibility was only checked with the mods the author tried for Abigail's event. Other mods, especially ones
+  which change the Bookseller, music or books, may conflict.
 - All in-game text is in English.
 
 ## Credits

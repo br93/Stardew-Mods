@@ -1,6 +1,24 @@
 # Testing
 
-Nothing here has been run yet: the mod has never been compiled or tested in game.
+## Results (version 0.1.0)
+
+Reported by the author on Linux (.NET 6 SDK, Stardew Valley 1.6.15, SMAPI 4.5.2). Results were reported by test
+group, so not every row in the tables below was confirmed one by one. The tables remain the checklist for
+retesting after changes.
+
+| Area | Result |
+|---|---|
+| Build, install and loading in SMAPI | Passed (with warning `CS9057`) |
+| Harp delivery, Joja letter (new and existing save, full inventory) | Passed; one letter only (an unread one stays in the mailbox) |
+| Book reading, Harp Mender power, message, no XP, reload and save switching | Passed |
+| Extra copy of the book | Passed |
+| Repair, playing, animation with harp, music, stopping | Passed |
+| Three songs, interruptions, cases where the harp must not play | Passed |
+| Harp protection: trash, shipping bin, gifting, selling, dropping, mine defeat, chest | Passed |
+| Bookseller stock and price, including a real visit | Passed |
+| Abigail's event: blocked and allowed cases, and extra cases | Passed |
+| Appearance, keyboard and controller | Passed |
+| Other mods which edit Abigail's event | Passed (mod names and versions not recorded) |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
 
@@ -17,29 +35,29 @@ Use a **new save or a copy of a save**. Never test on your only copy.
 ## Harp protection
 
 To get the Repaired Harp without repairing the broken one, use the SMAPI console command
-`player_add (O)br93.StringsOfTheValley_RepairedHarp` (NOT VERIFIED: command syntax).
+`player_add (O)br93.StringsOfTheValley_RepairedHarp`.
 
 Repeat every step with **both** harps.
 
-| Step | Expected result | Confidence |
-|---|---|---|
-| Drag the harp to the trash can | Not allowed. | Documented (`CanBeTrashed`), untested |
-| Put it in the shipping bin, including with the inventory shortcut | Not allowed. | Documented (`CanBeTrashed`), untested |
-| Offer it to an NPC | Not accepted as a gift. | Documented (`CanBeGivenAsGift`), untested |
-| Try to sell it at several shops (e.g. Pierre, Willy, Clint, Marnie, Robin, the Adventurer's Guild, the Bookseller) | No shop buys it. | NOT VERIFIED (`CanBeTrashed` doesn't block shop selling) |
-| Drag it outside the inventory menu to drop it | It can't be dropped, or can be picked up again. | NOT VERIFIED |
-| Store it in a chest, sleep, reload, and take it out | It's still there, and no new harp is delivered. | Untested |
-| Pass out or die in the mines | The harp isn't lost. | Documented tag (`prevent_loss_on_death`), untested |
+| Step | Expected result |
+|---|---|
+| Drag the harp to the trash can | Not allowed. |
+| Put it in the shipping bin, including with the inventory shortcut | Not allowed. |
+| Offer it to an NPC | Not accepted as a gift. |
+| Try to sell it at several shops (e.g. Pierre, Willy, Clint, Marnie, Robin, the Adventurer's Guild, the Bookseller) | No shop buys it. |
+| Drag it outside the inventory menu to drop it | It can't be dropped, or can be picked up again. |
+| Store it in a chest, sleep, reload, and take it out | It's still there, and no new harp is delivered. |
+| Pass out or die in the mines | The harp isn't lost. |
 
 Record which shops or actions allow losing the harp. The mod doesn't replace a lost harp.
 
 ## Harp book and Harp Mender power
 
-The book is set up like a vanilla power book, so the **game** is expected to read it. That's an inference from
-the vanilla data and hasn't been tested. The mod only blocks extra copies and shows its message.
+The book is set up like a vanilla power book, so the **game** reads it. The mod only blocks extra copies and shows
+its message.
 
 To get the book without waiting for the Bookseller, use the SMAPI console command
-`player_add (O)br93.StringsOfTheValley_Book_HarpMender` (NOT VERIFIED: command syntax).
+`player_add (O)br93.StringsOfTheValley_Book_HarpMender`.
 Test the shop too: visit the Bookseller on the days the in-game calendar shows him.
 
 Before the first reading, **write down the level and XP of every skill** (or compare with a copy of the save).
@@ -89,9 +107,8 @@ and the book is still sold; the game shows an error; or the reading gives unwant
 1. Stop testing on that save, and don't keep the result by sleeping.
 2. Save the SMAPI log, and write down the input used and what happened (item count, XP, messages, Powers tab,
    shop).
-3. Report it before changing the code. The cause may be that the game records another stat, or treats vanilla
-   book IDs (which start with `Book_`) differently; neither is verified. Our ID contains `_Book_`, like the
-   reviewed book mods, which isn't a guarantee.
+3. Report it before changing the code. A possible cause is that the game records another stat, or treats vanilla
+   book IDs (which start with `Book_`) differently.
 4. Possible fallback, which needs approval first: go back to the mod's own reading. On the action button,
    suppress the press, increment the stat named after the book's item ID, use up one copy and show the message.
    This keeps the shop and power conditions, but doesn't give the vanilla animation or interaction.
@@ -170,7 +187,7 @@ Meet all the other conditions in every row.
 | Skip the event | Same checks as after watching it. |
 | Check the SMAPI log (trace messages) | "Added the Repaired Harp requirement" appears and there's no warning about event 2. |
 
-`patch export Data/Events/Mountain` (Content Patcher, NOT VERIFIED) can be used to check that the event 2 key
+`patch export Data/Events/Mountain` (Content Patcher) can be used to check that the event 2 key
 ends with `GameStateQuery PLAYER_HAS_ITEM Current (O)br93.StringsOfTheValley_RepairedHarp`.
 
 ## Installed files
