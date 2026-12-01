@@ -1,0 +1,6 @@
+# build output
+bin/
+obj/
+
+# log written by build.sh
+build.log
