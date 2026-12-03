@@ -1,0 +1,10 @@
+{
+  "Name": "Moonlit Confections",
+  "Author": "br93",
+  "Version": "0.1.0",
+  "Description": "A mysterious chocolatier guides you in turning Sweet Gem Berries into extraordinary chocolates.",
+  "UniqueID": "br93.MoonlitConfections",
+  "EntryDll": "MoonlitConfections.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": []
+}

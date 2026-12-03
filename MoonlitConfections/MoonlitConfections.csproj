@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <!-- never deploy or zip the art drafts -->
+    <IgnoreModFilePatterns>^preview[/\\]</IgnoreModFilePatterns>
+  </PropertyGroup>
+
+  <!-- the build package copies manifest.json, i18n and assets by itself -->
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+</Project>
