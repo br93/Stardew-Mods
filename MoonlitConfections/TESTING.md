@@ -16,7 +16,8 @@ retesting after changes.
 | Berries which must not send the letter (bought, received, from a chest) | Not tested |
 | Gem Cocoa item | Passed |
 | Spirit Roaster machine | Passed |
-| Spirit Roaster crafting recipe | Not tested |
+| Spirit Roaster crafting recipe | Passed |
+| Second letter and recipe from the letter | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -31,6 +32,8 @@ inside names need the quotes shown.
 |---|---|
 | `debug mailForTomorrow br93.MoonlitConfections_Invitation` | Sends the invitation letter the next morning. |
 | `debug seenmail br93.MoonlitConfections_Invitation false` | Marks the invitation as not received, so it can be received again. |
+| `debug seenmail br93.MoonlitConfections_Invitation` | Marks the invitation as already read, which schedules the second letter for the next morning. |
+| `debug seenmail br93.MoonlitConfections_RoasterLetter false` | Marks the second letter as not received, so it can be received again. |
 | `world_setseason fall` | Sets the season to fall, when Sweet Gem Berries grow. |
 | `player_add name "Rare Seed"` | Gives the seed which grows Sweet Gem Berries. |
 | `debug growcrops 24` | Grows the crops 24 days, enough for a Sweet Gem Berry. |
@@ -113,9 +116,25 @@ To get the machine and berries, use the SMAPI console commands
 | Put in berries with a full inventory | The game's usual full inventory message appears and nothing is lost. |
 | Pick up the machine while it works, or sleep, quit and reload | It keeps its state and the right sprite. |
 
+## Second letter
+
+The second letter, *A Question of Warmth*, arrives the morning after the invitation was read, with the Spirit
+Roaster recipe attached. Use a save where neither letter was received, or reset them with
+`debug seenmail ... false` (see the commands above).
+
+| Step | Expected result |
+|---|---|
+| Receive the invitation but don't open it, then sleep | No second letter yet. |
+| Open the invitation, then sleep | The second letter arrives the next morning, once. |
+| Open the second letter | Same purple paper, readable white text, the title "A Question of Warmth" and the Spirit Roaster recipe attached. |
+| Close the letter | The recipe is learned and appears in the crafting menu. |
+| Sleep again | No third letter. |
+| Update the mod on a save that already read the invitation (or use `debug seenmail br93.MoonlitConfections_Invitation`), then sleep | The second letter arrives the next morning. |
+| Check the letter collection | The title "A Question of Warmth" is listed and the letter can be read again. |
+
 ## Spirit Roaster recipe
 
-The recipe isn't learned by itself yet. To learn it, use the SMAPI console command
+The recipe is learned from the second letter (see below). To learn it faster, use the SMAPI console command
 `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster`.
 
 | Step | Expected result |

@@ -26,8 +26,12 @@ Back up your saves before installing.
   not edible. There's no way to make it yet, so it can only be added with a console command (see `TESTING.md`).
 - **Spirit Roaster.** An iron cauldron with a violet flame. Put in 1 Sweet Gem Berry and it makes 5 Gem Cocoa in
   two days. It works indoors and outdoors, takes one berry at a time and ignores anything else. The berry's
-  quality doesn't matter. It's crafted from 10 Hardwood, 5 Iron Bar, 5 Coal and 1 Refined Quartz, but there's no way to learn the recipe
-  yet, so for now both the recipe and the machine can only be added with console commands (see `TESTING.md`). Nothing else in the mod is available yet.
+  quality doesn't matter.
+  - It's crafted from 10 Hardwood, 5 Iron Bar, 5 Coal and 1 Refined Quartz.
+  - The recipe comes in a second letter from the ghost, *A Question of Warmth*, which arrives the morning after
+    you read the invitation. If you had already read the invitation before updating the mod, it arrives the
+    next morning.
+  - Nothing else in the mod is available yet.
 
 ## Requirements
 

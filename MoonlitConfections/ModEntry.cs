@@ -39,6 +39,9 @@ internal sealed class ModEntry : Mod
     /// <summary>The mail ID of the ghost's invitation letter.</summary>
     private string InvitationLetterId = null!;
 
+    /// <summary>The mail ID of the ghost's second letter, which teaches the Spirit Roaster recipe.</summary>
+    private string RoasterLetterId = null!;
+
     /// <summary>The location and tile of a ripe Sweet Gem Berry the player just tried to harvest, if any.</summary>
     private (GameLocation Location, Vector2 Tile)? PendingHarvest;
 
@@ -54,11 +57,13 @@ internal sealed class ModEntry : Mod
         this.MachinesTextureAsset = $"Mods/{modId}/Machines";
         this.SpiritRoasterId = $"{modId}_SpiritRoaster";
         this.InvitationLetterId = $"{modId}_Invitation";
+        this.RoasterLetterId = $"{modId}_RoasterLetter";
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
         helper.Events.Input.ButtonPressed += this.OnButtonPressed;
         helper.Events.Player.InventoryChanged += this.OnInventoryChanged;
         helper.Events.GameLoop.SaveLoaded += this.OnSaveLoaded;
+        helper.Events.GameLoop.DayEnding += this.OnDayEnding;
     }
 
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
@@ -99,12 +104,23 @@ internal sealed class ModEntry : Mod
             e.Edit(asset =>
             {
                 // format: <letter text>[#]<letter title>, where ^ is a line break and @ is the player name
-                string text = this.Helper.Translation.Get("mail.invitation.text");
-                string title = this.Helper.Translation.Get("mail.invitation.title");
-                asset.AsDictionary<string, string>().Data[this.InvitationLetterId] =
-                    $"[letterbg {this.LetterBackgroundAsset} 0][textcolor white]{text}[#]{title}";
+                var mail = asset.AsDictionary<string, string>().Data;
+                string style = $"[letterbg {this.LetterBackgroundAsset} 0][textcolor white]";
+
+                mail[this.InvitationLetterId] = $"{style}{this.Helper.Translation.Get("mail.invitation.text")}[#]{this.Helper.Translation.Get("mail.invitation.title")}";
+
+                // %item craftingRecipe attaches the recipe, which the player learns when closing the letter
+                mail[this.RoasterLetterId] = $"{style}{this.Helper.Translation.Get("mail.roaster.text")}%item craftingRecipe {this.SpiritRoasterId} %%[#]{this.Helper.Translation.Get("mail.roaster.title")}";
             });
         }
+    }
+
+    /// <summary>Schedule the second letter for the morning after the player has read the invitation.</summary>
+    private void OnDayEnding(object? sender, DayEndingEventArgs e)
+    {
+        Farmer player = Game1.player;
+        if (player.mailReceived.Contains(this.InvitationLetterId) && !player.hasOrWillReceiveMail(this.RoasterLetterId))
+            player.mailForTomorrow.Add(this.RoasterLetterId);
     }
 
     private void OnSaveLoaded(object? sender, SaveLoadedEventArgs e)
