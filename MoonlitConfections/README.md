@@ -24,7 +24,10 @@ Back up your saves before installing.
   - The letter is only an invitation for now.
 - **Gem Cocoa.** The base ingredient of the chocolates: an orange cocoa pod with a violet stripe, worth 500g and
   not edible. There's no way to make it yet, so it can only be added with a console command (see `TESTING.md`).
-  Nothing else in the mod is available yet.
+- **Spirit Roaster.** An iron cauldron with a violet flame. Put in 1 Sweet Gem Berry and it makes 5 Gem Cocoa in
+  two days. It works indoors and outdoors, takes one berry at a time and ignores anything else. The berry's
+  quality doesn't matter. There's no way to craft it yet, so it can only be added with a console command (see
+  `TESTING.md`). Nothing else in the mod is available yet.
 
 ## Requirements
 

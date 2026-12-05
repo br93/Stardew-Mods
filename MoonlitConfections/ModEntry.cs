@@ -5,6 +5,8 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.GameData.BigCraftables;
+using StardewValley.GameData.Machines;
 using StardewValley.GameData.Objects;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
@@ -25,6 +27,12 @@ internal sealed class ModEntry : Mod
     /// <summary>The asset name of the sprite sheet with the mod's items.</summary>
     private string ItemsTextureAsset = null!;
 
+    /// <summary>The asset name of the sprite sheet with the mod's machines.</summary>
+    private string MachinesTextureAsset = null!;
+
+    /// <summary>The item ID of the Spirit Roaster, the machine which roasts Sweet Gem Berries.</summary>
+    private string SpiritRoasterId = null!;
+
     /// <summary>The item ID of the Gem Cocoa, made by roasting Sweet Gem Berries.</summary>
     private string GemCocoaId = null!;
 
@@ -43,6 +51,8 @@ internal sealed class ModEntry : Mod
         this.LetterBackgroundAsset = $"Mods/{modId}/LetterBackground";
         this.ItemsTextureAsset = $"Mods/{modId}/Items";
         this.GemCocoaId = $"{modId}_GemCocoa";
+        this.MachinesTextureAsset = $"Mods/{modId}/Machines";
+        this.SpiritRoasterId = $"{modId}_SpiritRoaster";
         this.InvitationLetterId = $"{modId}_Invitation";
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -64,6 +74,18 @@ internal sealed class ModEntry : Mod
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Objects"))
         {
             e.Edit(asset => asset.AsDictionary<string, ObjectData>().Data[this.GemCocoaId] = this.CreateGemCocoaData());
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo(this.MachinesTextureAsset))
+        {
+            e.LoadFromModFile<Texture2D>("assets/roaster.png", AssetLoadPriority.Medium);
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/BigCraftables"))
+        {
+            e.Edit(asset => asset.AsDictionary<string, BigCraftableData>().Data[this.SpiritRoasterId] = this.CreateSpiritRoasterData());
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/Machines"))
+        {
+            e.Edit(asset => asset.AsDictionary<string, MachineData>().Data[$"(BC){this.SpiritRoasterId}"] = this.CreateSpiritRoasterMachine());
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/mail"))
         {
@@ -149,6 +171,61 @@ internal sealed class ModEntry : Mod
             // keeps it out of random shops and out of the Perfection shipping list
             ExcludeFromRandomSale = true,
             ExcludeFromShippingCollection = true
+        };
+    }
+
+    /// <summary>Get the item data for the Spirit Roaster.</summary>
+    private BigCraftableData CreateSpiritRoasterData()
+    {
+        return new BigCraftableData
+        {
+            Name = this.SpiritRoasterId,
+            DisplayName = this.Helper.Translation.Get("item.spirit-roaster.name").ToString(),
+            Description = this.Helper.Translation.Get("item.spirit-roaster.description").ToString(),
+            Price = 0,
+            Fragility = 0,
+            CanBePlacedIndoors = true,
+            CanBePlacedOutdoors = true,
+            Texture = this.MachinesTextureAsset,
+            SpriteIndex = 0
+        };
+    }
+
+    /// <summary>Get the machine rules for the Spirit Roaster: 1 Sweet Gem Berry becomes 5 Gem Cocoa in 2 days.</summary>
+    private MachineData CreateSpiritRoasterMachine()
+    {
+        return new MachineData
+        {
+            // the second sprite shows the cauldron lit while it works
+            ShowNextIndexWhileWorking = true,
+            OutputRules = new List<MachineOutputRule>
+            {
+                new MachineOutputRule
+                {
+                    Id = "RoastSweetGemBerry",
+                    DaysUntilReady = 2,
+                    Triggers = new List<MachineOutputTriggerRule>
+                    {
+                        new MachineOutputTriggerRule
+                        {
+                            Id = "SweetGemBerry",
+                            RequiredItemId = SweetGemBerryQualifiedId,
+                            RequiredCount = 1
+                        }
+                    },
+                    OutputItem = new List<MachineItemOutput>
+                    {
+                        new MachineItemOutput
+                        {
+                            Id = "GemCocoa",
+                            ItemId = $"(O){this.GemCocoaId}",
+                            MinStack = 5,
+                            MaxStack = 5,
+                            Quality = 0 // the quality of the berry has no effect
+                        }
+                    }
+                }
+            }
         };
     }
 

@@ -15,6 +15,7 @@ retesting after changes.
 | Garden pot harvest | Not tested |
 | Berries which must not send the letter (bought, received, from a chest) | Not tested |
 | Gem Cocoa item | Not tested |
+| Spirit Roaster machine | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -70,6 +71,23 @@ To get the item, use the SMAPI console command `player_add (O)br93.MoonlitConfec
 | Sell it in the shipping bin or at a shop | 500g each. With the Artisan profession the price stays 500g. |
 | Check the collections tab | It isn't listed in the shipping collection. |
 | Store it in a chest, sleep, reload | The item is still there with the same image and text. |
+
+## Spirit Roaster
+
+To get the machine and berries, use the SMAPI console commands
+`player_add (BC)br93.MoonlitConfections_SpiritRoaster` and `player_add name "Sweet Gem Berry" 5`.
+
+| Step | Expected result |
+|---|---|
+| Check the machine in the inventory and place it on the farm | Iron cauldron on a stone base, with a gold moon, and the right name and description. |
+| Place another one indoors, in a building | It can be placed indoors too. |
+| Put in one Sweet Gem Berry | One berry is used and the cauldron shows the lit frame (violet flame). |
+| Put in another item (e.g. a Parsnip, a Sweet Gem Berry already inside) | Nothing happens and nothing is used. |
+| Sleep one night | It's still working. |
+| Sleep a second night | The cauldron is ready with the item bubble. Collecting gives 5 Gem Cocoa, normal quality, and the cauldron returns to the idle frame. |
+| Repeat with silver, gold and iridium berries | Always 5 normal Gem Cocoa. |
+| Put in berries with a full inventory | The game's usual full inventory message appears and nothing is lost. |
+| Pick up the machine while it works, or sleep, quit and reload | It keeps its state and the right sprite. |
 
 ## Memory
 
