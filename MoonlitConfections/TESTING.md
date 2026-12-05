@@ -14,8 +14,8 @@ retesting after changes.
 | Smaller stationery texture (320x204) | Passed |
 | Garden pot harvest | Not tested |
 | Berries which must not send the letter (bought, received, from a chest) | Not tested |
-| Gem Cocoa item | Not tested |
-| Spirit Roaster machine | Not tested |
+| Gem Cocoa item | Passed |
+| Spirit Roaster machine | Passed |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
