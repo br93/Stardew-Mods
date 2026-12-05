@@ -1,0 +1,64 @@
+# Testing
+
+## Results (version 0.1.0)
+
+Reported by the author on Linux (.NET 6 SDK, Stardew Valley 1.6.15, SMAPI 4.5.2). Results were reported by test
+group, so not every row in the tables below was confirmed one by one. The tables remain the checklist for
+retesting after changes.
+
+| Area | Result |
+|---|---|
+| Build, install and loading in SMAPI | Passed (with warning `CS9057`) |
+| Letter stationery, text and title, delivered with the console command | Passed |
+| Letter after harvesting a Sweet Gem Berry | Passed |
+| Smaller stationery texture (320x204) | Passed |
+| Garden pot harvest | Not tested |
+| Berries which must not send the letter (bought, received, from a chest) | Not tested |
+| Memory use | Not measured |
+
+Use a **new save or a copy of a save**. Never test on your only copy.
+
+## Letter stationery and text
+
+To receive the letter without harvesting, use the SMAPI console commands (with a save loaded):
+
+```
+debug seenmail br93.MoonlitConfections_Invitation false
+debug mailForTomorrow br93.MoonlitConfections_Invitation
+```
+
+The first command allows the letter to be received again. Sleep, then open the mailbox.
+
+| Step | Expected result |
+|---|---|
+| Open the letter | Purple night paper with a gold frame and a small gold moon at the top right. |
+| Read the text | White, readable, inside the paper. Line breaks and the player name display correctly. |
+| Check the signature | The dash before "A friend who still remembers the taste" displays correctly. |
+| Open the letter collection | The title "A Sweet Invitation" is listed and the letter can be read again. |
+
+## First harvest
+
+To get a ripe berry quickly, use the SMAPI console commands on a copy of the save:
+
+```
+world_setseason fall
+player_add name "Rare Seed"
+debug growcrops 24
+```
+
+Plant the seed in tilled soil, water it, then run `debug growcrops 24`. First run
+`debug seenmail br93.MoonlitConfections_Invitation false` if the save already got the letter.
+
+| Step | Expected result |
+|---|---|
+| Harvest the berry with the action button (right-click on PC) | The letter arrives in the mailbox the next morning, once. |
+| Harvest another berry later | No second letter. |
+| Harvest a berry in a garden pot | The letter arrives. |
+| Buy or receive a berry, or take one from a chest, with no letter received | No letter. |
+| Let Junimos harvest the berry | No letter (known limitation). |
+| Quit and reload after the harvest, before sleeping | The letter still arrives the next morning. |
+
+## Memory
+
+The mod must run on a computer with 1 GB of RAM in total. For each feature, compare the memory used by the game
+with and without the mod, and record both numbers here.
