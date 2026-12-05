@@ -1,17 +1,33 @@
+using System.Linq;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
+using StardewValley;
+using StardewValley.Objects;
+using StardewValley.TerrainFeatures;
 
 namespace MoonlitConfections;
 
 /// <summary>The mod entry point.</summary>
 internal sealed class ModEntry : Mod
 {
+    private const string SweetGemBerryQualifiedId = "(O)417";
+
+    /// <summary>How many ticks after pressing the action button a harvest still counts.</summary>
+    private const int HarvestWindowTicks = 30;
+
     /// <summary>The asset name of the ghost's letter stationery, used by letters as [letterbg &lt;name&gt; 0].</summary>
     private string LetterBackgroundAsset = null!;
 
     /// <summary>The mail ID of the ghost's invitation letter.</summary>
     private string InvitationLetterId = null!;
+
+    /// <summary>The location and tile of a ripe Sweet Gem Berry the player just tried to harvest, if any.</summary>
+    private (GameLocation Location, Vector2 Tile)? PendingHarvest;
+
+    /// <summary>The tick when the pending harvest was noted.</summary>
+    private int PendingHarvestTick;
 
     public override void Entry(IModHelper helper)
     {
@@ -20,6 +36,9 @@ internal sealed class ModEntry : Mod
         this.InvitationLetterId = $"{modId}_Invitation";
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
+        helper.Events.Input.ButtonPressed += this.OnButtonPressed;
+        helper.Events.Player.InventoryChanged += this.OnInventoryChanged;
+        helper.Events.GameLoop.SaveLoaded += this.OnSaveLoaded;
     }
 
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
@@ -39,5 +58,73 @@ internal sealed class ModEntry : Mod
                     $"[letterbg {this.LetterBackgroundAsset} 0][textcolor white]{text}[#]{title}";
             });
         }
+    }
+
+    private void OnSaveLoaded(object? sender, SaveLoadedEventArgs e)
+    {
+        this.PendingHarvest = null;
+    }
+
+    /// <summary>Note the ripe Sweet Gem Berry under the cursor when the player presses the action button.</summary>
+    private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
+    {
+        if (!Context.IsWorldReady || !Context.IsPlayerFree || !e.Button.IsActionButton())
+            return;
+
+        if (Game1.player.hasOrWillReceiveMail(this.InvitationLetterId))
+            return;
+
+        HoeDirt? dirt = this.GetDirt(Game1.currentLocation, e.Cursor.GrabTile);
+        if (dirt?.crop is not null && dirt.readyForHarvest() && this.IsSweetGemBerry(dirt.crop))
+        {
+            this.PendingHarvest = (Game1.currentLocation, e.Cursor.GrabTile);
+            this.PendingHarvestTick = Game1.ticks;
+        }
+    }
+
+    /// <summary>Send the letter when a Sweet Gem Berry enters the inventory from the crop the player just harvested.</summary>
+    private void OnInventoryChanged(object? sender, InventoryChangedEventArgs e)
+    {
+        if (!e.IsLocalPlayer || this.PendingHarvest is not { } pending)
+            return;
+
+        if (Game1.ticks - this.PendingHarvestTick > HarvestWindowTicks)
+        {
+            this.PendingHarvest = null;
+            return;
+        }
+
+        bool gotBerry = e.Added.Any(item => item.QualifiedItemId == SweetGemBerryQualifiedId)
+            || e.QuantityChanged.Any(change => change.Item.QualifiedItemId == SweetGemBerryQualifiedId && change.NewSize > change.OldSize);
+        if (!gotBerry)
+            return;
+
+        // the crop must be gone or no longer ripe, which tells a harvest from a berry found elsewhere
+        HoeDirt? dirt = this.GetDirt(pending.Location, pending.Tile);
+        if (dirt?.crop is not null && dirt.readyForHarvest())
+            return;
+
+        this.PendingHarvest = null;
+        Farmer player = Game1.player;
+        if (!player.hasOrWillReceiveMail(this.InvitationLetterId))
+        {
+            player.mailForTomorrow.Add(this.InvitationLetterId);
+            this.Monitor.Log("First Sweet Gem Berry harvest: the invitation letter arrives tomorrow.", LogLevel.Trace);
+        }
+    }
+
+    private bool IsSweetGemBerry(Crop crop)
+    {
+        return ItemRegistry.QualifyItemId(crop.indexOfHarvest.Value) == SweetGemBerryQualifiedId;
+    }
+
+    /// <summary>The tilled soil at a tile, in the ground or in a garden pot.</summary>
+    private HoeDirt? GetDirt(GameLocation location, Vector2 tile)
+    {
+        if (location.terrainFeatures.TryGetValue(tile, out TerrainFeature? feature) && feature is HoeDirt dirt)
+            return dirt;
+        if (location.objects.TryGetValue(tile, out StardewValley.Object? obj) && obj is IndoorPot pot)
+            return pot.hoeDirt.Value;
+        return null;
     }
 }
