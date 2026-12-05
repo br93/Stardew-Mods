@@ -14,6 +14,7 @@ retesting after changes.
 | Smaller stationery texture (320x204) | Passed |
 | Garden pot harvest | Not tested |
 | Berries which must not send the letter (bought, received, from a chest) | Not tested |
+| Gem Cocoa item | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -57,6 +58,18 @@ Plant the seed in tilled soil, water it, then run `debug growcrops 24`. First ru
 | Buy or receive a berry, or take one from a chest, with no letter received | No letter. |
 | Let Junimos harvest the berry | No letter (known limitation). |
 | Quit and reload after the harvest, before sleeping | The letter still arrives the next morning. |
+
+## Gem Cocoa
+
+To get the item, use the SMAPI console command `player_add (O)br93.MoonlitConfections_GemCocoa`.
+
+| Step | Expected result |
+|---|---|
+| Check the item in the inventory | An orange cocoa pod with a violet stripe, name "Gem Cocoa" and a description about a roasted Sweet Gem Berry. |
+| Try to eat it | It can't be eaten. |
+| Sell it in the shipping bin or at a shop | 500g each. With the Artisan profession the price stays 500g. |
+| Check the collections tab | It isn't listed in the shipping collection. |
+| Store it in a chest, sleep, reload | The item is still there with the same image and text. |
 
 ## Memory
 

@@ -21,7 +21,10 @@ Back up your saves before installing.
   own night-toned stationery.
   - Only your own harvests count, on the farm or in other places where you can plant. Garden pots are meant to work
     too, but weren't tested. Buying or receiving a berry doesn't, nor does a harvest by Junimos or a berry you already had.
-  - The letter is only an invitation for now. Nothing else in the mod is available yet.
+  - The letter is only an invitation for now.
+- **Gem Cocoa.** The base ingredient of the chocolates: an orange cocoa pod with a violet stripe, worth 500g and
+  not edible. There's no way to make it yet, so it can only be added with a console command (see `TESTING.md`).
+  Nothing else in the mod is available yet.
 
 ## Requirements
 

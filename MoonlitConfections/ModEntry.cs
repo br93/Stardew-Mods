@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.GameData.Objects;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
 
@@ -20,6 +22,12 @@ internal sealed class ModEntry : Mod
     /// <summary>The asset name of the ghost's letter stationery, used by letters as [letterbg &lt;name&gt; 0].</summary>
     private string LetterBackgroundAsset = null!;
 
+    /// <summary>The asset name of the sprite sheet with the mod's items.</summary>
+    private string ItemsTextureAsset = null!;
+
+    /// <summary>The item ID of the Gem Cocoa, made by roasting Sweet Gem Berries.</summary>
+    private string GemCocoaId = null!;
+
     /// <summary>The mail ID of the ghost's invitation letter.</summary>
     private string InvitationLetterId = null!;
 
@@ -33,6 +41,8 @@ internal sealed class ModEntry : Mod
     {
         string modId = this.ModManifest.UniqueID;
         this.LetterBackgroundAsset = $"Mods/{modId}/LetterBackground";
+        this.ItemsTextureAsset = $"Mods/{modId}/Items";
+        this.GemCocoaId = $"{modId}_GemCocoa";
         this.InvitationLetterId = $"{modId}_Invitation";
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -46,6 +56,14 @@ internal sealed class ModEntry : Mod
         if (e.NameWithoutLocale.IsEquivalentTo(this.LetterBackgroundAsset))
         {
             e.LoadFromModFile<Texture2D>("assets/letter-bg.png", AssetLoadPriority.Medium);
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo(this.ItemsTextureAsset))
+        {
+            e.LoadFromModFile<Texture2D>("assets/items.png", AssetLoadPriority.Medium);
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/Objects"))
+        {
+            e.Edit(asset => asset.AsDictionary<string, ObjectData>().Data[this.GemCocoaId] = this.CreateGemCocoaData());
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/mail"))
         {
@@ -111,6 +129,27 @@ internal sealed class ModEntry : Mod
             player.mailForTomorrow.Add(this.InvitationLetterId);
             this.Monitor.Log("First Sweet Gem Berry harvest: the invitation letter arrives tomorrow.", LogLevel.Trace);
         }
+    }
+
+    /// <summary>Get the item data for the Gem Cocoa.</summary>
+    private ObjectData CreateGemCocoaData()
+    {
+        return new ObjectData
+        {
+            Name = this.GemCocoaId,
+            DisplayName = this.Helper.Translation.Get("item.gem-cocoa.name").ToString(),
+            Description = this.Helper.Translation.Get("item.gem-cocoa.description").ToString(),
+            Type = "Basic",
+            Category = -25, // an ordinary ingredient: the Artisan profession doesn't raise its price
+            Price = 500,
+            Edibility = -300, // can't be eaten
+            Texture = this.ItemsTextureAsset,
+            SpriteIndex = 0,
+
+            // keeps it out of random shops and out of the Perfection shipping list
+            ExcludeFromRandomSale = true,
+            ExcludeFromShippingCollection = true
+        };
     }
 
     private bool IsSweetGemBerry(Crop crop)
