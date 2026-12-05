@@ -17,7 +17,8 @@ retesting after changes.
 | Gem Cocoa item | Passed |
 | Spirit Roaster machine | Passed |
 | Spirit Roaster crafting recipe | Passed |
-| Second letter and recipe from the letter | Not tested |
+| Second letter and recipe from the letter | Passed |
+| Tier I chocolate items | Passed |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -40,6 +41,10 @@ inside names need the quotes shown.
 | `player_add name "Sweet Gem Berry" 5` | Gives 5 Sweet Gem Berries. |
 | `player_add (O)br93.MoonlitConfections_GemCocoa` | Gives a Gem Cocoa. |
 | `player_add (BC)br93.MoonlitConfections_SpiritRoaster` | Gives a Spirit Roaster. |
+| `player_add (O)br93.MoonlitConfections_MoonlitBar` | Gives a Moonlit Bar. |
+| `player_add (O)br93.MoonlitConfections_PhantomTruffle` | Gives a Phantom Truffle. |
+| `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
+| `player_add (O)br93.MoonlitConfections_MidnightHeart` | Gives a Midnight Heart. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
 | `player_add name "Hardwood" 10` | Gives 10 Hardwood, for the recipe test. |
 | `player_add name "Iron Bar" 5` | Gives 5 Iron Bars, for the recipe test. |
@@ -99,6 +104,22 @@ To get the item, use the SMAPI console command `player_add (O)br93.MoonlitConfec
 | Check the collections tab | It isn't listed in the shipping collection. |
 | Store it in a chest, sleep, reload | The item is still there with the same image and text. |
 
+## Tier I chocolates
+
+To get the four chocolates, use the SMAPI console commands for each one (see the commands above).
+
+| Step | Expected result |
+|---|---|
+| Check the four in the inventory | Moonlit Bar (a bar with a violet wrapper), Phantom Truffle (a truffle in a cup), Honey Wisp (a disc with golden honey) and Midnight Heart (a violet heart). Names and descriptions as in the design. |
+| Eat a Moonlit Bar | Restores 120 energy and 54 health, with no buff. Silver, gold and iridium restore more, as with the game's food. |
+| Eat a Phantom Truffle | Restores 30 energy and gives +1 speed. The buff tooltip shows about 5 minutes. |
+| Eat a Honey Wisp | Restores 30 energy and gives +2 luck. The buff tooltip shows about 6 minutes. |
+| Try to eat a Midnight Heart | It can't be eaten. |
+| Sell them in the shipping bin or at a shop | 780g, 813g, 780g and 780g. The Artisan profession raises them by 40%. |
+| Check the collections tab | None are listed in the shipping collection. |
+| Check the category in the tooltip | They show as Artisan Goods. |
+| Store them in a chest, sleep, reload | The items are still there, with the same images and text. |
+
 ## Spirit Roaster
 
 To get the machine and berries, use the SMAPI console commands
@@ -148,5 +169,38 @@ The recipe is learned from the second letter (see below). To learn it faster, us
 
 ## Memory
 
-The mod must run on a computer with 1 GB of RAM in total. For each feature, compare the memory used by the game
-with and without the mod, and record both numbers here.
+The mod must run on a computer with 1 GB of RAM in total. The goal is for the mod to add less than 30 MB of
+memory. Measure it for each feature, comparing the game with and without the mod on the same save.
+
+On Linux, with only the terminal:
+
+1. **Without the mod:** move the `MoonlitConfections` folder out of `Mods` and start the game through SMAPI.
+2. **Same scenario:** load the same save, go to the same place (for example the farmhouse) and wait 2 minutes.
+3. **Measure**, with the game running:
+
+```bash
+pid=$(pgrep -f StardewModdingAPI | head -1)
+grep -E 'VmRSS|VmHWM' /proc/$pid/status
+```
+
+   `VmRSS` is the physical memory in use now and `VmHWM` is the peak since the game started, both in kB.
+4. **With the mod:** close the game, put the folder back, start the game again and repeat steps 2 and 3.
+5. **Compare:** `VmRSS` with the mod minus `VmRSS` without it. The result should be under 30 MB.
+6. **Repeat** each run 3 times and use the average. If two runs of the same setup already differ by 20 or 30 MB,
+   the difference is noise and one measurement proves nothing.
+
+To follow the memory while playing, sample it every 5 seconds:
+
+```bash
+while sleep 5; do grep VmRSS /proc/$pid/status; done
+```
+
+For each new feature, also measure at its heaviest moment. For example, with several Spirit Roasters placed and
+working, and, once the minigame exists, during a song.
+
+The absolute numbers include the whole game, so only the difference says something about the mod. Running on a
+computer with 1 GB of RAM is the only real proof of the limit.
+
+| Feature | Without the mod (VmRSS) | With the mod (VmRSS) | Difference |
+|---|---|---|---|
+| Version 0.1.0 | Not measured | Not measured | |

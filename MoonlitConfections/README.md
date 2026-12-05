@@ -24,6 +24,12 @@ Back up your saves before installing.
   - The letter is only an invitation for now.
 - **Gem Cocoa.** The base ingredient of the chocolates: an orange cocoa pod with a violet stripe, worth 500g and
   not edible. There's no way to make it yet, so it can only be added with a console command (see `TESTING.md`).
+- **Tier I chocolates.** Four chocolates, for now only obtainable with console commands (see `TESTING.md`). They
+  are Artisan Goods, so the Artisan profession raises their price:
+  - **Moonlit Bar:** restores 120 energy and 54 health. Sells for 780g.
+  - **Phantom Truffle:** +1 speed for 5 minutes and 30 energy. Sells for 813g.
+  - **Honey Wisp:** +2 luck for 6 minutes and 30 energy. Sells for 780g.
+  - **Midnight Heart:** can't be eaten, it's meant as a gift. Sells for 780g.
 - **Spirit Roaster.** An iron cauldron with a violet flame. Put in 1 Sweet Gem Berry and it makes 5 Gem Cocoa in
   two days. It works indoors and outdoors, takes one berry at a time and ignores anything else. The berry's
   quality doesn't matter.

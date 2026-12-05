@@ -6,5 +6,13 @@
   "item.spirit-roaster.name": "Spirit Roaster",
   "item.spirit-roaster.description": "An iron cauldron that wakes Sweet Gem Berries slowly. One berry becomes Gem Cocoa in two days.",
   "mail.roaster.text": "Dear @,^^Thank you for keeping your evenings open.^^Before anything can be made, the berry must be woken properly. Slowly. With patience, a little fire, and a cauldron that knows what it is doing.^^I have taken the liberty of enclosing the particulars. Do not ask how I know what you keep in your toolbox.^^Give it a berry and two nights. You may be surprised how much sweetness hides inside.^^— A friend who still remembers the taste",
-  "mail.roaster.title": "A Question of Warmth"
+  "mail.roaster.title": "A Question of Warmth",
+  "item.moonlit-bar.name": "Moonlit Bar",
+  "item.moonlit-bar.description": "A bar with a faint glow. It tastes like a quiet night.",
+  "item.phantom-truffle.name": "Phantom Truffle",
+  "item.phantom-truffle.description": "A truffle that vanishes from the plate a little faster than it should.",
+  "item.honey-wisp.name": "Honey Wisp",
+  "item.honey-wisp.description": "Chocolate with a thread of golden honey. Luck tends to follow its scent.",
+  "item.midnight-heart.name": "Midnight Heart",
+  "item.midnight-heart.description": "A dark violet heart, made to be given. Someone will remember it."
 }

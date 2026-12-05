@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
@@ -5,6 +6,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.GameData.Buffs;
 using StardewValley.GameData.BigCraftables;
 using StardewValley.GameData.Machines;
 using StardewValley.GameData.Objects;
@@ -26,6 +28,12 @@ internal sealed class ModEntry : Mod
 
     /// <summary>The asset name of the sprite sheet with the mod's items.</summary>
     private string ItemsTextureAsset = null!;
+
+    /// <summary>The item IDs of the Tier I chocolates.</summary>
+    private string MoonlitBarId = null!;
+    private string PhantomTruffleId = null!;
+    private string HoneyWispId = null!;
+    private string MidnightHeartId = null!;
 
     /// <summary>The asset name of the sprite sheet with the mod's machines.</summary>
     private string MachinesTextureAsset = null!;
@@ -54,6 +62,10 @@ internal sealed class ModEntry : Mod
         this.LetterBackgroundAsset = $"Mods/{modId}/LetterBackground";
         this.ItemsTextureAsset = $"Mods/{modId}/Items";
         this.GemCocoaId = $"{modId}_GemCocoa";
+        this.MoonlitBarId = $"{modId}_MoonlitBar";
+        this.PhantomTruffleId = $"{modId}_PhantomTruffle";
+        this.HoneyWispId = $"{modId}_HoneyWisp";
+        this.MidnightHeartId = $"{modId}_MidnightHeart";
         this.MachinesTextureAsset = $"Mods/{modId}/Machines";
         this.SpiritRoasterId = $"{modId}_SpiritRoaster";
         this.InvitationLetterId = $"{modId}_Invitation";
@@ -78,7 +90,17 @@ internal sealed class ModEntry : Mod
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Objects"))
         {
-            e.Edit(asset => asset.AsDictionary<string, ObjectData>().Data[this.GemCocoaId] = this.CreateGemCocoaData());
+            e.Edit(asset =>
+            {
+                var objects = asset.AsDictionary<string, ObjectData>().Data;
+                objects[this.GemCocoaId] = this.CreateGemCocoaData();
+                objects[this.MoonlitBarId] = this.CreateChocolateData(this.MoonlitBarId, "moonlit-bar", price: 780, spriteIndex: 1, edibility: 48);
+                objects[this.PhantomTruffleId] = this.CreateChocolateData(this.PhantomTruffleId, "phantom-truffle", price: 813, spriteIndex: 2, edibility: 12,
+                    buff: new BuffAttributesData { Speed = 1 }, buffMinutes: 5);
+                objects[this.HoneyWispId] = this.CreateChocolateData(this.HoneyWispId, "honey-wisp", price: 780, spriteIndex: 3, edibility: 12,
+                    buff: new BuffAttributesData { LuckLevel = 2 }, buffMinutes: 6);
+                objects[this.MidnightHeartId] = this.CreateChocolateData(this.MidnightHeartId, "midnight-heart", price: 780, spriteIndex: 4, edibility: -300);
+            });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo(this.MachinesTextureAsset))
         {
@@ -195,6 +217,48 @@ internal sealed class ModEntry : Mod
             ExcludeFromRandomSale = true,
             ExcludeFromShippingCollection = true
         };
+    }
+
+    /// <summary>Get the item data for a Tier I chocolate.</summary>
+    /// <param name="id">The item ID.</param>
+    /// <param name="textKey">The translation key prefix, like <c>moonlit-bar</c>.</param>
+    /// <param name="price">The sell price.</param>
+    /// <param name="spriteIndex">The sprite index in the items sheet.</param>
+    /// <param name="edibility">The edibility, where 2.5 energy and 1.125 health are restored per point, or -300 if it can't be eaten.</param>
+    /// <param name="buff">The buff given when eaten, if any.</param>
+    /// <param name="buffMinutes">How many real minutes the buff lasts.</param>
+    private ObjectData CreateChocolateData(string id, string textKey, int price, int spriteIndex, int edibility, BuffAttributesData? buff = null, int buffMinutes = 0)
+    {
+        var data = new ObjectData
+        {
+            Name = id,
+            DisplayName = this.Helper.Translation.Get($"item.{textKey}.name").ToString(),
+            Description = this.Helper.Translation.Get($"item.{textKey}.description").ToString(),
+            Type = "Basic",
+            Category = -26, // artisan goods: the Artisan profession raises the price
+            Price = price,
+            Edibility = edibility,
+            Texture = this.ItemsTextureAsset,
+            SpriteIndex = spriteIndex,
+            ExcludeFromRandomSale = true,
+            ExcludeFromShippingCollection = true
+        };
+
+        if (buff is not null)
+        {
+            data.Buffs = new List<ObjectBuffData>
+            {
+                new ObjectBuffData
+                {
+                    Id = "Food",
+                    // the duration is in game minutes, and 42 real seconds make one game hour
+                    Duration = (int)Math.Round(buffMinutes * 60 / 0.7),
+                    CustomAttributes = buff
+                }
+            };
+        }
+
+        return data;
     }
 
     /// <summary>Get the item data for the Spirit Roaster.</summary>
