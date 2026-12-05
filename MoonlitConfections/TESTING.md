@@ -16,9 +16,33 @@ retesting after changes.
 | Berries which must not send the letter (bought, received, from a chest) | Not tested |
 | Gem Cocoa item | Passed |
 | Spirit Roaster machine | Passed |
+| Spirit Roaster crafting recipe | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
+
+## Console commands
+
+All the commands used in the tests below, to run in the SMAPI console with a save loaded. `player_add` and
+`world_setseason` come from SMAPI's Console Commands mod, and `debug ...` commands are the game's own. Spaces
+inside names need the quotes shown.
+
+| Command | What it does |
+|---|---|
+| `debug mailForTomorrow br93.MoonlitConfections_Invitation` | Sends the invitation letter the next morning. |
+| `debug seenmail br93.MoonlitConfections_Invitation false` | Marks the invitation as not received, so it can be received again. |
+| `world_setseason fall` | Sets the season to fall, when Sweet Gem Berries grow. |
+| `player_add name "Rare Seed"` | Gives the seed which grows Sweet Gem Berries. |
+| `debug growcrops 24` | Grows the crops 24 days, enough for a Sweet Gem Berry. |
+| `player_add name "Sweet Gem Berry" 5` | Gives 5 Sweet Gem Berries. |
+| `player_add (O)br93.MoonlitConfections_GemCocoa` | Gives a Gem Cocoa. |
+| `player_add (BC)br93.MoonlitConfections_SpiritRoaster` | Gives a Spirit Roaster. |
+| `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
+| `player_add name "Hardwood" 10` | Gives 10 Hardwood, for the recipe test. |
+| `player_add name "Iron Bar" 5` | Gives 5 Iron Bars, for the recipe test. |
+| `player_add name "Coal" 5` | Gives 5 Coal, for the recipe test. |
+| `player_add name "Refined Quartz" 1` | Gives 1 Refined Quartz, for the recipe test. |
+| `player_add name "Parsnip"` | Gives a Parsnip, to test an item the Spirit Roaster must refuse. |
 
 ## Letter stationery and text
 
@@ -82,12 +106,26 @@ To get the machine and berries, use the SMAPI console commands
 | Check the machine in the inventory and place it on the farm | Iron cauldron on a stone base, with a gold moon, and the right name and description. |
 | Place another one indoors, in a building | It can be placed indoors too. |
 | Put in one Sweet Gem Berry | One berry is used and the cauldron shows the lit frame (violet flame). |
-| Put in another item (e.g. a Parsnip, a Sweet Gem Berry already inside) | Nothing happens and nothing is used. |
+| Put in another item, such as a Parsnip | Nothing happens and nothing is used. |
 | Sleep one night | It's still working. |
 | Sleep a second night | The cauldron is ready with the item bubble. Collecting gives 5 Gem Cocoa, normal quality, and the cauldron returns to the idle frame. |
 | Repeat with silver, gold and iridium berries | Always 5 normal Gem Cocoa. |
 | Put in berries with a full inventory | The game's usual full inventory message appears and nothing is lost. |
 | Pick up the machine while it works, or sleep, quit and reload | It keeps its state and the right sprite. |
+
+## Spirit Roaster recipe
+
+The recipe isn't learned by itself yet. To learn it, use the SMAPI console command
+`debug craftingrecipe br93.MoonlitConfections_SpiritRoaster`.
+
+| Step | Expected result |
+|---|---|
+| Open the crafting menu on a new save, before learning the recipe | The Spirit Roaster isn't listed. |
+| Learn the recipe with the command, then open the crafting menu | It's listed at the end of the list, with the Spirit Roaster name and its image. |
+| Check the ingredients | 10 Hardwood, 5 Iron Bar, 5 Coal and 1 Refined Quartz. |
+| Craft it without all the ingredients | It can't be crafted. |
+| Craft it with all of them | The materials are used and the machine goes to the inventory. Many can be crafted. |
+| Sleep, quit and reload after learning the recipe | The recipe is still known. |
 
 ## Memory
 

@@ -83,6 +83,13 @@ internal sealed class ModEntry : Mod
         {
             e.Edit(asset => asset.AsDictionary<string, BigCraftableData>().Data[this.SpiritRoasterId] = this.CreateSpiritRoasterData());
         }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/CraftingRecipes"))
+        {
+            // format: ingredients (ID and count pairs)/unused/output ID/is big craftable/unlock conditions
+            // "none" means it's learned only when something teaches it; it's added after the game's own recipes
+            e.Edit(asset => asset.AsDictionary<string, string>().Data[this.SpiritRoasterId] =
+                $"709 10 335 5 382 5 338 1/Home/{this.SpiritRoasterId}/true/none");
+        }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Machines"))
         {
             e.Edit(asset => asset.AsDictionary<string, MachineData>().Data[$"(BC){this.SpiritRoasterId}"] = this.CreateSpiritRoasterMachine());
