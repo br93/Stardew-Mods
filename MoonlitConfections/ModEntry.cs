@@ -41,6 +41,9 @@ internal sealed class ModEntry : Mod
     /// <summary>The item ID of the Spirit Roaster, the machine which roasts Sweet Gem Berries.</summary>
     private string SpiritRoasterId = null!;
 
+    /// <summary>The item ID of the Chocolatier Table, where the chocolates are made.</summary>
+    private string ChocolatierTableId = null!;
+
     /// <summary>The item ID of the Gem Cocoa, made by roasting Sweet Gem Berries.</summary>
     private string GemCocoaId = null!;
 
@@ -68,6 +71,7 @@ internal sealed class ModEntry : Mod
         this.MidnightHeartId = $"{modId}_MidnightHeart";
         this.MachinesTextureAsset = $"Mods/{modId}/Machines";
         this.SpiritRoasterId = $"{modId}_SpiritRoaster";
+        this.ChocolatierTableId = $"{modId}_ChocolatierTable";
         this.InvitationLetterId = $"{modId}_Invitation";
         this.RoasterLetterId = $"{modId}_RoasterLetter";
 
@@ -104,11 +108,16 @@ internal sealed class ModEntry : Mod
         }
         else if (e.NameWithoutLocale.IsEquivalentTo(this.MachinesTextureAsset))
         {
-            e.LoadFromModFile<Texture2D>("assets/roaster.png", AssetLoadPriority.Medium);
+            e.LoadFromModFile<Texture2D>("assets/machines.png", AssetLoadPriority.Medium);
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/BigCraftables"))
         {
-            e.Edit(asset => asset.AsDictionary<string, BigCraftableData>().Data[this.SpiritRoasterId] = this.CreateSpiritRoasterData());
+            e.Edit(asset =>
+            {
+                var craftables = asset.AsDictionary<string, BigCraftableData>().Data;
+                craftables[this.SpiritRoasterId] = this.CreateSpiritRoasterData();
+                craftables[this.ChocolatierTableId] = this.CreateChocolatierTableData();
+            });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/CraftingRecipes"))
         {
@@ -275,6 +284,23 @@ internal sealed class ModEntry : Mod
             CanBePlacedOutdoors = true,
             Texture = this.MachinesTextureAsset,
             SpriteIndex = 0
+        };
+    }
+
+    /// <summary>Get the item data for the Chocolatier Table. Its sprites are 2 and 3 of the machines sheet: bare, and with a floating truffle.</summary>
+    private BigCraftableData CreateChocolatierTableData()
+    {
+        return new BigCraftableData
+        {
+            Name = this.ChocolatierTableId,
+            DisplayName = this.Helper.Translation.Get("item.chocolatier-table.name").ToString(),
+            Description = this.Helper.Translation.Get("item.chocolatier-table.description").ToString(),
+            Price = 0,
+            Fragility = 0,
+            CanBePlacedIndoors = true,
+            CanBePlacedOutdoors = true,
+            Texture = this.MachinesTextureAsset,
+            SpriteIndex = 2
         };
     }
 

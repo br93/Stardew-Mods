@@ -34,6 +34,9 @@ Back up your saves before installing.
   two days. It works indoors and outdoors, takes one berry at a time and ignores anything else. The berry's
   quality doesn't matter.
   - It's crafted from 10 Hardwood, 5 Iron Bar, 5 Coal and 1 Refined Quartz.
+- **Chocolatier Table.** A lilac stone pedestal with a chocolate bar carved on its front, where the chocolates will be
+  made. It can be placed indoors and outdoors. For now it can only be placed (no menu, recipe or shop yet), and its
+  second sprite, with a floating chocolate truffle, is prepared for when a chocolate is ready.
   - The recipe comes in a second letter from the ghost, *A Question of Warmth*, which arrives the morning after
     you read the invitation. If you had already read the invitation before updating the mod, it arrives the
     next morning.

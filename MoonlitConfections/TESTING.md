@@ -19,6 +19,7 @@ retesting after changes.
 | Spirit Roaster crafting recipe | Passed |
 | Second letter and recipe from the letter | Passed |
 | Tier I chocolate items | Passed |
+| Chocolatier Table item | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -41,6 +42,7 @@ inside names need the quotes shown.
 | `player_add name "Sweet Gem Berry" 5` | Gives 5 Sweet Gem Berries. |
 | `player_add (O)br93.MoonlitConfections_GemCocoa` | Gives a Gem Cocoa. |
 | `player_add (BC)br93.MoonlitConfections_SpiritRoaster` | Gives a Spirit Roaster. |
+| `player_add (BC)br93.MoonlitConfections_ChocolatierTable` | Gives a Chocolatier Table. |
 | `player_add (O)br93.MoonlitConfections_MoonlitBar` | Gives a Moonlit Bar. |
 | `player_add (O)br93.MoonlitConfections_PhantomTruffle` | Gives a Phantom Truffle. |
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
@@ -166,6 +168,20 @@ The recipe is learned from the second letter (see below). To learn it faster, us
 | Craft it without all the ingredients | It can't be crafted. |
 | Craft it with all of them | The materials are used and the machine goes to the inventory. Many can be crafted. |
 | Sleep, quit and reload after learning the recipe | The recipe is still known. |
+
+## Chocolatier Table
+
+To get the table, use the SMAPI console command `player_add (BC)br93.MoonlitConfections_ChocolatierTable`. This
+version only adds the item: the menu, recipe, letter and shop come in later tasks.
+
+| Step | Expected result |
+|---|---|
+| Look at the item in the inventory | Name "Chocolatier Table", a stone pedestal with a chocolate bar on its front, and the description "A cool stone table, ready for spoons, patience and moonlight." |
+| Place it on the farm, and in the house | It can be placed in both. The sprite is the bare pedestal, with no floating truffle. |
+| Pick it up with the pickaxe or axe, and place it again | It returns to the inventory and can be placed again. |
+| Place the Spirit Roaster next to it | Both look right, and the Spirit Roaster still shows the lit flame while it works. |
+| Click or use an item on the table | Nothing happens and there are no errors in the SMAPI console. |
+| Sleep, quit and reload with the table placed | The table is still there, with the same image. |
 
 ## Memory
 

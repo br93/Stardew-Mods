@@ -350,7 +350,7 @@ run_build -p:EnableModDeploy=true
 # ----- check the installed files -----
 missing=()
 # add each feature's files here when the feature is added
-for file in manifest.json "$MOD_NAME.dll" assets/letter-bg.png assets/items.png assets/roaster.png i18n/default.json; do
+for file in manifest.json "$MOD_NAME.dll" assets/letter-bg.png assets/items.png assets/machines.png i18n/default.json; do
     [[ -f "$installed/$file" ]] || missing+=("$file")
 done
 
