@@ -19,7 +19,8 @@ retesting after changes.
 | Spirit Roaster crafting recipe | Passed |
 | Second letter and recipe from the letter | Passed |
 | Tier I chocolate items | Passed |
-| Chocolatier Table item | Not tested |
+| Chocolatier Table item | Passed |
+| Chocolatier Table crafting recipe | Passed |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -48,6 +49,7 @@ inside names need the quotes shown.
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
 | `player_add (O)br93.MoonlitConfections_MidnightHeart` | Gives a Midnight Heart. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
+| `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable` | Teaches the Chocolatier Table crafting recipe. |
 | `player_add name "Hardwood" 10` | Gives 10 Hardwood, for the recipe test. |
 | `player_add name "Iron Bar" 5` | Gives 5 Iron Bars, for the recipe test. |
 | `player_add name "Coal" 5` | Gives 5 Coal, for the recipe test. |
@@ -182,6 +184,22 @@ version only adds the item: the menu, recipe, letter and shop come in later task
 | Place the Spirit Roaster next to it | Both look right, and the Spirit Roaster still shows the lit flame while it works. |
 | Click or use an item on the table | Nothing happens and there are no errors in the SMAPI console. |
 | Sleep, quit and reload with the table placed | The table is still there, with the same image. |
+
+## Chocolatier Table recipe
+
+Nothing teaches this recipe yet (the Traveling Cart will, in a later version), so learn it with the SMAPI console
+command `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable`. To get the materials, use
+`player_add name "Hardwood" 5`, `player_add name "Gold Bar" 3` and
+`player_add (O)br93.MoonlitConfections_GemCocoa 3`.
+
+| Step | Expected result |
+|---|---|
+| Open the crafting menu on a new save, before learning the recipe | The Chocolatier Table isn't listed. |
+| Learn the recipe with the command, then open the crafting menu | It's listed at the end of the list, with the table name and its image. |
+| Check the ingredients | 5 Hardwood, 3 Gold Bar and 3 Gem Cocoa, with the Gem Cocoa name and image. |
+| Craft it without all the ingredients | It can't be crafted. |
+| Craft it with all of them | The materials are used and the table goes to the inventory. Many can be crafted. |
+| Sleep, quit and reload after learning the recipe | The recipe is still known. |
 
 ## Memory
 

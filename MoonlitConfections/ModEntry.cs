@@ -123,8 +123,14 @@ internal sealed class ModEntry : Mod
         {
             // format: ingredients (ID and count pairs)/unused/output ID/is big craftable/unlock conditions
             // "none" means it's learned only when something teaches it; it's added after the game's own recipes
-            e.Edit(asset => asset.AsDictionary<string, string>().Data[this.SpiritRoasterId] =
-                $"709 10 335 5 382 5 338 1/Home/{this.SpiritRoasterId}/true/none");
+            e.Edit(asset =>
+            {
+                var recipes = asset.AsDictionary<string, string>().Data;
+                recipes[this.SpiritRoasterId] = $"709 10 335 5 382 5 338 1/Home/{this.SpiritRoasterId}/true/none";
+
+                // 5 Hardwood, 3 Gold Bar and 3 Gem Cocoa; learned later from the Traveling Cart
+                recipes[this.ChocolatierTableId] = $"709 5 336 3 {this.GemCocoaId} 3/Home/{this.ChocolatierTableId}/true/none";
+            });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Machines"))
         {
