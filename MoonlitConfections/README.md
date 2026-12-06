@@ -30,6 +30,9 @@ Back up your saves before installing.
   - **Phantom Truffle:** +1 speed for 5 minutes and 30 energy. Sells for 813g.
   - **Honey Wisp:** +2 luck for 6 minutes and 30 energy. Sells for 780g.
   - **Midnight Heart:** can't be eaten, it's meant as a gift. Sells for 780g.
+- **Third letter, "A Proper Workshop".** The morning after the first Gem Cocoa reaches your backpack (once you
+  have read the second letter), the ghost writes again, on the same paper. The letter is short and mysterious: it
+  only hints at what comes next and tells you to seek the pig in the fez and spectacles. It doesn't give anything yet.
 - **Spirit Roaster.** An iron cauldron with a violet flame. Put in 1 Sweet Gem Berry and it makes 5 Gem Cocoa in
   two days. It works indoors and outdoors, takes one berry at a time and ignores anything else. The berry's
   quality doesn't matter.

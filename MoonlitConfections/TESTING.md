@@ -25,6 +25,7 @@ retesting after changes.
 | Chocolatier Table menu with a gamepad | Not tested |
 | Quick Craft | Passed |
 | Recipe counters | Passed |
+| Third letter | Passed |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -41,6 +42,8 @@ inside names need the quotes shown.
 | `debug seenmail br93.MoonlitConfections_Invitation false` | Marks the invitation as not received, so it can be received again. |
 | `debug seenmail br93.MoonlitConfections_Invitation` | Marks the invitation as already read, which schedules the second letter for the next morning. |
 | `debug seenmail br93.MoonlitConfections_RoasterLetter false` | Marks the second letter as not received, so it can be received again. |
+| `debug mailForTomorrow br93.MoonlitConfections_WorkshopLetter` | Sends the third letter tomorrow. |
+| `debug seenmail br93.MoonlitConfections_WorkshopLetter false` | Marks the third letter as not received, so it can be received again. |
 | `world_setseason fall` | Sets the season to fall, when Sweet Gem Berries grow. |
 | `player_add name "Rare Seed"` | Gives the seed which grows Sweet Gem Berries. |
 | `debug growcrops 24` | Grows the crops 24 days, enough for a Sweet Gem Berry. |
@@ -266,6 +269,23 @@ Use a placed table and enough ingredients to make several chocolates (see the co
 | Start another save, or a new farm | It starts at zero and doesn't share the counts. |
 | Select a "?" slot | No "Made" line, only the text of the recipe not discovered yet. |
 | Look at the name line of a long name, such as "Phantom Truffle" | The name and "Made: N" fit side by side without overlapping. |
+
+## Third letter
+
+Use a save where the second letter was read (see the second letter above), and where the third letter wasn't
+received. To get Gem Cocoa, use `player_add (O)br93.MoonlitConfections_GemCocoa 3`. To read the letter without
+waiting, use `debug mailForTomorrow br93.MoonlitConfections_WorkshopLetter` and sleep.
+
+| Step | Expected result |
+|---|---|
+| Get Gem Cocoa on a save where the second letter wasn't read yet, and sleep | No third letter arrives. |
+| Get Gem Cocoa after reading the second letter, and sleep | The next morning the mailbox has a letter. |
+| Open it | Same purple paper, readable white text, the title "A Proper Workshop" and the ghost's signature. No recipe is attached. |
+| Check the text | It's short and mysterious: it mentions the cauldron, cool stone, a spoon and moonlight, and tells the player to seek the pig in the fez and spectacles. It doesn't name the table or explain what to do. |
+| Get more Gem Cocoa and sleep | The letter doesn't arrive again. |
+| Take the Gem Cocoa from a Spirit Roaster that finished working | Same result as with the console command. |
+| Start with Gem Cocoa already in the backpack, with the second letter read, and sleep | The letter arrives the next morning, even without a new collection. |
+| Sleep, quit and reload | The letter is in the collection and can be read again. |
 
 ## Memory
 

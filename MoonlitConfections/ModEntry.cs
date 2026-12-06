@@ -57,6 +57,9 @@ internal sealed class ModEntry : Mod
     private StardewValley.Object? OrbTable;
     private int OrbEndTick;
 
+    /// <summary>The mail ID of the ghost's third letter, which points the player to the Traveling Cart.</summary>
+    private string WorkshopLetterId = null!;
+
     /// <summary>The location and tile of a ripe Sweet Gem Berry the player just tried to harvest, if any.</summary>
     private (GameLocation Location, Vector2 Tile)? PendingHarvest;
 
@@ -84,6 +87,7 @@ internal sealed class ModEntry : Mod
         this.ChocolatierTableId = $"{modId}_ChocolatierTable";
         this.InvitationLetterId = $"{modId}_Invitation";
         this.RoasterLetterId = $"{modId}_RoasterLetter";
+        this.WorkshopLetterId = $"{modId}_WorkshopLetter";
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
         helper.Events.Input.ButtonPressed += this.OnButtonPressed;
@@ -158,6 +162,8 @@ internal sealed class ModEntry : Mod
                 mail[this.InvitationLetterId] = $"{style}{this.Helper.Translation.Get("mail.invitation.text")}[#]{this.Helper.Translation.Get("mail.invitation.title")}";
 
                 // %item craftingRecipe attaches the recipe, which the player learns when closing the letter
+                mail[this.WorkshopLetterId] = $"{style}{this.Helper.Translation.Get("mail.workshop.text")}[#]{this.Helper.Translation.Get("mail.workshop.title")}";
+
                 mail[this.RoasterLetterId] = $"{style}{this.Helper.Translation.Get("mail.roaster.text")}%item craftingRecipe {this.SpiritRoasterId} %%[#]{this.Helper.Translation.Get("mail.roaster.title")}";
             });
         }
@@ -171,6 +177,10 @@ internal sealed class ModEntry : Mod
         Farmer player = Game1.player;
         if (player.mailReceived.Contains(this.InvitationLetterId) && !player.hasOrWillReceiveMail(this.RoasterLetterId))
             player.mailForTomorrow.Add(this.RoasterLetterId);
+
+        // the third letter also covers a player who got Gem Cocoa before reading the second letter
+        if (player.Items.Any(item => item?.QualifiedItemId == $"(O){this.GemCocoaId}"))
+            this.ScheduleWorkshopLetter();
     }
 
     private void OnSaveLoaded(object? sender, SaveLoadedEventArgs e)
@@ -191,6 +201,17 @@ internal sealed class ModEntry : Mod
         if (this.OrbTable != null)
             this.OrbTable.showNextIndex.Value = false;
         this.OrbTable = null;
+    }
+
+    /// <summary>Send the third letter tomorrow, once the second letter was read and if it wasn't sent before.</summary>
+    private void ScheduleWorkshopLetter()
+    {
+        Farmer player = Game1.player;
+        if (player.mailReceived.Contains(this.RoasterLetterId) && !player.hasOrWillReceiveMail(this.WorkshopLetterId))
+        {
+            player.mailForTomorrow.Add(this.WorkshopLetterId);
+            this.Monitor.Log("First Gem Cocoa collected: the workshop letter arrives tomorrow.", LogLevel.Trace);
+        }
     }
 
     /// <summary>Note the ripe Sweet Gem Berry under the cursor when the player presses the action button.</summary>
@@ -225,7 +246,15 @@ internal sealed class ModEntry : Mod
     /// <summary>Send the letter when a Sweet Gem Berry enters the inventory from the crop the player just harvested.</summary>
     private void OnInventoryChanged(object? sender, InventoryChangedEventArgs e)
     {
-        if (!e.IsLocalPlayer || this.PendingHarvest is not { } pending)
+        if (!e.IsLocalPlayer)
+            return;
+
+        // the first Gem Cocoa in the backpack brings the third letter tomorrow
+        string cocoaId = $"(O){this.GemCocoaId}";
+        if (e.Added.Any(item => item.QualifiedItemId == cocoaId) || e.QuantityChanged.Any(change => change.Item.QualifiedItemId == cocoaId && change.NewSize > change.OldSize))
+            this.ScheduleWorkshopLetter();
+
+        if (this.PendingHarvest is not { } pending)
             return;
 
         if (Game1.ticks - this.PendingHarvestTick > HarvestWindowTicks)
