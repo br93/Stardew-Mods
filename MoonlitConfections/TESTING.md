@@ -52,7 +52,8 @@ Use a **new save or a copy of a save**. Never test on your only copy.
 
 All the commands used in the tests below, to run in the SMAPI console with a save loaded. `player_add` and
 `world_setseason` come from SMAPI's Console Commands mod, and `debug ...` commands are the game's own. Spaces
-inside names need the quotes shown.
+inside names need the quotes shown. The `moonlit_...` commands are the mod's own test commands: they stay in the mod
+in the final versions too, to help test future updates.
 
 | Command | What it does |
 |---|---|

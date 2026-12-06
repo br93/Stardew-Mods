@@ -162,10 +162,12 @@ game.
 
 ### Test commands
 
-The mod has eight console commands for testing, which will be removed before a final release: `moonlit_shop` opens
-the Traveling Cart shop, `moonlit_reset_shop` makes you forget the table recipe so the cart offers it again,
-`moonlit_reset_book` takes the recipe book away and clears its progress, `moonlit_unlocks` shows which tiers are unlocked, `moonlit_ghost` makes a gentle ghost appear, `moonlit_ghost_floors` shows where the day's ghosts are, `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a song.
-The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
+The mod has eight console commands for testing. They stay in the mod, in the final versions too, because they will
+help to test future updates: `moonlit_shop` opens the Traveling Cart shop, `moonlit_reset_shop` makes you forget the
+table recipe so the cart offers it again, `moonlit_reset_book` takes the recipe book away and clears its progress,
+`moonlit_unlocks` shows which tiers are unlocked, `moonlit_ghost` makes a gentle ghost appear, `moonlit_ghost_floors`
+shows where the day's ghosts are, `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a
+song. The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
 
 ## Requirements
 
