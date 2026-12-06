@@ -42,5 +42,7 @@
   "book.notes.empty": "The pages are blank, for now.",
   "book.notes.next": "...",
   "note.1": "There was a smile once, over a table like this one. I kept the smile and lost the one who wore it.",
-  "note.2": "The heart was always the hardest one. Not to make. To give."
+  "note.2": "The heart was always the hardest one. Not to make. To give.",
+  "book.inspiration": "A warm shiver runs through you. The table hums, as if it remembers something. Perhaps a good night's sleep will help.",
+  "book.delivery": "Good morning, {{name}}. I took the liberty of leaving a little something by your pillow. Do try to keep it away from the crumbs.^^— A friend who still remembers the taste"
 }

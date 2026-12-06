@@ -73,8 +73,11 @@ Back up your saves before installing.
   - **Midnight Heart** (1 Gem Cocoa, 1 Sugar, 1 Earth Crystal): can't be eaten, it's meant as a gift. Sells for 780g.
 
 - **Moonlit Recipe Book.** A purple book with a golden crescent moon and a star, in the ghost's handwriting. It
-  can't be sold in the shipping bin, trashed, eaten or given as a gift. For now you get it with a console command
-  (how it reaches you comes in a later step).
+  can't be sold in the shipping bin, trashed, eaten or given as a gift.
+  - **How you get it.** The first time you make a chocolate at the table, a message tells you about a warm shiver
+    and says a good night's sleep might help. The next morning, once nothing else is on the screen, the book is in
+    your backpack and a message from the ghost says he left it by your pillow. If your backpack is full, it drops at
+    your feet. It comes only once.
   - **Opening it.** Hold the book in the toolbar and press the action button, as you would to eat something. Note
     that the action button works on the book even when you point at a chest or a door. You can also press the "Book"
     button in the top left corner of the Chocolatier Table menu, which closes the table and opens the book (it works
@@ -90,7 +93,7 @@ Back up your saves before installing.
     the second when you have made all four Tier I chocolates. A dim "..." after the last note shows the book isn't
     finished. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
 
-Not in the mod yet: the rest of the ghost's notes, the way the recipe book reaches you, the minigame and progression, the hunt for new materials, the chocolates of
+Not in the mod yet: the rest of the ghost's notes, the minigame and progression, the hunt for new materials, the chocolates of
 Tier II to IV, gifts, secret recipes and the final event.
 
 ### Planned: the final event

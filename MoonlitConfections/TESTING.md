@@ -31,7 +31,8 @@ retesting after changes.
 | Recipe book pages (mouse and keyboard) | Passed |
 | Recipe book pages with a gamepad | Not tested |
 | Book button in the table menu | Passed |
-| Ghost's Notes in the book | Not tested |
+| Ghost's Notes in the book | Passed |
+| Recipe book delivery | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -65,7 +66,7 @@ inside names need the quotes shown.
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
 | `player_add (O)br93.MoonlitConfections_MidnightHeart` | Gives a Midnight Heart. |
 | `player_add (O)br93.MoonlitConfections_RecipeBook` | Gives a Moonlit Recipe Book. |
-| `moonlit_reset_book` | Forgets that you got the book, which notes you saw and the "Made" counters of the chocolates, to test the notes again. It's the mod's own test command. |
+| `moonlit_reset_book` | Removes the recipe book from the backpack and forgets that you got it (or that it is on its way), which notes you saw and the "Made" counters of the chocolates, to test the book again. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
 | `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable` | Teaches the Chocolatier Table crafting recipe. |
 | `player_add name "Hardwood" 10` | Gives 10 Hardwood, for the recipe test. |
@@ -368,8 +369,8 @@ Place a table (`player_add (BC)br93.MoonlitConfections_ChocolatierTable`). You d
 
 ## Ghost's Notes in the book
 
-Use a save where you haven't received the book, or run `moonlit_reset_book` first (it also clears the counters of the
-chocolates). To make the four Tier I chocolates quickly, place a table and carry
+Use a save where you haven't received the book, or run `moonlit_reset_book` first (it also takes the book out of the
+backpack and clears the counters of the chocolates). To make the four Tier I chocolates quickly, place a table and carry
 `player_add (O)br93.MoonlitConfections_GemCocoa 20`, `player_add name "Sugar" 20`, `player_add name "Honey" 5`,
 `player_add name "Milk" 5` and `player_add name "Earth Crystal" 3`.
 
@@ -386,6 +387,25 @@ chocolates). To make the four Tier I chocolates quickly, place a table and carry
 | Sleep, quit and reload, then open the book | No star, and both notes are still there. |
 | Run `moonlit_reset_book`, then open the book | No notes (the tab shows the blank page text), and no star. |
 | Make the window smaller (or low resolution) so the notes don't fit | Arrows show and the mouse wheel moves the page, with no text outside the frame. |
+
+## Recipe book delivery
+
+Run `moonlit_reset_book` first, so the save counts as not having the book (it takes the book out of the backpack, clears
+the "Made" counters and cancels a delivery that was on its way). Place a table
+and carry `player_add (O)br93.MoonlitConfections_GemCocoa 5`, `player_add name "Sugar" 5` and `world_settime 1200`.
+
+| Step | Expected result |
+|---|---|
+| Make the first chocolate with Quick Craft | The usual sound and chocolate. When the menu closes, a message box says: "A warm shiver runs through you. The table hums, as if it remembers something. Perhaps a good night's sleep will help." |
+| Make a second chocolate the same day | No second message, and no book in the backpack. |
+| Look at the backpack and at the Ghost's Notes tab through the table's Book button | No book yet, and no new note. |
+| Sleep | The next morning, after the game's own messages (if any), the book is in the backpack and a message says: "Good morning, <your name>. I took the liberty of leaving a little something by your pillow. Do try to keep it away from the crumbs." and "— A friend who still remembers the taste". |
+| Open the book | The Ghost's Notes tab has a star. The first note is there (and the second, if all four Tier I chocolates were made). |
+| Make more chocolates, sleep again | The book doesn't come again, and there are no new messages. |
+| Fill the backpack, run `moonlit_reset_book`, make a chocolate and sleep | The book drops at your feet when you wake, with the same message. |
+| Make the first chocolate, then quit and reload before sleeping, then sleep | The book still arrives the next morning. |
+| Make the first chocolate, sleep through a level-up or a letter | The game's own messages show first, then the ghost's message. |
+| Start a save which already has the book (from a command), run no reset, make a chocolate | No inspiration message and no new book. |
 
 ## Memory
 

@@ -82,6 +82,9 @@ internal sealed class ModEntry : Mod
     /// <summary>How many in-game minutes a Quick Craft takes.</summary>
     private const int QuickCraftMinutes = 20;
 
+    /// <summary>Whether the inspiration notice of the first chocolate still has to be shown.</summary>
+    private bool InspirationPending;
+
     /// <summary>The tick when the pending harvest was noted.</summary>
     private int PendingHarvestTick;
 
@@ -109,7 +112,7 @@ internal sealed class ModEntry : Mod
         GameStateQuery.Register(this.ShowTableRecipeQuery, this.CheckShowTableRecipe);
 
         helper.ConsoleCommands.Add("moonlit_reset_shop", "Makes you forget the Chocolatier Table recipe and clears the 'table bought' mark, so the Traveling Cart offers both again.", this.OnResetShopCommand);
-        helper.ConsoleCommands.Add("moonlit_reset_book", "Forgets that you got the recipe book, which notes you saw and how many chocolates you made, to test the ghost's notes again.", this.OnResetBookCommand);
+        helper.ConsoleCommands.Add("moonlit_reset_book", "Removes the recipe book from your backpack and forgets that you got it (or that it is on its way), which notes you saw and how many chocolates you made, to test the book again.", this.OnResetBookCommand);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -241,6 +244,7 @@ internal sealed class ModEntry : Mod
     {
         this.PendingHarvest = null;
         this.OrbTable = null;
+        this.InspirationPending = false;
     }
 
     /// <summary>Hide the floating truffle of the table a moment after a chocolate was made.</summary>
@@ -248,6 +252,50 @@ internal sealed class ModEntry : Mod
     {
         if (this.OrbTable != null && Game1.ticks >= this.OrbEndTick)
             this.HideOrb();
+
+        if (!Context.IsWorldReady || !Context.IsPlayerFree)
+            return;
+
+        // the inspiration notice waits until the table menu is closed
+        if (this.InspirationPending)
+        {
+            this.InspirationPending = false;
+            Game1.drawObjectDialogue(this.Helper.Translation.Get("book.inspiration"));
+            return;
+        }
+
+        // the book arrives on the next day, once nothing else is on the screen (the game's morning messages come first)
+        if (e.IsMultipleOf(30))
+            this.TryDeliverBook();
+    }
+
+    /// <summary>The key in the player's save with the day the first chocolate was made, while the book is on its way.</summary>
+    private string BookPendingKey => $"{this.ModManifest.UniqueID}/BookPendingDay";
+
+    /// <summary>Put the recipe book in the backpack on the morning after the first chocolate, with the ghost's message.</summary>
+    private void TryDeliverBook()
+    {
+        Farmer player = Game1.player;
+        if (!player.modData.TryGetValue(this.BookPendingKey, out string? value) || !int.TryParse(value, out int pendingDay))
+            return;
+
+        if (player.modData.ContainsKey(this.BookReceivedKey))
+        {
+            player.modData.Remove(this.BookPendingKey);
+            return;
+        }
+
+        if (Game1.Date.TotalDays <= pendingDay)
+            return;
+
+        Item book = ItemRegistry.Create($"(O){this.RecipeBookId}");
+        if (!player.addItemToInventoryBool(book))
+            Game1.createItemDebris(book, player.getStandingPosition(), player.FacingDirection);
+
+        player.modData[this.BookReceivedKey] = "1";
+        player.modData.Remove(this.BookPendingKey);
+        Game1.drawObjectDialogue(this.Helper.Translation.Get("book.delivery", new { name = player.Name }));
+        this.Monitor.Log("The recipe book was delivered.", LogLevel.Trace);
     }
 
     private void HideOrb()
@@ -299,12 +347,26 @@ internal sealed class ModEntry : Mod
 
         string madePrefix = $"{this.ModManifest.UniqueID}/Made/";
         int cleared = 0;
-        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k == this.BookReceivedKey || k == this.NotesSeenKey).ToList())
+        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey).ToList())
         {
             Game1.player.modData.Remove(key);
             cleared++;
         }
-        this.Monitor.Log($"Done. {cleared} marks were cleared.", LogLevel.Info);
+
+        // the book goes too, wherever it is in the backpack
+        string bookId = $"(O){this.RecipeBookId}";
+        int removedBooks = 0;
+        IList<Item> items = Game1.player.Items;
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (items[i]?.QualifiedItemId == bookId)
+            {
+                items[i] = null!;
+                removedBooks++;
+            }
+        }
+
+        this.Monitor.Log($"Done. {cleared} marks were cleared and {removedBooks} book(s) were removed from the backpack.", LogLevel.Info);
     }
 
     /// <summary>The console command which opens the Traveling Cart shop.</summary>
@@ -624,6 +686,13 @@ internal sealed class ModEntry : Mod
 
         this.AddMade(entry);
         Game1.playSound("reward");
+
+        // the first chocolate brings the recipe book on the next morning, and an inspiration notice right away
+        if (!Game1.player.modData.ContainsKey(this.BookReceivedKey) && !Game1.player.modData.ContainsKey(this.BookPendingKey))
+        {
+            Game1.player.modData[this.BookPendingKey] = Game1.Date.TotalDays.ToString();
+            this.InspirationPending = true;
+        }
 
         // the floating truffle shows for a few seconds
         this.HideOrb();
