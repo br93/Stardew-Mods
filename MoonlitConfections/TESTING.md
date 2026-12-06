@@ -32,7 +32,8 @@ retesting after changes.
 | Recipe book pages with a gamepad | Not tested |
 | Book button in the table menu | Passed |
 | Ghost's Notes in the book | Passed |
-| Recipe book delivery | Not tested |
+| Recipe book delivery | Passed |
+| Minigame songs of Tier I | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -66,6 +67,7 @@ inside names need the quotes shown.
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
 | `player_add (O)br93.MoonlitConfections_MidnightHeart` | Gives a Midnight Heart. |
 | `player_add (O)br93.MoonlitConfections_RecipeBook` | Gives a Moonlit Recipe Book. |
+| `moonlit_song moonlit-bar` | Plays a minigame song. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
 | `moonlit_reset_book` | Removes the recipe book from the backpack and forgets that you got it (or that it is on its way), which notes you saw and the "Made" counters of the chocolates, to test the book again. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
 | `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable` | Teaches the Chocolatier Table crafting recipe. |
@@ -406,6 +408,21 @@ and carry `player_add (O)br93.MoonlitConfections_GemCocoa 5`, `player_add name "
 | Make the first chocolate, then quit and reload before sleeping, then sleep | The book still arrives the next morning. |
 | Make the first chocolate, sleep through a level-up or a letter | The game's own messages show first, then the ghost's message. |
 | Start a save which already has the book (from a command), run no reset, make a chocolate | No inspiration message and no new book. |
+
+## Minigame songs of Tier I
+
+Load a save and run `moonlit_song moonlit-bar` in the SMAPI console. Repeat for `phantom-truffle`, `honey-wisp` and
+`midnight-heart`. The songs are played from `assets/music` through the game's sound volume.
+
+| Step | Expected result |
+|---|---|
+| Start the game | SMAPI shows no error about audio, and the game doesn't take noticeably longer to load. |
+| Run `moonlit_song moonlit-bar` | A music box lullaby plays for about 20 seconds and then fades out. The console says "Playing moonlit-bar." |
+| Run the other three songs, one at a time | Phantom Truffle is playful and a little spooky, Honey Wisp is sweet and floating, and Midnight Heart is slow and tender. Each one is different from the others. |
+| Run `moonlit_song` with a wrong name | The console lists the four valid names, and nothing plays. |
+| Lower the sound volume in the options, then play a song | It's quieter. The music volume doesn't change it. |
+| Play a song while the background music is on | Both are heard, and nothing freezes. |
+| Look at the SMAPI log after playing | No errors or warnings about the files. |
 
 ## Memory
 

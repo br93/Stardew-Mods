@@ -93,6 +93,11 @@ Back up your saves before installing.
     the second when you have made all four Tier I chocolates. A dim "..." after the last note shows the book isn't
     finished. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
 
+- **Songs of the minigame (in progress).** The four Tier I chocolates have a 20 second song each, a music box with an
+  original melody: Moonlit Bar (a calm lullaby), Phantom Truffle (playful and a little spooky), Honey Wisp (sweet
+  and floating) and Midnight Heart (slow and tender). The minigame that uses them isn't in the mod yet, so for now
+  they only play with the `moonlit_song` test command. They are played from the disk, so they don't use memory.
+
 Not in the mod yet: the rest of the ghost's notes, the minigame and progression, the hunt for new materials, the chocolates of
 Tier II to IV, gifts, secret recipes and the final event.
 
@@ -106,9 +111,10 @@ game.
 
 ### Test commands
 
-The mod has two console commands for testing, which will be removed before a final release: `moonlit_shop` opens
-the Traveling Cart shop and `moonlit_reset_shop` makes you forget the table recipe so the cart offers it again. The
-other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
+The mod has four console commands for testing, which will be removed before a final release: `moonlit_shop` opens
+the Traveling Cart shop, `moonlit_reset_shop` makes you forget the table recipe so the cart offers it again,
+`moonlit_reset_book` takes the recipe book away and clears its progress, and `moonlit_song` plays a minigame song.
+The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
 
 ## Requirements
 
@@ -196,4 +202,5 @@ Remove the `MoonlitConfections` folder from `Mods`. Keep a backup of the save fr
 
 - Author: br93.
 - The letter stationery was drawn by a script for this mod, without game files or third-party assets.
+- The songs are original: a script wrote the melodies and played them with a synthesized music box.
 - Stardew Valley is by ConcernedApe. Built for SMAPI, with its build package, by Pathoschild.

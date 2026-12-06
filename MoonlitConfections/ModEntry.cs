@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.GameData;
 using StardewValley.GameData.Buffs;
 using StardewValley.GameData.BigCraftables;
 using StardewValley.GameData.Machines;
@@ -82,6 +84,18 @@ internal sealed class ModEntry : Mod
     /// <summary>How many in-game minutes a Quick Craft takes.</summary>
     private const int QuickCraftMinutes = 20;
 
+    /// <summary>The songs of the minigame, as the file name (without extension) and the name used in the audio cue ID.</summary>
+    private static readonly (string File, string Name)[] Songs =
+    {
+        ("moonlit-bar", "MoonlitBar"),
+        ("phantom-truffle", "PhantomTruffle"),
+        ("honey-wisp", "HoneyWisp"),
+        ("midnight-heart", "MidnightHeart")
+    };
+
+    /// <summary>Get the audio cue ID of a song.</summary>
+    private string SongCueId(string name) => $"{this.ModManifest.UniqueID}_Song_{name}";
+
     /// <summary>Whether the inspiration notice of the first chocolate still has to be shown.</summary>
     private bool InspirationPending;
 
@@ -113,6 +127,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add("moonlit_reset_shop", "Makes you forget the Chocolatier Table recipe and clears the 'table bought' mark, so the Traveling Cart offers both again.", this.OnResetShopCommand);
         helper.ConsoleCommands.Add("moonlit_reset_book", "Removes the recipe book from your backpack and forgets that you got it (or that it is on its way), which notes you saw and how many chocolates you made, to test the book again.", this.OnResetBookCommand);
+        helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp or midnight-heart.", this.OnSongCommand);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -132,6 +147,24 @@ internal sealed class ModEntry : Mod
         else if (e.NameWithoutLocale.IsEquivalentTo(this.ItemsTextureAsset))
         {
             e.LoadFromModFile<Texture2D>("assets/items.png", AssetLoadPriority.Medium);
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/AudioChanges"))
+        {
+            e.Edit(asset =>
+            {
+                var cues = asset.AsDictionary<string, AudioCueData>().Data;
+                foreach ((string file, string name) in Songs)
+                {
+                    cues[this.SongCueId(name)] = new AudioCueData
+                    {
+                        Id = this.SongCueId(name),
+                        FilePaths = new List<string> { Path.Combine(this.Helper.DirectoryPath, "assets", "music", $"{file}.ogg") },
+                        Category = "Sound", // follows the sound volume, and doesn't depend on the background music
+                        StreamedVorbis = true, // read from the disk while playing, so the songs don't take memory
+                        Looped = false
+                    };
+                }
+            });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Objects"))
         {
@@ -367,6 +400,29 @@ internal sealed class ModEntry : Mod
         }
 
         this.Monitor.Log($"Done. {cleared} marks were cleared and {removedBooks} book(s) were removed from the backpack.", LogLevel.Info);
+    }
+
+    /// <summary>The console command which plays a song of the minigame.</summary>
+    private void OnSongCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        string requested = args.Length > 0 ? args[0] : "";
+        foreach ((string file, string name) in Songs)
+        {
+            if (file == requested)
+            {
+                Game1.playSound(this.SongCueId(name));
+                this.Monitor.Log($"Playing {file}.", LogLevel.Info);
+                return;
+            }
+        }
+
+        this.Monitor.Log($"Use one of: {string.Join(", ", Songs.Select(song => song.File))}.", LogLevel.Warn);
     }
 
     /// <summary>The console command which opens the Traveling Cart shop.</summary>
