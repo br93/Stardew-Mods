@@ -10,6 +10,9 @@ using StardewValley.GameData.Buffs;
 using StardewValley.GameData.BigCraftables;
 using StardewValley.GameData.Machines;
 using StardewValley.GameData.Objects;
+using StardewValley.GameData.Shops;
+using StardewValley.Delegates;
+using StardewValley.Menus;
 using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
 
@@ -60,6 +63,13 @@ internal sealed class ModEntry : Mod
     /// <summary>The mail ID of the ghost's third letter, which points the player to the Traveling Cart.</summary>
     private string WorkshopLetterId = null!;
 
+    /// <summary>The shop ID of the Traveling Cart.</summary>
+    private const string TravelingCartShopId = "Traveler";
+
+    /// <summary>The game state queries which decide when the Traveling Cart sells the table and its recipe.</summary>
+    private string ShowTableQuery = null!;
+    private string ShowTableRecipeQuery = null!;
+
     /// <summary>The location and tile of a ripe Sweet Gem Berry the player just tried to harvest, if any.</summary>
     private (GameLocation Location, Vector2 Tile)? PendingHarvest;
 
@@ -88,6 +98,14 @@ internal sealed class ModEntry : Mod
         this.InvitationLetterId = $"{modId}_Invitation";
         this.RoasterLetterId = $"{modId}_RoasterLetter";
         this.WorkshopLetterId = $"{modId}_WorkshopLetter";
+
+        this.ShowTableQuery = $"{modId}_ShowTable";
+        this.ShowTableRecipeQuery = $"{modId}_ShowTableRecipe";
+        GameStateQuery.Register(this.ShowTableQuery, this.CheckShowTable);
+        GameStateQuery.Register(this.ShowTableRecipeQuery, this.CheckShowTableRecipe);
+
+        helper.ConsoleCommands.Add("moonlit_reset_shop", "Makes you forget the Chocolatier Table recipe and clears the 'table bought' mark, so the Traveling Cart offers both again.", this.OnResetShopCommand);
+        helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
         helper.Events.Input.ButtonPressed += this.OnButtonPressed;
@@ -151,6 +169,36 @@ internal sealed class ModEntry : Mod
         {
             e.Edit(asset => asset.AsDictionary<string, MachineData>().Data[$"(BC){this.SpiritRoasterId}"] = this.CreateSpiritRoasterMachine());
         }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/Shops"))
+        {
+            // both offers go to the top of the list and show after the third letter was read, until bought
+            e.Edit(asset =>
+            {
+                var shops = asset.AsDictionary<string, ShopData>().Data;
+                if (!shops.TryGetValue(TravelingCartShopId, out ShopData? shop))
+                    return;
+
+                shop.Items.Insert(0, new ShopItemData
+                {
+                    Id = $"{this.ModManifest.UniqueID}_TableRecipe",
+                    ItemId = $"(BC){this.ChocolatierTableId}",
+                    IsRecipe = true,
+                    Price = 2000,
+                    AvailableStock = 1,
+                    IgnoreShopPriceModifiers = true,
+                    Condition = this.ShowTableRecipeQuery
+                });
+                shop.Items.Insert(0, new ShopItemData
+                {
+                    Id = $"{this.ModManifest.UniqueID}_Table",
+                    ItemId = $"(BC){this.ChocolatierTableId}",
+                    Price = 6000,
+                    AvailableStock = 1,
+                    IgnoreShopPriceModifiers = true,
+                    Condition = this.ShowTableQuery
+                });
+            });
+        }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/mail"))
         {
             e.Edit(asset =>
@@ -203,6 +251,50 @@ internal sealed class ModEntry : Mod
         this.OrbTable = null;
     }
 
+    /// <summary>The key in the player's save which tells that the table was bought at the Traveling Cart.</summary>
+    private string TableBoughtKey => $"{this.ModManifest.UniqueID}/TableBought";
+
+    /// <summary>Whether the Traveling Cart offers the ready table: the third letter was read, and the table wasn't bought yet.</summary>
+    private bool CheckShowTable(string[] query, GameStateQueryContext context)
+    {
+        Farmer player = context.Player ?? Game1.player;
+        return player.mailReceived.Contains(this.WorkshopLetterId) && !player.modData.ContainsKey(this.TableBoughtKey);
+    }
+
+    /// <summary>Whether the Traveling Cart offers the table recipe: the third letter was read, and the recipe isn't known yet.</summary>
+    private bool CheckShowTableRecipe(string[] query, GameStateQueryContext context)
+    {
+        Farmer player = context.Player ?? Game1.player;
+        return player.mailReceived.Contains(this.WorkshopLetterId) && !player.craftingRecipes.ContainsKey(this.ChocolatierTableId);
+    }
+
+    /// <summary>The console command which makes the Traveling Cart offer the table and its recipe again.</summary>
+    private void OnResetShopCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        bool forgot = Game1.player.craftingRecipes.Remove(this.ChocolatierTableId);
+        bool cleared = Game1.player.modData.Remove(this.TableBoughtKey);
+        this.Monitor.Log($"Done. Recipe forgotten: {forgot}. 'Table bought' mark cleared: {cleared}.", LogLevel.Info);
+    }
+
+    /// <summary>The console command which opens the Traveling Cart shop.</summary>
+    private void OnShopCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        if (!Utility.TryOpenShopMenu(TravelingCartShopId, (string?)null, true))
+            this.Monitor.Log("The Traveling Cart shop couldn't be opened.", LogLevel.Warn);
+    }
+
     /// <summary>Send the third letter tomorrow, once the second letter was read and if it wasn't sent before.</summary>
     private void ScheduleWorkshopLetter()
     {
@@ -248,6 +340,14 @@ internal sealed class ModEntry : Mod
     {
         if (!e.IsLocalPlayer)
             return;
+
+        // a table which arrives while a shop is open was bought, and is not offered again
+        string tableId = $"(BC){this.ChocolatierTableId}";
+        if (Game1.activeClickableMenu is ShopMenu
+            && (e.Added.Any(item => item.QualifiedItemId == tableId) || e.QuantityChanged.Any(change => change.Item.QualifiedItemId == tableId && change.NewSize > change.OldSize)))
+        {
+            Game1.player.modData[this.TableBoughtKey] = "1";
+        }
 
         // the first Gem Cocoa in the backpack brings the third letter tomorrow
         string cocoaId = $"(O){this.GemCocoaId}";

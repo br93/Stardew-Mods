@@ -26,6 +26,7 @@ retesting after changes.
 | Quick Craft | Passed |
 | Recipe counters | Passed |
 | Third letter | Passed |
+| Traveling Cart offers | Passed |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -43,6 +44,8 @@ inside names need the quotes shown.
 | `debug seenmail br93.MoonlitConfections_Invitation` | Marks the invitation as already read, which schedules the second letter for the next morning. |
 | `debug seenmail br93.MoonlitConfections_RoasterLetter false` | Marks the second letter as not received, so it can be received again. |
 | `debug mailForTomorrow br93.MoonlitConfections_WorkshopLetter` | Sends the third letter tomorrow. |
+| `moonlit_shop` | Opens the Traveling Cart shop, wherever you are. It's the mod's own test command. |
+| `moonlit_reset_shop` | Makes you forget the Chocolatier Table recipe and clears the "table bought" mark, so the Traveling Cart offers both again. It's the mod's own test command. |
 | `debug seenmail br93.MoonlitConfections_WorkshopLetter false` | Marks the third letter as not received, so it can be received again. |
 | `world_setseason fall` | Sets the season to fall, when Sweet Gem Berries grow. |
 | `player_add name "Rare Seed"` | Gives the seed which grows Sweet Gem Berries. |
@@ -286,6 +289,25 @@ waiting, use `debug mailForTomorrow br93.MoonlitConfections_WorkshopLetter` and 
 | Take the Gem Cocoa from a Spirit Roaster that finished working | Same result as with the console command. |
 | Start with Gem Cocoa already in the backpack, with the second letter read, and sleep | The letter arrives the next morning, even without a new collection. |
 | Sleep, quit and reload | The letter is in the collection and can be read again. |
+
+## Traveling Cart offers
+
+Use a save where the recipe isn't known: if you learned it with `debug craftingrecipe`, run `moonlit_reset_shop` first (it also makes the table offer come back after a purchase). Give yourself gold with
+`player_add money 10000`, then open the shop with `moonlit_shop` (the same list the cart shows).
+
+| Step | Expected result |
+|---|---|
+| Open the shop before reading the third letter | The recipe and the table aren't in the list. |
+| Read the third letter (`debug mailForTomorrow br93.MoonlitConfections_WorkshopLetter`, sleep, read it), then open the shop | The first two entries are the Chocolatier Table recipe (2,000g) and the Chocolatier Table (6,000g), before the cart's other items. |
+| Check the names, images and prices | Recipe: the table image with "recipe" in the name, 2,000g. Table: its own image, 6,000g. |
+| Buy the recipe | 2,000g are spent and the recipe is learned: it shows in the crafting menu. The recipe offer is gone from the list. |
+| Buy the table | 6,000g are spent and the table goes to the backpack. It can't be bought a second time in the same visit. |
+| Open the shop again, or on the next visit of the real cart | Neither offer shows, since both were bought. |
+| Buy only the table first on another copy of the save | The recipe offer still shows until you learn it, and the table offer is gone. |
+| Craft a table without ever buying one (the recipe known, shop closed) | The table offer still shows, because crafting doesn't count as buying. |
+| Try to buy with too little gold | The game refuses, as with any item. |
+| Sleep, quit and reload after buying | The offers stay gone. |
+| Go to the cart on a Friday or Sunday | The same offers show, at the cart. |
 
 ## Memory
 

@@ -33,6 +33,9 @@ Back up your saves before installing.
 - **Third letter, "A Proper Workshop".** The morning after the first Gem Cocoa reaches your backpack (once you
   have read the second letter), the ghost writes again, on the same paper. The letter is short and mysterious: it
   only hints at what comes next and tells you to seek the pig in the fez and spectacles. It doesn't give anything yet.
+- **Traveling Cart.** After you have read the third letter, the cart sells two things, at the top of its list: the
+  Chocolatier Table recipe for 2,000g and the ready table for 6,000g. Each is a separate offer, sold once: the recipe
+  stops showing when you know it, and the table when you buy it. They show on every visit until then.
 - **Spirit Roaster.** An iron cauldron with a violet flame. Put in 1 Sweet Gem Berry and it makes 5 Gem Cocoa in
   two days. It works indoors and outdoors, takes one berry at a time and ignores anything else. The berry's
   quality doesn't matter.
