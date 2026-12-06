@@ -24,7 +24,7 @@ retesting after changes.
 | Chocolatier Table menu (mouse and keyboard) | Passed |
 | Chocolatier Table menu with a gamepad | Not tested |
 | Quick Craft | Passed |
-| Quick Craft, always normal quality | Not tested |
+| Quick Craft, always normal quality | Passed |
 | Recipe counters | Passed |
 | Third letter | Passed |
 | Traveling Cart offers | Passed |
@@ -39,6 +39,7 @@ retesting after changes.
 | Minigame screen with a gamepad | Not tested |
 | Make and Practice at the table (keyboard and mouse) | Passed |
 | Make and Practice with a gamepad | Not tested |
+| Progression (tier unlocks) | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -72,9 +73,10 @@ inside names need the quotes shown.
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
 | `player_add (O)br93.MoonlitConfections_MidnightHeart` | Gives a Midnight Heart. |
 | `player_add (O)br93.MoonlitConfections_RecipeBook` | Gives a Moonlit Recipe Book. |
+| `moonlit_unlocks` | Shows in the console, for Tier II, III and IV, whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It's the mod's own test command. |
 | `moonlit_minigame moonlit-bar` | Opens the rhythm minigame of a song, without the table. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
 | `moonlit_song moonlit-bar` | Plays a minigame song. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
-| `moonlit_reset_book` | Removes the recipe book from the backpack and forgets that you got it (or that it is on its way), which notes you saw and the "Made" counters of the chocolates, to test the book again. It's the mod's own test command. |
+| `moonlit_reset_book` | Removes the recipe book from the backpack and forgets that you got it (or that it is on its way), which notes you saw, which tiers are unlocked and the "Made" counters of the chocolates, to test the book again. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
 | `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable` | Teaches the Chocolatier Table crafting recipe. |
 | `player_add name "Hardwood" 10` | Gives 10 Hardwood, for the recipe test. |
@@ -486,6 +488,27 @@ Use a placed table with the ingredients (see the commands in Quick Craft). In th
 | Press Practice at 2540 | It works, because it spends no time. |
 | With a gamepad: move to the buttons and press A | The three buttons can be reached from the slots, and Make and Practice work. |
 | Press Quick Craft | It works as before (always Normal in Tier I, 20 minutes, no minigame). |
+
+## Progression
+
+Use a placed table and enough ingredients. Run `moonlit_reset_book` first, so the counters start at zero. The tiers have
+nothing on the screen yet: the unlock is checked with the `moonlit_unlocks` command.
+
+| Step | Expected result |
+|---|---|
+| Run `moonlit_unlocks` on a save where nothing was made | Tier II is locked and shows each Tier I chocolate at 0/3. Tier III and Tier IV are locked and say that the recipes of the tier below don't exist yet. |
+| Make 3 Moonlit Bars and run it again | Moonlit Bar shows 3/3 and the others 0/3. Tier II is still locked. |
+| Make 3 of two other chocolates | They show 3/3. Tier II is still locked while one is missing. |
+| Make the third unit of the last Tier I chocolate | The SMAPI console shows "Tier 2 was unlocked." and `moonlit_unlocks` says Tier II is unlocked. |
+| Make more chocolates | The message doesn't show again. |
+| Make an Iridium result in the minigame (2 chocolates) | Both count: the chocolate goes up by 2 in `moonlit_unlocks` and in "Made". |
+| Use Quick Craft for some of the units | They count the same. |
+| Look at the table menu and the book after Tier II unlocks | Nothing changed on the screen: the "?" slots of Tier II are still there. |
+| Sleep, quit and reload | Tier II is still unlocked. |
+| Run `moonlit_reset_book` and then `moonlit_unlocks` | Everything is back to zero and Tier II is locked again. |
+| Make units with the minigame, but leave before the end | Nothing counts. |
+| Practice | Nothing counts. |
+| Tier III and Tier IV | They stay locked, because the recipes of Tier II and Tier III don't exist yet. |
 
 ## Memory
 

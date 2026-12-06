@@ -68,6 +68,10 @@ Back up your saves before installing.
     over the table for 8 seconds when a chocolate is done.
   - **Quality.** Quick Craft always gives one chocolate of normal quality, in every tier, and luck doesn't change
     that. Higher quality (Silver, Gold and Iridium) and two chocolates come only from the minigame.
+  - **Progression.** Making chocolates unlocks the next tiers: Tier II needs 3 units of each Tier I recipe, Tier III
+    needs 3 of each Tier II recipe and Tier IV needs 2 of each Tier III recipe. Both chocolates of an Iridium result
+    and Quick Craft count. For now the unlock is only kept in your save, with nothing shown on the screen, because the
+    recipes of Tier II and above don't exist yet. A tier can't unlock while the recipes of the tier below don't exist.
   - **Counters.** The count of each recipe is kept in your save, starts at zero and only counts chocolates made at
     the table.
 - **Traveling Cart.** After you have read the third letter, the cart sells two things, at the top of its list: the
@@ -136,9 +140,9 @@ game.
 
 ### Test commands
 
-The mod has five console commands for testing, which will be removed before a final release: `moonlit_shop` opens
+The mod has six console commands for testing, which will be removed before a final release: `moonlit_shop` opens
 the Traveling Cart shop, `moonlit_reset_shop` makes you forget the table recipe so the cart offers it again,
-`moonlit_reset_book` takes the recipe book away and clears its progress, and `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a song.
+`moonlit_reset_book` takes the recipe book away and clears its progress, `moonlit_unlocks` shows which tiers are unlocked, `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a song.
 The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
 
 ## Requirements

@@ -140,7 +140,8 @@ internal sealed class ModEntry : Mod
         GameStateQuery.Register(this.ShowTableRecipeQuery, this.CheckShowTableRecipe);
 
         helper.ConsoleCommands.Add("moonlit_reset_shop", "Makes you forget the Chocolatier Table recipe and clears the 'table bought' mark, so the Traveling Cart offers both again.", this.OnResetShopCommand);
-        helper.ConsoleCommands.Add("moonlit_reset_book", "Removes the recipe book from your backpack and forgets that you got it (or that it is on its way), which notes you saw and how many chocolates you made, to test the book again.", this.OnResetBookCommand);
+        helper.ConsoleCommands.Add("moonlit_reset_book", "Removes the recipe book from your backpack and forgets that you got it (or that it is on its way), which notes you saw, how many chocolates you made and which tiers are unlocked, to test the book again.", this.OnResetBookCommand);
+        helper.ConsoleCommands.Add("moonlit_unlocks", "Shows which tiers of chocolates are unlocked and how many units of each recipe are still missing for the next one.", this.OnUnlocksCommand);
         helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp or midnight-heart.", this.OnMinigameCommand);
         helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp or midnight-heart.", this.OnSongCommand);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
@@ -410,8 +411,9 @@ internal sealed class ModEntry : Mod
         }
 
         string madePrefix = $"{this.ModManifest.UniqueID}/Made/";
+        string unlockedPrefix = $"{this.ModManifest.UniqueID}/Unlocked/";
         int cleared = 0;
-        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey).ToList())
+        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix) || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey).ToList())
         {
             Game1.player.modData.Remove(key);
             cleared++;
@@ -922,6 +924,7 @@ internal sealed class ModEntry : Mod
         // both chocolates of an Iridium result count
         for (int i = 0; i < quantity; i++)
             this.AddMade(entry);
+        this.UpdateUnlocks();
         Game1.playSound("reward");
 
         // the first chocolate brings the recipe book on the next morning, and an inspiration notice right away
@@ -952,6 +955,62 @@ internal sealed class ModEntry : Mod
             && int.TryParse(value, out int count)
             ? count
             : 0;
+    }
+
+    /// <summary>How many units of each recipe of the tier below must be made to unlock a tier, by the tier to unlock (Tier I is always unlocked).</summary>
+    private static readonly int[] UnitsToUnlock = { 0, 0, 3, 3, 2 };
+
+    /// <summary>The key which stores, in the player's save, that a tier was unlocked (the day it happened).</summary>
+    private string UnlockKey(int tier) => $"{this.ModManifest.UniqueID}/Unlocked/{tier}";
+
+    /// <summary>Whether the player unlocked a tier of chocolates. Tier I is always unlocked.</summary>
+    private bool IsTierUnlocked(int tier) => tier <= 1 || Game1.player.modData.ContainsKey(this.UnlockKey(tier));
+
+    /// <summary>Unlock the next tiers whose condition is met: every recipe of the tier below made 3 times (2 times for Tier IV). A tier can't unlock while the recipes of the tier below don't exist yet.</summary>
+    private void UpdateUnlocks()
+    {
+        ChocolateEntry[] entries = this.CreateMenuEntries();
+        for (int tier = 2; tier <= 4; tier++)
+        {
+            if (this.IsTierUnlocked(tier))
+                continue;
+
+            ChocolateEntry[] below = entries.Where(entry => entry.Tier == tier - 1).ToArray();
+            if (below.Length == 0 || below.Any(entry => entry.QualifiedItemId is null || this.GetMadeCount(entry) < UnitsToUnlock[tier]))
+                break;
+
+            Game1.player.modData[this.UnlockKey(tier)] = Game1.Date.TotalDays.ToString();
+            this.Monitor.Log($"Tier {tier} was unlocked.", LogLevel.Info);
+        }
+    }
+
+    /// <summary>The console command which shows the progression.</summary>
+    private void OnUnlocksCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        ChocolateEntry[] entries = this.CreateMenuEntries();
+        for (int tier = 2; tier <= 4; tier++)
+        {
+            ChocolateEntry[] below = entries.Where(entry => entry.Tier == tier - 1).ToArray();
+            string state = this.IsTierUnlocked(tier) ? "unlocked" : "locked";
+            string needs;
+            if (below.Any(entry => entry.QualifiedItemId is null))
+            {
+                needs = $"needs {UnitsToUnlock[tier]} of each recipe of Tier {tier - 1}, which doesn't exist yet";
+            }
+            else
+            {
+                needs = $"needs {UnitsToUnlock[tier]} of each recipe of Tier {tier - 1}: " + string.Join(", ", below.Select(entry =>
+                    $"{ItemRegistry.GetDataOrErrorItem(entry.QualifiedItemId).DisplayName} {Math.Min(this.GetMadeCount(entry), UnitsToUnlock[tier])}/{UnitsToUnlock[tier]}"));
+            }
+
+            this.Monitor.Log($"Tier {tier}: {state}, {needs}.", LogLevel.Info);
+        }
     }
 
     /// <summary>Count one more chocolate of a recipe.</summary>
