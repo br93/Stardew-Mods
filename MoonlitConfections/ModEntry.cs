@@ -329,6 +329,15 @@ internal sealed class ModEntry : Mod
             return;
         }
 
+        // open the Moonlit Recipe Book when the player uses it from the toolbar
+        if (Game1.player.CurrentItem?.QualifiedItemId == $"(O){this.RecipeBookId}")
+        {
+            this.Helper.Input.Suppress(e.Button);
+            Game1.playSound("bigSelect");
+            Game1.activeClickableMenu = new RecipeBookMenu(this.Helper.Translation, this.CreateMenuEntries());
+            return;
+        }
+
         if (Game1.player.hasOrWillReceiveMail(this.InvitationLetterId))
             return;
 
@@ -602,8 +611,8 @@ internal sealed class ModEntry : Mod
                 t.Get("menu.effect.midnight-heart"))
         };
 
-        // two recipes in Tier II, two in Tier III and the Moonlit Crown in Tier IV, still unknown
-        foreach (int tier in new[] { 2, 2, 3, 3, 4 })
+        // two recipes in Tier II, two in Tier III and four in Tier IV (the three fillings and the assembly of the Moonlit Crown), still unknown
+        foreach (int tier in new[] { 2, 2, 3, 3, 4, 4, 4, 4 })
             entries.Add(new ChocolateEntry(null, tier, Array.Empty<ChocolateIngredient>(), ""));
 
         return entries.ToArray();

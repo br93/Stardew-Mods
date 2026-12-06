@@ -34,5 +34,9 @@
   "item.midnight-heart.name": "Midnight Heart",
   "item.midnight-heart.description": "A dark violet heart, made to be given. Someone will remember it.",
   "item.recipe-book.name": "Moonlit Recipe Book",
-  "item.recipe-book.description": "Pages that fill themselves in as you cook. The handwriting isn't yours."
+  "item.recipe-book.description": "Pages that fill themselves in as you cook. The handwriting isn't yours.",
+  "book.tab.notes": "Ghost's Notes",
+  "book.progress": "Discovered: {{found}} of {{total}}",
+  "book.price": "Sells for {{price}}g",
+  "book.notes.empty": "The pages are blank, for now."
 }

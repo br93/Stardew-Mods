@@ -72,11 +72,18 @@ Back up your saves before installing.
   - **Honey Wisp** (1 Gem Cocoa, 1 honey of any kind): +2 luck for 6 minutes and 30 energy. Sells for 780g.
   - **Midnight Heart** (1 Gem Cocoa, 1 Sugar, 1 Earth Crystal): can't be eaten, it's meant as a gift. Sells for 780g.
 
-- **Moonlit Recipe Book.** A purple book with a golden crescent moon and a star, in the ghost's handwriting. For now
-  it is only an item, with no pages: it can't be sold in the shipping bin, trashed, eaten or given as a gift. Its
-  pages, the way it reaches you and its place in the chocolate menu come in the next steps.
+- **Moonlit Recipe Book.** A purple book with a golden crescent moon and a star, in the ghost's handwriting. It
+  can't be sold in the shipping bin, trashed, eaten or given as a gift. For now you get it with a console command
+  (how it reaches you comes in a later step).
+  - **Opening it.** Hold the book in the toolbar and press the action button, as you would to eat something. Note
+    that the action button works on the book even when you point at a chest or a door.
+  - **Pages.** Tabs on top: Tier I, II, III, IV and Ghost's Notes. Each tier tab shows how many recipes you
+    discovered ("Discovered: 4 of 4"), a row of icons, and for the selected recipe its name, what it sells for, its
+    description, its ingredients with the amount each needs, and its effect. Recipes of tiers not unlocked yet show a
+    "?". The Ghost's Notes tab is blank for now. It's meant to work with mouse, keyboard and gamepad (the gamepad
+    is untested, and the shoulder buttons change tab).
 
-Not in the mod yet: the pages of the recipe book, the minigame and progression, the hunt for new materials, the chocolates of
+Not in the mod yet: the ghost's notes, the way the recipe book reaches you and its button in the table menu, the minigame and progression, the hunt for new materials, the chocolates of
 Tier II to IV, gifts, secret recipes and the final event.
 
 ### Planned: the final event

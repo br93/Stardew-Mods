@@ -27,7 +27,9 @@ retesting after changes.
 | Recipe counters | Passed |
 | Third letter | Passed |
 | Traveling Cart offers | Passed |
-| Moonlit Recipe Book item | Not tested |
+| Moonlit Recipe Book item | Passed |
+| Recipe book pages (mouse and keyboard) | Not tested |
+| Recipe book pages with a gamepad | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -225,7 +227,7 @@ Place a table (`player_add (BC)br93.MoonlitConfections_ChocolatierTable`) and ca
 | Click the table (action button) standing next to it | The menu opens with the title "Chocolatier Table" and a sound. |
 | Click it from far away | The menu doesn't open. |
 | Look at the window | The whole title "Chocolatier Table" is inside the frame, and nothing goes past the borders. |
-| Look at the grid | One row per tier, each with its label and a line: Tier I has the 4 chocolate icons (Moonlit Bar, Phantom Truffle, Honey Wisp, Midnight Heart), Tier II and Tier III have 2 slots with "?" each, and Tier IV has 1. |
+| Look at the grid | One row per tier, each with its label and a line: Tier I has the 4 chocolate icons (Moonlit Bar, Phantom Truffle, Honey Wisp, Midnight Heart), Tier II and Tier III have 2 slots with "?" each, and Tier IV has 4 (the three fillings and the assembly of the Moonlit Crown). |
 | Click each chocolate | It's highlighted, and the panel shows its name, description, ingredients and effect. |
 | Check the ingredients | Moonlit Bar: Gem Cocoa 1, Sugar 2. Phantom Truffle: Gem Cocoa 1, Milk (any) 1. Honey Wisp: Gem Cocoa 1, Honey 1. Midnight Heart: Gem Cocoa 1, Sugar 1, Earth Crystal 1. |
 | Check the amounts | They show what you carry as `have/need`, in red while you carry less than needed. Both Milk and Goat Milk count for Phantom Truffle. |
@@ -326,6 +328,27 @@ book is only an item: it has no pages and can't be opened yet.
 | Try to give it to a villager as a gift | The game refuses, as for an item nobody wants. |
 | Check the collections tab | It isn't listed in the shipping collection. |
 | Store it in a chest, sleep, reload | The item is still there with the same image and text. |
+
+## Recipe book pages
+
+Get the book with `player_add (O)br93.MoonlitConfections_RecipeBook`, then select it in the toolbar and press the
+action button (right click, as to eat something).
+
+| Step | Expected result |
+|---|---|
+| Hold the book and press the action button | The book opens with the title "Moonlit Recipe Book" inside the frame. The Tier I tab is open. |
+| Look at the tabs | Five tabs in a row under the title: Tier I, Tier II, Tier III, Tier IV and Ghost's Notes. The open one is bright and the others are dimmer. |
+| Look at the Tier I tab | "Discovered: 4 of 4", four icons in a row (Moonlit Bar, Phantom Truffle, Honey Wisp, Midnight Heart), the first selected. |
+| Look at the details of Moonlit Bar | Its name, "Sells for 780g" on the right of the name, the description, the ingredients with an icon and an amount each (Gem Cocoa x1, Sugar x2) and the effect. |
+| Click each of the other three | Phantom Truffle: Gem Cocoa x1, Milk (any) x1, sells for 813g. Honey Wisp: Gem Cocoa x1, Honey x1. Midnight Heart: Gem Cocoa x1, Sugar x1, Earth Crystal x1, not edible. |
+| Check that nothing shows what you carry | The book only lists amounts needed. It has no red numbers and no Quick Craft button. |
+| Open the Tier II tab | "Discovered: 0 of 2", two slots with "?", and the text "A recipe you haven't discovered yet." on the right. |
+| Open Tier III and Tier IV | Tier III shows 2 slots and Tier IV shows 4, all with "?" ("Discovered: 0 of 4" for Tier IV). |
+| Open the Ghost's Notes tab | The text "The pages are blank, for now." |
+| Press Esc, the menu key or the X | The book closes. |
+| Hold the book and point at a chest or a door, then press the action button | The book opens (the action button works on the book first). Write down whether this bothers you. |
+| With a gamepad, press the shoulder buttons and move between the tabs and the slots | The tabs change with the shoulder buttons and the stick moves between tabs and slots. |
+| Make the window smaller (or play at a low resolution) | The frame and the title stay inside the screen and the text doesn't go past the frame. |
 
 ## Memory
 
