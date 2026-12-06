@@ -72,8 +72,20 @@ Back up your saves before installing.
   - **Honey Wisp** (1 Gem Cocoa, 1 honey of any kind): +2 luck for 6 minutes and 30 energy. Sells for 780g.
   - **Midnight Heart** (1 Gem Cocoa, 1 Sugar, 1 Earth Crystal): can't be eaten, it's meant as a gift. Sells for 780g.
 
-Not in the mod yet: the recipe book, the minigame and progression, the hunt for new materials, the chocolates of
-Tier II to IV, the counter shop, gifts and secret recipes.
+- **Moonlit Recipe Book.** A purple book with a golden crescent moon and a star, in the ghost's handwriting. For now
+  it is only an item, with no pages: it can't be sold in the shipping bin, trashed, eaten or given as a gift. Its
+  pages, the way it reaches you and its place in the chocolate menu come in the next steps.
+
+Not in the mod yet: the pages of the recipe book, the minigame and progression, the hunt for new materials, the chocolates of
+Tier II to IV, gifts, secret recipes and the final event.
+
+### Planned: the final event
+
+This is a plan, not a feature yet, and it will be built last. After you give the Moonlit Crown to a villager of your
+choice, the next morning you wake up to a scene on the east side of the Beach. There the ghost is revealed to be the
+Old Mariner, the ghost who sometimes visits the Beach in the rain. He tells you who he is and closes his story. The
+scene is the same for every villager, and afterwards the Old Mariner goes back to behaving as he normally does in the
+game.
 
 ### Test commands
 

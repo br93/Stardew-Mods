@@ -27,6 +27,7 @@ retesting after changes.
 | Recipe counters | Passed |
 | Third letter | Passed |
 | Traveling Cart offers | Passed |
+| Moonlit Recipe Book item | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -59,6 +60,7 @@ inside names need the quotes shown.
 | `player_add (O)br93.MoonlitConfections_PhantomTruffle` | Gives a Phantom Truffle. |
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
 | `player_add (O)br93.MoonlitConfections_MidnightHeart` | Gives a Midnight Heart. |
+| `player_add (O)br93.MoonlitConfections_RecipeBook` | Gives a Moonlit Recipe Book. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
 | `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable` | Teaches the Chocolatier Table crafting recipe. |
 | `player_add name "Hardwood" 10` | Gives 10 Hardwood, for the recipe test. |
@@ -308,6 +310,22 @@ Use a save where the recipe isn't known: if you learned it with `debug craftingr
 | Try to buy with too little gold | The game refuses, as with any item. |
 | Sleep, quit and reload after buying | The offers stay gone. |
 | Go to the cart on a Friday or Sunday | The same offers show, at the cart. |
+
+## Moonlit Recipe Book item
+
+To get the item, use the SMAPI console command `player_add (O)br93.MoonlitConfections_RecipeBook`. At this step the
+book is only an item: it has no pages and can't be opened yet.
+
+| Step | Expected result |
+|---|---|
+| Check the item in the inventory | A purple book with a golden crescent moon and a star, name "Moonlit Recipe Book" and the description "Pages that fill themselves in as you cook. The handwriting isn't yours." |
+| Try to eat it | It can't be eaten. |
+| Try to drag it to the trash can | The game refuses and the book stays. |
+| Put it in the shipping bin | The game refuses and the book stays. |
+| Try to sell it at a shop (for example `moonlit_shop`) | Not decided yet: the game doesn't block selling to shops, so write down whether it can be sold, and for how much. |
+| Try to give it to a villager as a gift | The game refuses, as for an item nobody wants. |
+| Check the collections tab | It isn't listed in the shipping collection. |
+| Store it in a chest, sleep, reload | The item is still there with the same image and text. |
 
 ## Memory
 

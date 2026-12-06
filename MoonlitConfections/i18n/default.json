@@ -32,5 +32,7 @@
   "item.honey-wisp.name": "Honey Wisp",
   "item.honey-wisp.description": "Chocolate with a thread of golden honey. Luck tends to follow its scent.",
   "item.midnight-heart.name": "Midnight Heart",
-  "item.midnight-heart.description": "A dark violet heart, made to be given. Someone will remember it."
+  "item.midnight-heart.description": "A dark violet heart, made to be given. Someone will remember it.",
+  "item.recipe-book.name": "Moonlit Recipe Book",
+  "item.recipe-book.description": "Pages that fill themselves in as you cook. The handwriting isn't yours."
 }

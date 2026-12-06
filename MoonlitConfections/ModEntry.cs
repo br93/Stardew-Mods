@@ -38,6 +38,9 @@ internal sealed class ModEntry : Mod
     private string HoneyWispId = null!;
     private string MidnightHeartId = null!;
 
+    /// <summary>The item ID of the Moonlit Recipe Book, the ghost's book of recipes and notes.</summary>
+    private string RecipeBookId = null!;
+
     /// <summary>The asset name of the sprite sheet with the mod's machines.</summary>
     private string MachinesTextureAsset = null!;
 
@@ -92,6 +95,7 @@ internal sealed class ModEntry : Mod
         this.PhantomTruffleId = $"{modId}_PhantomTruffle";
         this.HoneyWispId = $"{modId}_HoneyWisp";
         this.MidnightHeartId = $"{modId}_MidnightHeart";
+        this.RecipeBookId = $"{modId}_RecipeBook";
         this.MachinesTextureAsset = $"Mods/{modId}/Machines";
         this.SpiritRoasterId = $"{modId}_SpiritRoaster";
         this.ChocolatierTableId = $"{modId}_ChocolatierTable";
@@ -137,6 +141,7 @@ internal sealed class ModEntry : Mod
                 objects[this.HoneyWispId] = this.CreateChocolateData(this.HoneyWispId, "honey-wisp", price: 780, spriteIndex: 3, edibility: 12,
                     buff: new BuffAttributesData { LuckLevel = 2 }, buffMinutes: 6);
                 objects[this.MidnightHeartId] = this.CreateChocolateData(this.MidnightHeartId, "midnight-heart", price: 780, spriteIndex: 4, edibility: -300);
+                objects[this.RecipeBookId] = this.CreateRecipeBookData();
             });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo(this.MachinesTextureAsset))
@@ -398,6 +403,29 @@ internal sealed class ModEntry : Mod
             SpriteIndex = 0,
 
             // keeps it out of random shops and out of the Perfection shipping list
+            ExcludeFromRandomSale = true,
+            ExcludeFromShippingCollection = true
+        };
+    }
+
+    /// <summary>Get the item data for the Moonlit Recipe Book.</summary>
+    private ObjectData CreateRecipeBookData()
+    {
+        return new ObjectData
+        {
+            Name = this.RecipeBookId,
+            DisplayName = this.Helper.Translation.Get("item.recipe-book.name").ToString(),
+            Description = this.Helper.Translation.Get("item.recipe-book.description").ToString(),
+            Type = "Basic",
+            Category = 0, // no category: it's a keepsake, not an ingredient or a good
+            Price = 0,
+            Edibility = -300, // can't be eaten
+            Texture = this.ItemsTextureAsset,
+            SpriteIndex = 5,
+
+            // the book stays with the player: it can't be trashed or put in the shipping bin, and nobody wants it as a gift
+            CanBeTrashed = false,
+            CanBeGivenAsGift = false,
             ExcludeFromRandomSale = true,
             ExcludeFromShippingCollection = true
         };
