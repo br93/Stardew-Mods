@@ -65,6 +65,9 @@ internal sealed class ModEntry : Mod
     private StardewValley.Object? OrbTable;
     private int OrbEndTick;
 
+    /// <summary>The table which shows the floating truffle as soon as the minigame closes.</summary>
+    private StardewValley.Object? OrbPending;
+
     /// <summary>The mail ID of the ghost's third letter, which points the player to the Traveling Cart.</summary>
     private string WorkshopLetterId = null!;
 
@@ -83,6 +86,9 @@ internal sealed class ModEntry : Mod
 
     /// <summary>How many in-game minutes a Quick Craft takes.</summary>
     private const int QuickCraftMinutes = 20;
+
+    /// <summary>How many in-game minutes making a Tier I chocolate with the minigame takes. The clock only moves after the song.</summary>
+    private const int MakeMinutes = 20;
 
     /// <summary>The songs of the minigame, as the file name (without extension) and the name used in the audio cue ID.</summary>
     private static readonly (string File, string Name)[] Songs =
@@ -301,6 +307,7 @@ internal sealed class ModEntry : Mod
     {
         this.PendingHarvest = null;
         this.OrbTable = null;
+        this.OrbPending = null;
         this.InspirationPending = false;
     }
 
@@ -426,7 +433,7 @@ internal sealed class ModEntry : Mod
         this.Monitor.Log($"Done. {cleared} marks were cleared and {removedBooks} book(s) were removed from the backpack.", LogLevel.Info);
     }
 
-    /// <summary>The console command which opens the minigame of a song.</summary>
+    /// <summary>The console command which opens the minigame of a song, as practice (no cost and no reward).</summary>
     private void OnMinigameCommand(string command, string[] args)
     {
         if (!Context.IsWorldReady)
@@ -436,32 +443,115 @@ internal sealed class ModEntry : Mod
         }
 
         string requested = args.Length > 0 ? args[0] : "";
-        var chocolates = new Dictionary<string, string>
-        {
-            ["moonlit-bar"] = this.MoonlitBarId,
-            ["phantom-truffle"] = this.PhantomTruffleId,
-            ["honey-wisp"] = this.HoneyWispId,
-            ["midnight-heart"] = this.MidnightHeartId
-        };
-        foreach ((string file, string name) in Songs)
+        foreach ((string file, _) in Songs)
         {
             if (file != requested)
+                continue;
+
+            this.OpenMinigame(file, practice: true, result =>
+                this.Monitor.Log($"Minigame result: {result.Perfect} Perfect, {result.Good} Good, {result.Miss} Miss, score {result.Score:P0}, quality {result.Quality}, quantity {result.Quantity}.", LogLevel.Info));
+            return;
+        }
+
+        this.Monitor.Log($"Use one of: {string.Join(", ", Songs.Select(song => song.File))}.", LogLevel.Warn);
+    }
+
+    /// <summary>The song file of the minigame of a chocolate, or null when it has none yet.</summary>
+    private string? SongFileFor(ChocolateEntry entry)
+    {
+        var chocolates = new Dictionary<string, string>
+        {
+            [$"(O){this.MoonlitBarId}"] = "moonlit-bar",
+            [$"(O){this.PhantomTruffleId}"] = "phantom-truffle",
+            [$"(O){this.HoneyWispId}"] = "honey-wisp",
+            [$"(O){this.MidnightHeartId}"] = "midnight-heart"
+        };
+        return entry.QualifiedItemId != null && chocolates.TryGetValue(entry.QualifiedItemId, out string? file) ? file : null;
+    }
+
+    /// <summary>Open the minigame screen of a song.</summary>
+    /// <param name="file">The song file name, such as moonlit-bar.</param>
+    /// <param name="practice">Whether it is practice, with no reward.</param>
+    /// <param name="onFinished">Called once when the results show.</param>
+    private void OpenMinigame(string file, bool practice, Action<MinigameResult> onFinished)
+    {
+        foreach ((string songFile, string name) in Songs)
+        {
+            if (songFile != file)
                 continue;
 
             SongChart? chart = this.Helper.Data.ReadJsonFile<SongChart>($"assets/charts/{file}.json");
             if (chart is null)
             {
                 this.Monitor.Log($"The notes of {file} couldn't be read.", LogLevel.Error);
+                Game1.showRedMessage(this.Helper.Translation.Get("craft.missing"));
                 return;
             }
 
-            string title = ItemRegistry.GetDataOrErrorItem($"(O){chocolates[file]}").DisplayName;
-            Game1.activeClickableMenu = new MinigameMenu(this.Helper.Translation, title, chart, this.SongCueId(name), new MinigameSounds(this.SoundCues[0].Cue, this.SoundCues[1].Cue, this.SoundCues[2].Cue), result =>
-                this.Monitor.Log($"Minigame result: {result.Perfect} Perfect, {result.Good} Good, {result.Miss} Miss, score {result.Score:P0}, quality {result.Quality}, quantity {result.Quantity}.", LogLevel.Info));
+            string chocolateId = songFile switch
+            {
+                "moonlit-bar" => this.MoonlitBarId,
+                "phantom-truffle" => this.PhantomTruffleId,
+                "honey-wisp" => this.HoneyWispId,
+                _ => this.MidnightHeartId
+            };
+            string title = ItemRegistry.GetDataOrErrorItem($"(O){chocolateId}").DisplayName;
+            Game1.activeClickableMenu = new MinigameMenu(this.Helper.Translation, title, chart, this.SongCueId(name),
+                new MinigameSounds(this.SoundCues[0].Cue, this.SoundCues[1].Cue, this.SoundCues[2].Cue), onFinished, practice);
             return;
         }
+    }
 
-        this.Monitor.Log($"Use one of: {string.Join(", ", Songs.Select(song => song.File))}.", LogLevel.Warn);
+    /// <summary>The Practice button: the song with no cost and no reward. Returns what to run once the table menu closed.</summary>
+    private Action? PreparePractice(ChocolateEntry entry)
+    {
+        string? file = this.SongFileFor(entry);
+        if (file is null)
+            return null;
+
+        return () => this.OpenMinigame(file, practice: true, _ => { });
+    }
+
+    /// <summary>The Make button: checks the ingredients and the hour, and returns what to run once the table menu closed (the minigame, which gives the chocolate at the end). Nothing is spent unless the song is played to the end.</summary>
+    private Action? PrepareMake(ChocolateEntry entry, StardewValley.Object table)
+    {
+        ITranslationHelper t = this.Helper.Translation;
+        string? file = this.SongFileFor(entry);
+        if (file is null)
+            return null;
+
+        if (entry.Ingredients.Any(ingredient => ChocolatierMenu.CountInBackpack(ingredient) < ingredient.Count))
+        {
+            Game1.playSound("cancel");
+            Game1.showRedMessage(t.Get("craft.missing"));
+            return null;
+        }
+
+        if (AddMinutes(Game1.timeOfDay, MakeMinutes) >= 2600)
+        {
+            Game1.playSound("cancel");
+            Game1.showRedMessage(t.Get("craft.too-late"));
+            return null;
+        }
+
+        return () => this.OpenMinigame(file, practice: false, result => this.FinishMake(entry, table, result));
+    }
+
+    /// <summary>The song ended: take the ingredients, pass the time and give the chocolates the result earned.</summary>
+    private void FinishMake(ChocolateEntry entry, StardewValley.Object table, MinigameResult result)
+    {
+        // nothing changes while the menu is open, but the ingredients are checked once more before they are taken
+        if (entry.Ingredients.Any(ingredient => ChocolatierMenu.CountInBackpack(ingredient) < ingredient.Count))
+            return;
+
+        foreach (ChocolateIngredient ingredient in entry.Ingredients)
+            ChocolatierMenu.RemoveFromBackpack(ingredient);
+
+        this.PassTime(MakeMinutes);
+        this.GiveChocolate(entry, result.Quality, result.Quantity);
+
+        // the floating truffle shows when the player closes the results
+        this.OrbPending = table;
     }
 
     /// <summary>The console command which plays a song of the minigame.</summary>
@@ -525,7 +615,7 @@ internal sealed class ModEntry : Mod
         {
             this.Helper.Input.Suppress(e.Button);
             Game1.playSound("bigSelect");
-            Game1.activeClickableMenu = new ChocolatierMenu(this.Helper.Translation, this.CreateMenuEntries(), entry => this.TryQuickCraft(entry, placed), this.GetMadeCount, this.OpenRecipeBook, $"(O){this.RecipeBookId}");
+            Game1.activeClickableMenu = new ChocolatierMenu(this.Helper.Translation, this.CreateMenuEntries(), entry => this.TryQuickCraft(entry, placed), entry => this.PrepareMake(entry, placed), this.PreparePractice, this.GetMadeCount, this.OpenRecipeBook, $"(O){this.RecipeBookId}");
             return;
         }
 
@@ -552,7 +642,12 @@ internal sealed class ModEntry : Mod
     private void OnMenuChanged(object? sender, MenuChangedEventArgs e)
     {
         if (e.OldMenu is MinigameMenu && e.NewMenu is not MinigameMenu)
+        {
             MinigameMenu.RestoreMusicVolume();
+            if (this.OrbPending != null)
+                this.ShowOrb(this.OrbPending);
+            this.OrbPending = null;
+        }
     }
 
     /// <summary>Open the Moonlit Recipe Book, from the item or from the Chocolatier Table menu.</summary>
@@ -799,17 +894,34 @@ internal sealed class ModEntry : Mod
         foreach (ChocolateIngredient ingredient in entry.Ingredients)
             ChocolatierMenu.RemoveFromBackpack(ingredient);
 
-        // pass the time in ten-minute steps, so lighting, schedules and machines keep up (the game itself
-        // moves the clock ten minutes in each call)
-        for (int minutes = 0; minutes < QuickCraftMinutes; minutes += 10)
-            Game1.performTenMinuteClockUpdate();
+        this.PassTime(QuickCraftMinutes);
 
         int quality = this.RollQuality(entry.Tier, Game1.player.DailyLuck);
-        Item chocolate = ItemRegistry.Create(entry.QualifiedItemId, 1, quality);
+        this.GiveChocolate(entry, quality, 1);
+
+        // the floating truffle shows for a few seconds
+        this.ShowOrb(table);
+
+        return true;
+    }
+
+    /// <summary>Pass time in ten-minute steps, so lighting, schedules and machines keep up (the game itself moves the clock ten minutes in each call).</summary>
+    private void PassTime(int minutes)
+    {
+        for (int passed = 0; passed < minutes; passed += 10)
+            Game1.performTenMinuteClockUpdate();
+    }
+
+    /// <summary>Give the player the chocolates of a recipe (or drop them if the backpack is full), count them as made and start the recipe book if it is the first one.</summary>
+    private void GiveChocolate(ChocolateEntry entry, int quality, int quantity)
+    {
+        Item chocolate = ItemRegistry.Create(entry.QualifiedItemId!, quantity, quality);
         if (!Game1.player.addItemToInventoryBool(chocolate))
             Game1.createItemDebris(chocolate, Game1.player.getStandingPosition(), Game1.player.FacingDirection);
 
-        this.AddMade(entry);
+        // both chocolates of an Iridium result count
+        for (int i = 0; i < quantity; i++)
+            this.AddMade(entry);
         Game1.playSound("reward");
 
         // the first chocolate brings the recipe book on the next morning, and an inspiration notice right away
@@ -818,14 +930,15 @@ internal sealed class ModEntry : Mod
             Game1.player.modData[this.BookPendingKey] = Game1.Date.TotalDays.ToString();
             this.InspirationPending = true;
         }
+    }
 
-        // the floating truffle shows for a few seconds
+    /// <summary>Show the floating truffle over the table for a few seconds.</summary>
+    private void ShowOrb(StardewValley.Object table)
+    {
         this.HideOrb();
         table.showNextIndex.Value = true;
         this.OrbTable = table;
         this.OrbEndTick = Game1.ticks + OrbDurationTicks;
-
-        return true;
     }
 
     /// <summary>The key which stores, in the player's save, how many times a recipe was made.</summary>

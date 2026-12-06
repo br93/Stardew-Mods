@@ -24,7 +24,7 @@ Back up your saves before installing.
 4. The morning after the first Gem Cocoa reaches your backpack, a third letter tells you to seek the pig in the
    fez and spectacles (the Traveling Cart).
 5. Buy the Chocolatier Table recipe (2,000g) or the ready table (6,000g) at the cart.
-6. Use the table to make chocolates with Quick Craft.
+6. Use the table to make chocolates: Make plays the rhythm minigame, and Quick Craft is the fast way.
 
 ## Features
 
@@ -53,6 +53,14 @@ Back up your saves before installing.
     four Tier I chocolates are listed under "Tier I", followed by "?" slots for the recipes of Tier II, Tier III and
     Tier IV, which aren't discovered yet. It's meant to work with mouse, keyboard and gamepad (the gamepad is
     untested).
+  - **Make.** The Make button opens the rhythm minigame of the chocolate. When the song ends, the ingredients are
+    taken from your backpack, 20 in-game minutes pass (the clock doesn't move during the song) and you get the
+    chocolate with the quality and quantity the result earned (Iridium gives two). Each chocolate counts in "Made: N",
+    so an Iridium result counts twice. Nothing is spent if you leave before the song starts. It refuses, and spends
+    nothing, when something is missing or when the 20 minutes would reach 2 a.m. The floating truffle shows over the
+    table when you close the results.
+  - **Practice.** The Practice button plays the same song with no cost and no reward, and works without the
+    ingredients. The results say that no chocolate was made.
   - **Quick Craft.** The button of the menu makes one chocolate at a time. It takes the ingredients from your
     backpack and 20 in-game minutes, plays a reward sound and gives the chocolate (the game shows its usual "+1"
     item message). If your backpack is full, the chocolate drops at your feet. The table refuses, and spends
@@ -96,8 +104,7 @@ Back up your saves before installing.
 - **Rhythm minigame (in progress).** The four Tier I chocolates each have a 20 second song, a music box with an
   original melody: Moonlit Bar (a calm lullaby), Phantom Truffle (playful and a little spooky), Honey Wisp (sweet
   and floating) and Midnight Heart (slow and tender). The songs are played from the disk, so they don't use memory.
-  The minigame itself is there, but it isn't tied to the table yet, so for now it only opens with the
-  `moonlit_minigame` test command.
+  The table's Make and Practice buttons open it, and `moonlit_minigame` opens it as practice (a test command).
   - **How it plays.** Notes come down two lanes, "A" and "X", and you press the button of a note when it reaches
     the line. "A" is the action button and "X" is the use tool button, as the game has them set (by default the
     X key and the C key or left click on a keyboard, and the A and X buttons on a gamepad). The instructions and the
@@ -116,7 +123,7 @@ Back up your saves before installing.
   - **No pause.** After the start there is a 3 second countdown and the music begins. Once it plays there is no pause
     and no way out.
 
-Not in the mod yet: the rest of the ghost's notes, the minigame and progression, the hunt for new materials, the chocolates of
+Not in the mod yet: the rest of the ghost's notes, the progression (unlocking the next tiers), the hunt for new materials, the chocolates of
 Tier II to IV, gifts, secret recipes and the final event.
 
 ### Planned: the final event

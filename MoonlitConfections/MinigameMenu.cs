@@ -81,6 +81,7 @@ public class MinigameMenu : IClickableMenu
     private readonly MinigameSounds Sounds;
     private readonly string Title;
     private readonly Action<MinigameResult> OnFinished;
+    private readonly bool Practice;
     private readonly Judgement[] Judged;
 
     /// <summary>The time of the current phase. In the playing phase the music starts when it reaches the travel time.</summary>
@@ -102,7 +103,8 @@ public class MinigameMenu : IClickableMenu
     /// <param name="cueId">The audio cue of the song.</param>
     /// <param name="sounds">The audio cues of the sounds of the judgements.</param>
     /// <param name="onFinished">Called once, when the results show.</param>
-    public MinigameMenu(ITranslationHelper translation, string title, SongChart chart, string cueId, MinigameSounds sounds, Action<MinigameResult> onFinished)
+    /// <param name="practice">Whether this is practice: the results say that no chocolate was made.</param>
+    public MinigameMenu(ITranslationHelper translation, string title, SongChart chart, string cueId, MinigameSounds sounds, Action<MinigameResult> onFinished, bool practice = false)
         : base(0, 0, 900, 640, showUpperRightCloseButton: false)
     {
         this.Translation = translation;
@@ -111,6 +113,7 @@ public class MinigameMenu : IClickableMenu
         this.CueId = cueId;
         this.Sounds = sounds;
         this.OnFinished = onFinished;
+        this.Practice = practice;
         this.Judged = new Judgement[chart.Notes.Count];
         this.Layout();
 
@@ -524,7 +527,9 @@ public class MinigameMenu : IClickableMenu
 
         y += 30;
         string quality = this.Translation.Get($"minigame.quality.{result.Quality}");
-        string reward = this.Translation.Get("minigame.reward", new { quality, count = result.Quantity });
+        string reward = this.Practice
+            ? this.Translation.Get("minigame.practice-result").ToString()
+            : this.Translation.Get("minigame.reward", new { quality, count = result.Quantity });
         Vector2 rewardSize = Game1.dialogueFont.MeasureString(reward);
         Utility.drawTextWithShadow(b, reward, Game1.dialogueFont, new Vector2(centerX - rewardSize.X / 2, y), Game1.textColor);
 

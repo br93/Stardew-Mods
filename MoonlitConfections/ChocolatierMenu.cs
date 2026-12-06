@@ -37,6 +37,8 @@ public class ChocolatierMenu : IClickableMenu
     private const int FirstSlotId = 1000;
 
     private const int CraftButtonId = 999;
+    private const int MakeButtonId = 997;
+    private const int PracticeButtonId = 996;
     private const int BookButtonId = 998;
 
     private readonly ITranslationHelper Translation;
@@ -44,6 +46,10 @@ public class ChocolatierMenu : IClickableMenu
 
     /// <summary>Called when the player presses Quick Craft. Returns whether a chocolate was made, which closes the menu.</summary>
     private readonly Func<ChocolateEntry, bool> QuickCraft;
+
+    /// <summary>Called when the player presses Make or Practice. Returns what to do once this menu closed (open the minigame), or null if it can't start.</summary>
+    private readonly Func<ChocolateEntry, Action?> Make;
+    private readonly Func<ChocolateEntry, Action?> Practice;
 
     /// <summary>Gets how many times a recipe was made.</summary>
     private readonly Func<ChocolateEntry, int> MadeCount;
@@ -60,6 +66,12 @@ public class ChocolatierMenu : IClickableMenu
     /// <summary>The Quick Craft button. Public so the game finds it for gamepad navigation.</summary>
     public ClickableComponent craftButton = new(Rectangle.Empty, "craft");
 
+    /// <summary>The Make button (the minigame). Public so the game finds it for gamepad navigation.</summary>
+    public ClickableComponent makeButton = new(Rectangle.Empty, "make");
+
+    /// <summary>The Practice button (the minigame with no cost and no reward). Public so the game finds it for gamepad navigation.</summary>
+    public ClickableComponent practiceButton = new(Rectangle.Empty, "practice");
+
     /// <summary>The clickable slots of the grid. Public so the game finds them for gamepad navigation.</summary>
     public List<ClickableComponent> slots = new();
 
@@ -68,11 +80,13 @@ public class ChocolatierMenu : IClickableMenu
 
     private int SelectedIndex;
 
-    public ChocolatierMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries, Func<ChocolateEntry, bool> quickCraft, Func<ChocolateEntry, int> madeCount, Action openBook, string bookQualifiedItemId)
+    public ChocolatierMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries, Func<ChocolateEntry, bool> quickCraft, Func<ChocolateEntry, Action?> make, Func<ChocolateEntry, Action?> practice, Func<ChocolateEntry, int> madeCount, Action openBook, string bookQualifiedItemId)
         : base(0, 0, 940, 640, showUpperRightCloseButton: true)
     {
         this.Translation = translation;
         this.QuickCraft = quickCraft;
+        this.Make = make;
+        this.Practice = practice;
         this.MadeCount = madeCount;
         this.OpenBook = openBook;
         this.BookIcon = ItemRegistry.Create(bookQualifiedItemId);
@@ -122,6 +136,18 @@ public class ChocolatierMenu : IClickableMenu
         }
 
         ChocolateEntry selected = this.Entries[this.SelectedIndex];
+        if (selected.QualifiedItemId != null && (this.makeButton.containsPoint(x, y) || this.practiceButton.containsPoint(x, y)))
+        {
+            // the table closes and then the minigame opens: if it can't start, the table stays open
+            Action? start = this.makeButton.containsPoint(x, y) ? this.Make(selected) : this.Practice(selected);
+            if (start != null)
+            {
+                this.exitThisMenu(false);
+                start();
+            }
+            return;
+        }
+
         if (selected.QualifiedItemId != null && this.craftButton.containsPoint(x, y))
         {
             if (this.QuickCraft(selected))
@@ -187,10 +213,23 @@ public class ChocolatierMenu : IClickableMenu
             downNeighborID = FirstSlotId
         };
         int panelLeft = originX + Columns * SlotSize + (Columns - 1) * SlotGap + 40;
-        this.craftButton = new ClickableComponent(new Rectangle(panelLeft, this.yPositionOnScreen + this.height - 96, 240, 56), "craft")
+        int buttonsY = this.yPositionOnScreen + this.height - 96;
+        this.makeButton = new ClickableComponent(new Rectangle(panelLeft, buttonsY, 150, 56), "make")
+        {
+            myID = MakeButtonId,
+            leftNeighborID = FirstSlotId,
+            rightNeighborID = CraftButtonId
+        };
+        this.craftButton = new ClickableComponent(new Rectangle(panelLeft + 163, buttonsY, 150, 56), "craft")
         {
             myID = CraftButtonId,
-            leftNeighborID = FirstSlotId
+            leftNeighborID = MakeButtonId,
+            rightNeighborID = PracticeButtonId
+        };
+        this.practiceButton = new ClickableComponent(new Rectangle(panelLeft + 326, buttonsY, 150, 56), "practice")
+        {
+            myID = PracticeButtonId,
+            leftNeighborID = CraftButtonId
         };
         int gridWidth = Columns * SlotSize + (Columns - 1) * SlotGap;
         int y = this.yPositionOnScreen + GridOffsetY;
@@ -234,9 +273,9 @@ public class ChocolatierMenu : IClickableMenu
                 }
             }
 
-            // the last slot of each row leads to the Quick Craft button
+            // the last slot of each row leads to the first of the three buttons
             if (row.Count > 0)
-                this.slots.First(slot => slot.myID == FirstSlotId + row[^1]).rightNeighborID = CraftButtonId;
+                this.slots.First(slot => slot.myID == FirstSlotId + row[^1]).rightNeighborID = MakeButtonId;
 
             previousRow = row;
             y += SlotSize + TierGap;
@@ -338,14 +377,20 @@ public class ChocolatierMenu : IClickableMenu
         y += 36;
         Utility.drawTextWithShadow(b, Game1.parseText(entry.Effect, Game1.smallFont, textWidth), Game1.smallFont, new Vector2(left, y), Game1.textColor);
 
-        // the Quick Craft button is grey while an ingredient is missing, but can still be pressed to get the explanation
+        // Make and Quick Craft are grey while an ingredient is missing, but can still be pressed to get the explanation.
+        // Practice needs nothing.
         bool canCraft = entry.Ingredients.All(ingredient => CountInBackpack(ingredient) >= ingredient.Count);
-        Rectangle button = this.craftButton.bounds;
+        this.DrawButton(b, this.makeButton.bounds, this.Translation.Get("menu.make"), canCraft);
+        this.DrawButton(b, this.craftButton.bounds, this.Translation.Get("menu.quick-craft"), canCraft);
+        this.DrawButton(b, this.practiceButton.bounds, this.Translation.Get("menu.practice"), true);
+    }
+
+    private void DrawButton(SpriteBatch b, Rectangle button, string label, bool enabled)
+    {
         IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), button.X, button.Y, button.Width, button.Height,
-            canCraft ? Color.White : Color.Gray * 0.8f, 1f, false);
-        string label = this.Translation.Get("menu.quick-craft");
+            enabled ? Color.White : Color.Gray * 0.8f, 1f, false);
         Vector2 labelSize = Game1.smallFont.MeasureString(label);
-        Utility.drawTextWithShadow(b, label, Game1.smallFont, new Vector2(button.Center.X - labelSize.X / 2f, button.Center.Y - labelSize.Y / 2f), canCraft ? Game1.textColor : Color.Gray);
+        Utility.drawTextWithShadow(b, label, Game1.smallFont, new Vector2(button.Center.X - labelSize.X / 2f, button.Center.Y - labelSize.Y / 2f), enabled ? Game1.textColor : Color.Gray);
     }
 
     /// <summary>Count how many of an ingredient the player carries. Chests are not counted.</summary>

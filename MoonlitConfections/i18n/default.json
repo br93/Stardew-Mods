@@ -9,7 +9,9 @@
   "item.chocolatier-table.description": "A cool stone table, ready for spoons, patience and moonlight.",
   "menu.title": "Chocolatier Table",
   "menu.tier": "Tier {{number}}",
+  "menu.make": "Make",
   "menu.quick-craft": "Quick Craft",
+  "menu.practice": "Practice",
   "menu.book": "Book",
   "craft.missing": "The table stays quiet. Something is missing.",
   "craft.too-late": "The moon has set. Even ghosts rest. Try again tomorrow.",
@@ -59,5 +61,6 @@
   "minigame.quality.1": "Silver",
   "minigame.quality.2": "Gold",
   "minigame.quality.4": "Iridium",
+  "minigame.practice-result": "Practice. No chocolate was made.",
   "minigame.close": "Press {{keys}}, or A on a gamepad, to close."
 }

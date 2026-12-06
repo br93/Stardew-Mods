@@ -34,8 +34,10 @@ retesting after changes.
 | Ghost's Notes in the book | Passed |
 | Recipe book delivery | Passed |
 | Minigame songs of Tier I | Passed |
-| Minigame screen (keyboard and mouse) | Not tested |
+| Minigame screen (keyboard and mouse) | Passed |
 | Minigame screen with a gamepad | Not tested |
+| Make and Practice at the table (keyboard and mouse) | Not tested |
+| Make and Practice with a gamepad | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -256,7 +258,7 @@ Have a placed table and ingredients for several chocolates, for example
 
 | Step | Expected result |
 |---|---|
-| Open the menu and select a chocolate | A "Quick Craft" button shows at the bottom of the panel. It isn't shown for "?" slots. |
+| Open the menu and select a chocolate | A "Quick Craft" button shows at the bottom of the panel, between "Make" and "Practice" (see Make and Practice at the table). It does nothing on "?" slots. |
 | Press it without the ingredients (sell or drop them) | The button is grey. Pressing it plays a sound, shows a red message "The table stays quiet. Something is missing." and spends nothing. |
 | Press it with the ingredients | The menu closes, the ingredients are spent from the backpack, and the clock moves 20 minutes. |
 | Look at the result | A reward sound plays, the usual "+1" item message shows (with no quality text), and the chocolate is in the backpack. |
@@ -430,8 +432,9 @@ Load a save and run `moonlit_song moonlit-bar` in the SMAPI console. Repeat for 
 ## Minigame screen
 
 Load a save and run `moonlit_minigame moonlit-bar` in the SMAPI console. Run the same command for the other songs
-(`phantom-truffle`, `honey-wisp` and `midnight-heart`). For now the result is only shown on the screen and written to the
-SMAPI console, and no chocolate is given.
+(`phantom-truffle`, `honey-wisp` and `midnight-heart`). The command opens the minigame as practice: the result is only
+shown on the screen and written to the SMAPI console, and no chocolate is given. The Make and Practice buttons of the
+table are in the next section.
 
 | Step | Expected result |
 |---|---|
@@ -451,13 +454,36 @@ SMAPI console, and no chocolate is given.
 | Hit every note for Perfect | 100% and "Iridium, x2". It's the only way to get Iridium: one Good or one Miss gives Gold at most. |
 | Hit most notes a little off, or miss some | The quality goes down: Gold from 80%, Silver from 65%, Normal below that. |
 | Compare the difficulty of the four songs | Moonlit Bar is the easiest, then Phantom Truffle, then Honey Wisp, and Midnight Heart is the hardest. |
-| Close the result with the action key, Esc or a click | The window closes, and the console shows "Minigame result: ..." with the same numbers. |
+| Close the result with the action key, Esc or a click | The window closes, and the console shows "Minigame result: ..." with the same numbers. The result line says "Practice. No chocolate was made." |
 | Play all four songs | Each one has its own number of notes: Moonlit Bar 35, Phantom Truffle 45, Honey Wisp 52 and Midnight Heart 59. They get harder in that order, and Midnight Heart should be clearly the hardest. |
 | With a gamepad: A and X on the lanes, A to start, B to leave before it starts | They work as the instructions say. |
 | Look at the background music while the minigame is open | The music of the place is silent from the moment the window opens, including the instructions and the countdown. Only the song plays. |
 | Close the minigame (Esc before starting, or after the result) | The music of the place comes back at the volume of the options. |
 | Open it with the music volume set low in the options, then close it | The music comes back at that low volume, not at full volume. |
 | Open it and go back to the title screen without closing it, then load a save | The music plays normally. |
+
+## Make and Practice at the table
+
+Use a placed table with the ingredients (see the commands in Quick Craft). In the options, the music volume should not be zero, so you can check that the music comes back.
+
+| Step | Expected result |
+|---|---|
+| Open the menu and select a chocolate | Three buttons show at the bottom of the panel: "Make", "Quick Craft" and "Practice". They aren't useful on "?" slots, which do nothing. |
+| Look at the buttons with and without the ingredients | Make and Quick Craft are grey without the ingredients. Practice is never grey. |
+| Press Make without the ingredients | A sound and the red message "The table stays quiet. Something is missing.". The menu stays open and nothing is spent. |
+| Set the time to 2540 with `world_settime 2540` and press Make | The red message "The moon has set. Even ghosts rest. Try again tomorrow." and the menu stays open. Nothing is spent. |
+| Press Make with the ingredients | The table menu closes and the minigame of that chocolate opens, with its name on top. |
+| Press Esc on the instructions screen | The window closes. The ingredients are still in the backpack and the clock didn't move. |
+| Press Make again and play the song to the end | At the end the result shows. The ingredients are taken, the clock moved 20 minutes (clock stopped during the song), and the chocolate is in the backpack. |
+| Check the quality and quantity | They are the same as on the result screen: Normal, Silver or Gold with 1 chocolate, and Iridium with 2 chocolates in one stack. |
+| Close the result | The floating truffle shows over the table for about 8 seconds, and the music of the place comes back. |
+| Open the table menu | "Made: N" went up by 1, or by 2 after an Iridium result. |
+| Fill the backpack and make one | The chocolates drop at your feet and can be picked up. |
+| Make the first chocolate of the save with Make | The inspiration message shows and the book arrives the next morning, as with Quick Craft. |
+| Press Practice, with and without the ingredients | The minigame opens. No ingredient is used, the clock doesn't move, no chocolate is given and "Made" doesn't change. The result says "Practice. No chocolate was made.". |
+| Press Practice at 2540 | It works, because it spends no time. |
+| With a gamepad: move to the buttons and press A | The three buttons can be reached from the slots, and Make and Practice work. |
+| Press Quick Craft | It works as before (always Normal in Tier I, 20 minutes, no minigame). |
 
 ## Memory
 
