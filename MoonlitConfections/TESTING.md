@@ -28,8 +28,9 @@ retesting after changes.
 | Third letter | Passed |
 | Traveling Cart offers | Passed |
 | Moonlit Recipe Book item | Passed |
-| Recipe book pages (mouse and keyboard) | Not tested |
+| Recipe book pages (mouse and keyboard) | Passed |
 | Recipe book pages with a gamepad | Not tested |
+| Book button in the table menu | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -349,6 +350,19 @@ action button (right click, as to eat something).
 | Hold the book and point at a chest or a door, then press the action button | The book opens (the action button works on the book first). Write down whether this bothers you. |
 | With a gamepad, press the shoulder buttons and move between the tabs and the slots | The tabs change with the shoulder buttons and the stick moves between tabs and slots. |
 | Make the window smaller (or play at a low resolution) | The frame and the title stay inside the screen and the text doesn't go past the frame. |
+
+## Book button in the table menu
+
+Place a table (`player_add (BC)br93.MoonlitConfections_ChocolatierTable`). You don't need the book item for this test.
+
+| Step | Expected result |
+|---|---|
+| Open the table menu | A button with the book icon and the text "Book" shows in the top left corner of the window, inside the frame and away from the title. |
+| Press the Book button | The table menu closes and the recipe book opens on the Tier I tab, with a sound. |
+| Close the book (X, Esc or the menu key) | The game goes back to normal, without the table menu. |
+| Try it without the book item in the backpack | It works the same. |
+| Open the table, press Quick Craft as usual | The Quick Craft button and the rest of the menu still work. |
+| With a gamepad, move up from the first Tier I slot | The cursor goes to the Book button, and A opens the book. |
 
 ## Memory
 

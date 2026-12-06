@@ -37,6 +37,7 @@ public class ChocolatierMenu : IClickableMenu
     private const int FirstSlotId = 1000;
 
     private const int CraftButtonId = 999;
+    private const int BookButtonId = 998;
 
     private readonly ITranslationHelper Translation;
     private readonly ChocolateEntry[] Entries;
@@ -49,6 +50,13 @@ public class ChocolatierMenu : IClickableMenu
     private readonly Item?[] EntryIcons;
     private readonly Item?[][] IngredientIcons;
 
+    /// <summary>Called when the player presses the Book button, after this menu closed.</summary>
+    private readonly Action OpenBook;
+    private readonly Item? BookIcon;
+
+    /// <summary>The Book button, in the top left corner. Public so the game finds it for gamepad navigation.</summary>
+    public ClickableComponent bookButton = new(Rectangle.Empty, "book");
+
     /// <summary>The Quick Craft button. Public so the game finds it for gamepad navigation.</summary>
     public ClickableComponent craftButton = new(Rectangle.Empty, "craft");
 
@@ -60,12 +68,14 @@ public class ChocolatierMenu : IClickableMenu
 
     private int SelectedIndex;
 
-    public ChocolatierMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries, Func<ChocolateEntry, bool> quickCraft, Func<ChocolateEntry, int> madeCount)
+    public ChocolatierMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries, Func<ChocolateEntry, bool> quickCraft, Func<ChocolateEntry, int> madeCount, Action openBook, string bookQualifiedItemId)
         : base(0, 0, 940, 640, showUpperRightCloseButton: true)
     {
         this.Translation = translation;
         this.QuickCraft = quickCraft;
         this.MadeCount = madeCount;
+        this.OpenBook = openBook;
+        this.BookIcon = ItemRegistry.Create(bookQualifiedItemId);
         this.Entries = entries.ToArray();
         this.EntryIcons = this.Entries.Select(entry => entry.QualifiedItemId != null ? ItemRegistry.Create(entry.QualifiedItemId) : null).ToArray();
         this.IngredientIcons = this.Entries
@@ -100,6 +110,14 @@ public class ChocolatierMenu : IClickableMenu
             if (playSound)
                 Game1.playSound("bigDeSelect");
             this.exitThisMenu();
+            return;
+        }
+
+        if (this.bookButton.containsPoint(x, y))
+        {
+            // the table closes and the book opens: closing the book goes back to the game
+            this.exitThisMenu(false);
+            this.OpenBook();
             return;
         }
 
@@ -144,6 +162,7 @@ public class ChocolatierMenu : IClickableMenu
 
         SpriteText.drawStringHorizontallyCenteredAt(b, this.Translation.Get("menu.title"), this.xPositionOnScreen + this.width / 2, this.yPositionOnScreen + 36);
 
+        this.DrawBookButton(b);
         this.DrawGrid(b);
         this.DrawDetails(b);
 
@@ -162,6 +181,11 @@ public class ChocolatierMenu : IClickableMenu
             this.initializeUpperRightCloseButton();
 
         int originX = this.xPositionOnScreen + 56;
+        this.bookButton = new ClickableComponent(new Rectangle(originX, this.yPositionOnScreen + 24, 150, 56), "book")
+        {
+            myID = BookButtonId,
+            downNeighborID = FirstSlotId
+        };
         int panelLeft = originX + Columns * SlotSize + (Columns - 1) * SlotGap + 40;
         this.craftButton = new ClickableComponent(new Rectangle(panelLeft, this.yPositionOnScreen + this.height - 96, 240, 56), "craft")
         {
@@ -201,7 +225,7 @@ public class ChocolatierMenu : IClickableMenu
                 ClickableComponent slot = this.slots.First(slot => slot.myID == FirstSlotId + row[c]);
                 slot.leftNeighborID = c > 0 ? FirstSlotId + row[c - 1] : -1;
                 slot.rightNeighborID = c < row.Count - 1 ? FirstSlotId + row[c + 1] : -1;
-                slot.upNeighborID = previousRow.Count > 0 ? FirstSlotId + previousRow[Math.Min(c, previousRow.Count - 1)] : -1;
+                slot.upNeighborID = previousRow.Count > 0 ? FirstSlotId + previousRow[Math.Min(c, previousRow.Count - 1)] : (c == 0 ? BookButtonId : -1);
                 if (previousRow.Count > 0)
                 {
                     ClickableComponent above = this.slots.First(slot => slot.myID == FirstSlotId + previousRow[Math.Min(c, previousRow.Count - 1)]);
@@ -217,6 +241,16 @@ public class ChocolatierMenu : IClickableMenu
             previousRow = row;
             y += SlotSize + TierGap;
         }
+    }
+
+    private void DrawBookButton(SpriteBatch b)
+    {
+        Rectangle button = this.bookButton.bounds;
+        IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), button.X, button.Y, button.Width, button.Height, Color.White, 1f, false);
+        this.BookIcon?.drawInMenu(b, new Vector2(button.X + 10, button.Y + 4), 0.75f, 1f, 0.9f, StackDrawType.Hide, Color.White, true);
+        string label = this.Translation.Get("menu.book");
+        Vector2 labelSize = Game1.smallFont.MeasureString(label);
+        Utility.drawTextWithShadow(b, label, Game1.smallFont, new Vector2(button.X + 68, button.Center.Y - labelSize.Y / 2f), Game1.textColor);
     }
 
     private void DrawGrid(SpriteBatch b)

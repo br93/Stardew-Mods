@@ -10,6 +10,7 @@
   "menu.title": "Chocolatier Table",
   "menu.tier": "Tier {{number}}",
   "menu.quick-craft": "Quick Craft",
+  "menu.book": "Book",
   "craft.missing": "The table stays quiet. Something is missing.",
   "craft.too-late": "The moon has set. Even ghosts rest. Try again tomorrow.",
   "menu.made": "Made: {{count}}",

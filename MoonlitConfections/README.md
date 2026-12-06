@@ -76,14 +76,16 @@ Back up your saves before installing.
   can't be sold in the shipping bin, trashed, eaten or given as a gift. For now you get it with a console command
   (how it reaches you comes in a later step).
   - **Opening it.** Hold the book in the toolbar and press the action button, as you would to eat something. Note
-    that the action button works on the book even when you point at a chest or a door.
+    that the action button works on the book even when you point at a chest or a door. You can also press the "Book"
+    button in the top left corner of the Chocolatier Table menu, which closes the table and opens the book (it works
+    without carrying the book item).
   - **Pages.** Tabs on top: Tier I, II, III, IV and Ghost's Notes. Each tier tab shows how many recipes you
     discovered ("Discovered: 4 of 4"), a row of icons, and for the selected recipe its name, what it sells for, its
     description, its ingredients with the amount each needs, and its effect. Recipes of tiers not unlocked yet show a
     "?". The Ghost's Notes tab is blank for now. It's meant to work with mouse, keyboard and gamepad (the gamepad
     is untested, and the shoulder buttons change tab).
 
-Not in the mod yet: the ghost's notes, the way the recipe book reaches you and its button in the table menu, the minigame and progression, the hunt for new materials, the chocolates of
+Not in the mod yet: the ghost's notes, the way the recipe book reaches you, the minigame and progression, the hunt for new materials, the chocolates of
 Tier II to IV, gifts, secret recipes and the final event.
 
 ### Planned: the final event

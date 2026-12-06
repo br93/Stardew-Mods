@@ -325,7 +325,7 @@ internal sealed class ModEntry : Mod
         {
             this.Helper.Input.Suppress(e.Button);
             Game1.playSound("bigSelect");
-            Game1.activeClickableMenu = new ChocolatierMenu(this.Helper.Translation, this.CreateMenuEntries(), entry => this.TryQuickCraft(entry, placed), this.GetMadeCount);
+            Game1.activeClickableMenu = new ChocolatierMenu(this.Helper.Translation, this.CreateMenuEntries(), entry => this.TryQuickCraft(entry, placed), this.GetMadeCount, this.OpenRecipeBook, $"(O){this.RecipeBookId}");
             return;
         }
 
@@ -333,8 +333,7 @@ internal sealed class ModEntry : Mod
         if (Game1.player.CurrentItem?.QualifiedItemId == $"(O){this.RecipeBookId}")
         {
             this.Helper.Input.Suppress(e.Button);
-            Game1.playSound("bigSelect");
-            Game1.activeClickableMenu = new RecipeBookMenu(this.Helper.Translation, this.CreateMenuEntries());
+            this.OpenRecipeBook();
             return;
         }
 
@@ -347,6 +346,13 @@ internal sealed class ModEntry : Mod
             this.PendingHarvest = (Game1.currentLocation, e.Cursor.GrabTile);
             this.PendingHarvestTick = Game1.ticks;
         }
+    }
+
+    /// <summary>Open the Moonlit Recipe Book, from the item or from the Chocolatier Table menu.</summary>
+    private void OpenRecipeBook()
+    {
+        Game1.playSound("bigSelect");
+        Game1.activeClickableMenu = new RecipeBookMenu(this.Helper.Translation, this.CreateMenuEntries());
     }
 
     /// <summary>Send the letter when a Sweet Gem Berry enters the inventory from the crop the player just harvested.</summary>
