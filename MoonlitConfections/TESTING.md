@@ -24,6 +24,7 @@ retesting after changes.
 | Chocolatier Table menu (mouse and keyboard) | Passed |
 | Chocolatier Table menu with a gamepad | Not tested |
 | Quick Craft | Passed |
+| Quick Craft, always normal quality | Not tested |
 | Recipe counters | Passed |
 | Third letter | Passed |
 | Traveling Cart offers | Passed |
@@ -36,7 +37,7 @@ retesting after changes.
 | Minigame songs of Tier I | Passed |
 | Minigame screen (keyboard and mouse) | Passed |
 | Minigame screen with a gamepad | Not tested |
-| Make and Practice at the table (keyboard and mouse) | Not tested |
+| Make and Practice at the table (keyboard and mouse) | Passed |
 | Make and Practice with a gamepad | Not tested |
 | Memory use | Not measured |
 
@@ -265,6 +266,7 @@ Have a placed table and ingredients for several chocolates, for example
 | Look at the table afterwards | The floating chocolate truffle shows for about 8 seconds and then goes away. |
 | Make each of the four chocolates | Each gives its own item, and takes exactly the ingredients listed in the menu (any milk works for the Phantom Truffle). |
 | Make about 20 of each Tier I chocolate | All of them come out with normal quality, with no star. Prices and the Artisan bonus work as before. |
+| Make several on different days, with good and bad luck (the luck shows in the fortune teller TV) | Quick Craft still gives only 1 chocolate, always with normal quality. |
 | Fill the backpack and make one | The chocolate drops at your feet, and can be picked up. |
 | Put the ingredients in a chest only | They aren't used, and the button stays grey. |
 | Set the time to 2540 with `world_settime 2540` and press it | A red message "The moon has set. Even ghosts rest. Try again tomorrow." shows, and nothing is spent and the time doesn't move. |

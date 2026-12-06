@@ -867,7 +867,7 @@ internal sealed class ModEntry : Mod
         };
     }
 
-    /// <summary>Make one chocolate at the table: it takes the ingredients and 20 minutes, and the quality depends on the daily luck.</summary>
+    /// <summary>Quick Craft: make one chocolate of normal quality at the table. It takes the ingredients and 20 minutes.</summary>
     /// <returns>Whether the chocolate was made.</returns>
     private bool TryQuickCraft(ChocolateEntry entry, StardewValley.Object table)
     {
@@ -896,8 +896,8 @@ internal sealed class ModEntry : Mod
 
         this.PassTime(QuickCraftMinutes);
 
-        int quality = this.RollQuality(entry.Tier, Game1.player.DailyLuck);
-        this.GiveChocolate(entry, quality, 1);
+        // Quick Craft is the fast way: always one chocolate, always normal quality
+        this.GiveChocolate(entry, StardewValley.Object.lowQuality, 1);
 
         // the floating truffle shows for a few seconds
         this.ShowOrb(table);
@@ -965,24 +965,6 @@ internal sealed class ModEntry : Mod
     {
         int total = time / 100 * 60 + time % 100 + minutes;
         return total / 60 * 100 + total % 60;
-    }
-
-    /// <summary>Pick a quality. Tier I chocolates are always normal. From Tier II on, the base chances are 85% normal, 12% silver, 3% gold and no iridium, and good daily luck moves up to 5 points from normal to silver and gold (bad luck moves them back). These chances are a proposal until Tier II exists.</summary>
-    private int RollQuality(int tier, double dailyLuck)
-    {
-        if (tier <= 1)
-            return StardewValley.Object.lowQuality;
-
-        double shift = Math.Clamp(dailyLuck * 50, -5, 5);
-        double silver = 12 + shift * 0.7;
-        double gold = 3 + shift * 0.3;
-
-        double roll = Game1.random.NextDouble() * 100;
-        if (roll < gold)
-            return StardewValley.Object.highQuality;
-        if (roll < gold + silver)
-            return StardewValley.Object.medQuality;
-        return StardewValley.Object.lowQuality;
     }
 
     /// <summary>Get the slots of the Chocolatier Table menu: the four Tier I chocolates, then the "?" silhouettes of the future recipes.</summary>

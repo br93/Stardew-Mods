@@ -66,8 +66,8 @@ Back up your saves before installing.
     item message). If your backpack is full, the chocolate drops at your feet. The table refuses, and spends
     nothing, when something is missing or when the 20 minutes would reach 2 a.m. A floating chocolate truffle shows
     over the table for 8 seconds when a chocolate is done.
-  - **Quality.** Tier I chocolates always come out with normal quality. The chances for higher tiers aren't
-    final: the proposal is 85% normal, 12% silver and 3% gold, a little better on lucky days.
+  - **Quality.** Quick Craft always gives one chocolate of normal quality, in every tier, and luck doesn't change
+    that. Higher quality (Silver, Gold and Iridium) and two chocolates come only from the minigame.
   - **Counters.** The count of each recipe is kept in your save, starts at zero and only counts chocolates made at
     the table.
 - **Traveling Cart.** After you have read the third letter, the cart sells two things, at the top of its list: the
@@ -219,7 +219,6 @@ Remove the `MoonlitConfections` folder from `Mods`. Keep a backup of the save fr
 - Windows, macOS, Steam Deck and Android are untested. `build.sh` is meant for Linux.
 - All in-game text is in English.
 - The chocolate menu, the recipe book and the minigame with a gamepad haven't been tested.
-- The quality chances of Tier II and above are a proposal and may change when those tiers exist.
 - Memory use is a goal of the project (the mod must run on a computer with 1 GB of RAM in total), but it hasn't
   been measured yet.
 
