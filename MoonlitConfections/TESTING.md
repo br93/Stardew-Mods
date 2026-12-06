@@ -24,6 +24,7 @@ retesting after changes.
 | Chocolatier Table menu (mouse and keyboard) | Passed |
 | Chocolatier Table menu with a gamepad | Not tested |
 | Quick Craft | Passed |
+| Recipe counters | Passed |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -249,6 +250,22 @@ Have a placed table and ingredients for several chocolates, for example
 | Set the time to 2500 and press it | It works, and the clock goes to 2520. |
 | Make one during the day, with other machines and NPCs around | Lighting, machines and NPCs keep up with the new time, with no errors in the SMAPI console. |
 | Sleep, quit and reload after making chocolates | The chocolates are still there and the table has no truffle floating. |
+
+## Recipe counters
+
+Use a placed table and enough ingredients to make several chocolates (see the commands in Quick Craft).
+
+| Step | Expected result |
+|---|---|
+| Open the menu on a save where nothing was made | Every chocolate shows "Made: 0" at the right of its name. |
+| Make one Moonlit Bar and open the menu | The Moonlit Bar shows "Made: 1", and the other three still show "Made: 0". |
+| Make 3 more of the same chocolate | It shows "Made: 4". |
+| Make each of the other chocolates | Each counts separately. |
+| Press Quick Craft without ingredients or after 2 a.m. | The count doesn't change, since nothing was made. |
+| Sleep, quit and reload | The counts are the same. |
+| Start another save, or a new farm | It starts at zero and doesn't share the counts. |
+| Select a "?" slot | No "Made" line, only the text of the recipe not discovered yet. |
+| Look at the name line of a long name, such as "Phantom Truffle" | The name and "Made: N" fit side by side without overlapping. |
 
 ## Memory
 

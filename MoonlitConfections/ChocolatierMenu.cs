@@ -43,6 +43,9 @@ public class ChocolatierMenu : IClickableMenu
 
     /// <summary>Called when the player presses Quick Craft. Returns whether a chocolate was made, which closes the menu.</summary>
     private readonly Func<ChocolateEntry, bool> QuickCraft;
+
+    /// <summary>Gets how many times a recipe was made.</summary>
+    private readonly Func<ChocolateEntry, int> MadeCount;
     private readonly Item?[] EntryIcons;
     private readonly Item?[][] IngredientIcons;
 
@@ -57,11 +60,12 @@ public class ChocolatierMenu : IClickableMenu
 
     private int SelectedIndex;
 
-    public ChocolatierMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries, Func<ChocolateEntry, bool> quickCraft)
+    public ChocolatierMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries, Func<ChocolateEntry, bool> quickCraft, Func<ChocolateEntry, int> madeCount)
         : base(0, 0, 940, 640, showUpperRightCloseButton: true)
     {
         this.Translation = translation;
         this.QuickCraft = quickCraft;
+        this.MadeCount = madeCount;
         this.Entries = entries.ToArray();
         this.EntryIcons = this.Entries.Select(entry => entry.QualifiedItemId != null ? ItemRegistry.Create(entry.QualifiedItemId) : null).ToArray();
         this.IngredientIcons = this.Entries
@@ -263,6 +267,11 @@ public class ChocolatierMenu : IClickableMenu
         ParsedItemData data = ItemRegistry.GetDataOrErrorItem(entry.QualifiedItemId);
 
         Utility.drawTextWithShadow(b, data.DisplayName, Game1.dialogueFont, new Vector2(left, y), Game1.textColor);
+
+        // how many times the recipe was made, at the right end of the name line
+        string made = this.Translation.Get("menu.made", new { count = this.MadeCount(entry) });
+        Vector2 madeSize = Game1.smallFont.MeasureString(made);
+        Utility.drawTextWithShadow(b, made, Game1.smallFont, new Vector2(left + textWidth - madeSize.X, y + 14), Color.SaddleBrown);
         y += 56;
 
         string description = Game1.parseText(data.Description, Game1.smallFont, textWidth);

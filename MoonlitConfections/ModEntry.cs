@@ -207,7 +207,7 @@ internal sealed class ModEntry : Mod
         {
             this.Helper.Input.Suppress(e.Button);
             Game1.playSound("bigSelect");
-            Game1.activeClickableMenu = new ChocolatierMenu(this.Helper.Translation, this.CreateMenuEntries(), entry => this.TryQuickCraft(entry, placed));
+            Game1.activeClickableMenu = new ChocolatierMenu(this.Helper.Translation, this.CreateMenuEntries(), entry => this.TryQuickCraft(entry, placed), this.GetMadeCount);
             return;
         }
 
@@ -370,6 +370,7 @@ internal sealed class ModEntry : Mod
         if (!Game1.player.addItemToInventoryBool(chocolate))
             Game1.createItemDebris(chocolate, Game1.player.getStandingPosition(), Game1.player.FacingDirection);
 
+        this.AddMade(entry);
         Game1.playSound("reward");
 
         // the floating truffle shows for a few seconds
@@ -379,6 +380,25 @@ internal sealed class ModEntry : Mod
         this.OrbEndTick = Game1.ticks + OrbDurationTicks;
 
         return true;
+    }
+
+    /// <summary>The key which stores, in the player's save, how many times a recipe was made.</summary>
+    private string MadeKey(ChocolateEntry entry) => $"{this.ModManifest.UniqueID}/Made/{entry.QualifiedItemId}";
+
+    /// <summary>Get how many times the player made a recipe at the table.</summary>
+    private int GetMadeCount(ChocolateEntry entry)
+    {
+        return entry.QualifiedItemId != null
+            && Game1.player.modData.TryGetValue(this.MadeKey(entry), out string? value)
+            && int.TryParse(value, out int count)
+            ? count
+            : 0;
+    }
+
+    /// <summary>Count one more chocolate of a recipe.</summary>
+    private void AddMade(ChocolateEntry entry)
+    {
+        Game1.player.modData[this.MadeKey(entry)] = (this.GetMadeCount(entry) + 1).ToString();
     }
 
     /// <summary>Add minutes to a game time such as 1850.</summary>

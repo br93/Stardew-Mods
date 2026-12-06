@@ -47,6 +47,8 @@ Back up your saves before installing.
     day improves them a little. If your backpack is full, the chocolate drops at your feet. The table refuses
     when the 20 minutes would reach 2 a.m. and when something is missing, and it spends nothing in both cases. A
     floating chocolate truffle shows over the table for 8 seconds when it's done.
+    The table counts how many times each recipe was made ("Made: N" in the panel). The count is kept in your save,
+    starts at zero and only counts chocolates made at the table.
   - It's crafted from 5 Hardwood, 3 Gold Bar and 3 Gem Cocoa. The recipe isn't taught yet (the Traveling Cart will
     sell it in a later version).
   - The recipe comes in a second letter from the ghost, *A Question of Warmth*, which arrives the morning after
