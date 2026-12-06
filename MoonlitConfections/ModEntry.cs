@@ -109,6 +109,7 @@ internal sealed class ModEntry : Mod
         GameStateQuery.Register(this.ShowTableRecipeQuery, this.CheckShowTableRecipe);
 
         helper.ConsoleCommands.Add("moonlit_reset_shop", "Makes you forget the Chocolatier Table recipe and clears the 'table bought' mark, so the Traveling Cart offers both again.", this.OnResetShopCommand);
+        helper.ConsoleCommands.Add("moonlit_reset_book", "Forgets that you got the recipe book, which notes you saw and how many chocolates you made, to test the ghost's notes again.", this.OnResetBookCommand);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -287,6 +288,25 @@ internal sealed class ModEntry : Mod
         this.Monitor.Log($"Done. Recipe forgotten: {forgot}. 'Table bought' mark cleared: {cleared}.", LogLevel.Info);
     }
 
+    /// <summary>The console command which clears the book, the notes seen and the counters of the recipes.</summary>
+    private void OnResetBookCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        string madePrefix = $"{this.ModManifest.UniqueID}/Made/";
+        int cleared = 0;
+        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k == this.BookReceivedKey || k == this.NotesSeenKey).ToList())
+        {
+            Game1.player.modData.Remove(key);
+            cleared++;
+        }
+        this.Monitor.Log($"Done. {cleared} marks were cleared.", LogLevel.Info);
+    }
+
     /// <summary>The console command which opens the Traveling Cart shop.</summary>
     private void OnShopCommand(string command, string[] args)
     {
@@ -352,7 +372,62 @@ internal sealed class ModEntry : Mod
     private void OpenRecipeBook()
     {
         Game1.playSound("bigSelect");
-        Game1.activeClickableMenu = new RecipeBookMenu(this.Helper.Translation, this.CreateMenuEntries());
+        Game1.activeClickableMenu = new RecipeBookMenu(this.Helper.Translation, this.CreateMenuEntries(), this.GetBookNotes(), this.MarkNotesSeen);
+    }
+
+    /// <summary>The key in the player's save which tells that the player got the recipe book.</summary>
+    private string BookReceivedKey => $"{this.ModManifest.UniqueID}/BookReceived";
+
+    /// <summary>The key in the player's save with the numbers of the notes the player has seen, like <c>1,2</c>.</summary>
+    private string NotesSeenKey => $"{this.ModManifest.UniqueID}/NotesSeen";
+
+    private HashSet<int> GetSeenNotes()
+    {
+        var seen = new HashSet<int>();
+        if (Game1.player.modData.TryGetValue(this.NotesSeenKey, out string? value))
+        {
+            foreach (string part in value.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (int.TryParse(part, out int number))
+                    seen.Add(number);
+            }
+        }
+        return seen;
+    }
+
+    /// <summary>Whether the player reached a note of the ghost.</summary>
+    private bool IsNoteUnlocked(int number)
+    {
+        ChocolateEntry[] entries = this.CreateMenuEntries();
+        switch (number)
+        {
+            case 1: // when the book is received
+                return Game1.player.modData.ContainsKey(this.BookReceivedKey);
+            case 2: // the four Tier I chocolates made
+                return entries.Where(entry => entry.Tier == 1).All(entry => this.GetMadeCount(entry) > 0);
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Get the notes the book knows about, with whether each one was reached and is new.</summary>
+    private BookNote[] GetBookNotes()
+    {
+        HashSet<int> seen = this.GetSeenNotes();
+        var notes = new List<BookNote>();
+        foreach (int number in new[] { 1, 2 })
+        {
+            bool unlocked = this.IsNoteUnlocked(number);
+            notes.Add(new BookNote(number, this.Helper.Translation.Get($"note.{number}"), unlocked, unlocked && !seen.Contains(number)));
+        }
+        return notes.ToArray();
+    }
+
+    /// <summary>Count every note the player reached as seen, which hides the star on the notes tab.</summary>
+    private void MarkNotesSeen()
+    {
+        IEnumerable<int> unlocked = this.GetBookNotes().Where(note => note.Unlocked).Select(note => note.Number);
+        Game1.player.modData[this.NotesSeenKey] = string.Join(",", this.GetSeenNotes().Union(unlocked).OrderBy(number => number));
     }
 
     /// <summary>Send the letter when a Sweet Gem Berry enters the inventory from the crop the player just harvested.</summary>
@@ -373,6 +448,11 @@ internal sealed class ModEntry : Mod
         string cocoaId = $"(O){this.GemCocoaId}";
         if (e.Added.Any(item => item.QualifiedItemId == cocoaId) || e.QuantityChanged.Any(change => change.Item.QualifiedItemId == cocoaId && change.NewSize > change.OldSize))
             this.ScheduleWorkshopLetter();
+
+        // the first time the book is in the backpack, its first note appears
+        string bookId = $"(O){this.RecipeBookId}";
+        if (e.Added.Any(item => item.QualifiedItemId == bookId))
+            Game1.player.modData[this.BookReceivedKey] = "1";
 
         if (this.PendingHarvest is not { } pending)
             return;

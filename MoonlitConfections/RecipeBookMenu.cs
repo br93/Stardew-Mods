@@ -12,6 +12,13 @@ using StardewValley.Menus;
 
 namespace MoonlitConfections;
 
+/// <summary>One of the ghost's notes in the book.</summary>
+/// <param name="Number">The number of the note, which sets its order.</param>
+/// <param name="Text">The text of the note.</param>
+/// <param name="Unlocked">Whether the player reached the note.</param>
+/// <param name="IsNew">Whether the note was unlocked and the player hasn't opened the notes tab since.</param>
+public record BookNote(int Number, string Text, bool Unlocked, bool IsNew);
+
 /// <summary>The Moonlit Recipe Book: one tab for each tier of recipes, and a tab for the ghost's notes.</summary>
 public class RecipeBookMenu : IClickableMenu
 {
@@ -37,6 +44,19 @@ public class RecipeBookMenu : IClickableMenu
     private readonly ChocolateEntry[] Entries;
     private readonly Item?[] EntryIcons;
     private readonly Item?[][] IngredientIcons;
+    private readonly BookNote[] Notes;
+
+    /// <summary>Called when the player opens the notes tab, so the notes count as seen.</summary>
+    private readonly Action MarkNotesSeen;
+
+    /// <summary>Whether the player opened the notes tab in this visit, which hides the star.</summary>
+    private bool NotesOpened;
+
+    /// <summary>The index in the unlocked notes of the first one shown on the page.</summary>
+    private int NotesFirst;
+
+    private Rectangle NotesUpArrow;
+    private Rectangle NotesDownArrow;
 
     /// <summary>The tabs. Public so the game finds them for gamepad navigation.</summary>
     public List<ClickableComponent> tabs = new();
@@ -49,11 +69,13 @@ public class RecipeBookMenu : IClickableMenu
     /// <summary>The index in the entries of the selected recipe, or -1 if the tab has none (the notes tab).</summary>
     private int SelectedEntry = -1;
 
-    public RecipeBookMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries)
+    public RecipeBookMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries, IEnumerable<BookNote> notes, Action markNotesSeen)
         : base(0, 0, 940, 640, showUpperRightCloseButton: true)
     {
         this.Translation = translation;
         this.Entries = entries.ToArray();
+        this.Notes = notes.OrderBy(note => note.Number).ToArray();
+        this.MarkNotesSeen = markNotesSeen;
         this.EntryIcons = this.Entries.Select(entry => entry.QualifiedItemId != null ? ItemRegistry.Create(entry.QualifiedItemId) : null).ToArray();
         this.IngredientIcons = this.Entries
             .Select(entry => entry.Ingredients.Select(ingredient => (Item?)ItemRegistry.Create(ingredient.QualifiedItemIds[0])).ToArray())
@@ -84,6 +106,22 @@ public class RecipeBookMenu : IClickableMenu
             return;
         }
 
+        if (this.SelectedTab == NotesTab)
+        {
+            if (this.NotesUpArrow.Contains(x, y) && this.NotesFirst > 0)
+            {
+                this.NotesFirst--;
+                Game1.playSound("shwip");
+                return;
+            }
+            if (this.NotesDownArrow.Contains(x, y) && this.NotesFirst < this.UnlockedNotes().Length - 1 && !this.AllNotesFit(this.NotesFirst))
+            {
+                this.NotesFirst++;
+                Game1.playSound("shwip");
+                return;
+            }
+        }
+
         foreach (ClickableComponent tab in this.tabs)
         {
             if (tab.containsPoint(x, y))
@@ -109,6 +147,17 @@ public class RecipeBookMenu : IClickableMenu
     }
 
     public override void receiveRightClick(int x, int y, bool playSound = true) { }
+
+    public override void receiveScrollWheelAction(int direction)
+    {
+        if (this.SelectedTab != NotesTab)
+            return;
+
+        if (direction > 0 && this.NotesFirst > 0)
+            this.NotesFirst--;
+        else if (direction < 0 && this.NotesFirst < this.UnlockedNotes().Length - 1 && !this.AllNotesFit(this.NotesFirst))
+            this.NotesFirst++;
+    }
 
     public override void receiveKeyPress(Keys key)
     {
@@ -140,6 +189,7 @@ public class RecipeBookMenu : IClickableMenu
         SpriteText.drawStringHorizontallyCenteredAt(b, this.Translation.Get("item.recipe-book.name"), this.xPositionOnScreen + this.width / 2, this.yPositionOnScreen + 36);
 
         this.DrawTabs(b);
+        this.DrawNewNotesStar(b);
 
         if (this.SelectedTab == NotesTab)
             this.DrawNotes(b);
@@ -160,6 +210,12 @@ public class RecipeBookMenu : IClickableMenu
             Game1.playSound("smallSelect");
 
         this.SelectedTab = tab;
+        if (tab == NotesTab)
+        {
+            this.NotesOpened = true;
+            this.MarkNotesSeen();
+            this.NotesFirst = this.FirstNoteToShow();
+        }
         this.SelectedEntry = -1;
         for (int i = 0; i < this.Entries.Length && tab != NotesTab; i++)
         {
@@ -351,11 +407,122 @@ public class RecipeBookMenu : IClickableMenu
         Utility.drawTextWithShadow(b, Game1.parseText(entry.Effect, Game1.smallFont, textWidth), Game1.smallFont, new Vector2(left, y), Game1.textColor);
     }
 
-    /// <summary>Draw the ghost's notes tab. For now the pages are blank.</summary>
+    /// <summary>The notes the player reached, in order.</summary>
+    private BookNote[] UnlockedNotes() => this.Notes.Where(note => note.Unlocked).ToArray();
+
+    /// <summary>The height of a note on the page, with the space after it.</summary>
+    private int NoteHeight(string text, int textWidth)
+    {
+        return (int)Game1.smallFont.MeasureString(Game1.parseText(text, Game1.smallFont, textWidth)).Y + 30;
+    }
+
+    private int NotesTextWidth => this.width - 112 - 70;
+
+    private int NotesPageHeight => this.height - ContentOffsetY - 56;
+
+    /// <summary>Whether the notes from this index on all fit on the page.</summary>
+    private bool AllNotesFit(int first)
+    {
+        BookNote[] notes = this.UnlockedNotes();
+        int used = 0;
+        for (int i = first; i < notes.Length; i++)
+            used += this.NoteHeight(notes[i].Text, this.NotesTextWidth);
+        return used <= this.NotesPageHeight;
+    }
+
+    /// <summary>The first note to show when the tab opens: the page ends with the newest note.</summary>
+    private int FirstNoteToShow()
+    {
+        BookNote[] notes = this.UnlockedNotes();
+        int first = 0;
+        while (first < notes.Length - 1 && !this.AllNotesFit(first))
+            first++;
+        return first;
+    }
+
+    /// <summary>Draw a little gold star on the notes tab when a new note appeared since the player last opened it.</summary>
+    private void DrawNewNotesStar(SpriteBatch b)
+    {
+        if (this.NotesOpened || !this.Notes.Any(note => note.IsNew) || this.tabs.Count <= NotesTab)
+            return;
+
+        // 8x8 pixels, drawn at 3x, over the top right corner of the tab
+        string[] star =
+        {
+            "...GG...",
+            "...GG...",
+            "GGGYYGGG",
+            ".GGYYGG.",
+            "..GGGG..",
+            ".GGGGGG.",
+            ".GG..GG.",
+            "GG....GG"
+        };
+        Rectangle tab = this.tabs[NotesTab].bounds;
+        int scale = 3;
+        int left = tab.Right - 8 * scale - 4;
+        int top = tab.Y - 8;
+        for (int row = 0; row < 8; row++)
+        {
+            for (int col = 0; col < 8; col++)
+            {
+                char ch = star[row][col];
+                if (ch == '.')
+                    continue;
+                Color color = ch == 'Y' ? new Color(255, 232, 150) : new Color(232, 176, 72);
+                b.Draw(Game1.staminaRect, new Rectangle(left + col * scale, top + row * scale, scale, scale), color);
+            }
+        }
+    }
+
+    /// <summary>Draw the ghost's notes tab: the notes the player reached, and a dim line for the next one.</summary>
     private void DrawNotes(SpriteBatch b)
     {
         int left = this.xPositionOnScreen + 56;
-        int textWidth = this.width - 112;
-        Utility.drawTextWithShadow(b, Game1.parseText(this.Translation.Get("book.notes.empty"), Game1.smallFont, textWidth), Game1.smallFont, new Vector2(left, this.yPositionOnScreen + ContentOffsetY), Game1.textColor);
+        int top = this.yPositionOnScreen + ContentOffsetY;
+        int textWidth = this.NotesTextWidth;
+        BookNote[] notes = this.UnlockedNotes();
+
+        this.NotesUpArrow = Rectangle.Empty;
+        this.NotesDownArrow = Rectangle.Empty;
+
+        if (notes.Length == 0)
+        {
+            Utility.drawTextWithShadow(b, Game1.parseText(this.Translation.Get("book.notes.empty"), Game1.smallFont, textWidth), Game1.smallFont, new Vector2(left, top), Color.Gray);
+            return;
+        }
+
+        int y = top;
+        int bottom = top + this.NotesPageHeight;
+        int last = this.NotesFirst - 1;
+        for (int i = this.NotesFirst; i < notes.Length; i++)
+        {
+            int height = this.NoteHeight(notes[i].Text, textWidth);
+            if (y + height > bottom && i > this.NotesFirst)
+                break;
+
+            string text = Game1.parseText(notes[i].Text, Game1.smallFont, textWidth);
+            Utility.drawTextWithShadow(b, text, Game1.smallFont, new Vector2(left, y), Game1.textColor);
+            y += height;
+            b.Draw(Game1.staminaRect, new Rectangle(left, y - 16, textWidth, 2), Color.SaddleBrown * 0.35f);
+            last = i;
+        }
+
+        // a dim line shows that the book isn't finished, after the newest note
+        if (last == notes.Length - 1 && y + 40 <= bottom)
+            Utility.drawTextWithShadow(b, this.Translation.Get("book.notes.next"), Game1.smallFont, new Vector2(left, y), Color.Gray * 0.7f);
+
+        // arrows when the notes don't all fit
+        int arrowX = this.xPositionOnScreen + this.width - 56 - 44;
+        if (this.NotesFirst > 0)
+        {
+            this.NotesUpArrow = new Rectangle(arrowX, top, 44, 48);
+            b.Draw(Game1.mouseCursors, this.NotesUpArrow, new Rectangle(421, 459, 11, 12), Color.White);
+        }
+        if (last < notes.Length - 1)
+        {
+            this.NotesDownArrow = new Rectangle(arrowX, bottom - 48, 44, 48);
+            b.Draw(Game1.mouseCursors, this.NotesDownArrow, new Rectangle(421, 472, 11, 12), Color.White);
+        }
     }
 }

@@ -82,10 +82,15 @@ Back up your saves before installing.
   - **Pages.** Tabs on top: Tier I, II, III, IV and Ghost's Notes. Each tier tab shows how many recipes you
     discovered ("Discovered: 4 of 4"), a row of icons, and for the selected recipe its name, what it sells for, its
     description, its ingredients with the amount each needs, and its effect. Recipes of tiers not unlocked yet show a
-    "?". The Ghost's Notes tab is blank for now. It's meant to work with mouse, keyboard and gamepad (the gamepad
-    is untested, and the shoulder buttons change tab).
+    "?". It's meant to work with mouse, keyboard and gamepad (the gamepad is untested, and the shoulder buttons
+    change tab).
+  - **Ghost's Notes.** The last tab has the ghost's notes, short thoughts in his own words, which he writes as you
+    make progress. A small gold star shows on the tab when there is a new note you haven't read, and goes away when
+    you open the tab (there's no popup and no sound). Two notes exist so far: the first when you get the book, and
+    the second when you have made all four Tier I chocolates. A dim "..." after the last note shows the book isn't
+    finished. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
 
-Not in the mod yet: the ghost's notes, the way the recipe book reaches you, the minigame and progression, the hunt for new materials, the chocolates of
+Not in the mod yet: the rest of the ghost's notes, the way the recipe book reaches you, the minigame and progression, the hunt for new materials, the chocolates of
 Tier II to IV, gifts, secret recipes and the final event.
 
 ### Planned: the final event

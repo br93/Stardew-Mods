@@ -30,7 +30,8 @@ retesting after changes.
 | Moonlit Recipe Book item | Passed |
 | Recipe book pages (mouse and keyboard) | Passed |
 | Recipe book pages with a gamepad | Not tested |
-| Book button in the table menu | Not tested |
+| Book button in the table menu | Passed |
+| Ghost's Notes in the book | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -64,6 +65,7 @@ inside names need the quotes shown.
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
 | `player_add (O)br93.MoonlitConfections_MidnightHeart` | Gives a Midnight Heart. |
 | `player_add (O)br93.MoonlitConfections_RecipeBook` | Gives a Moonlit Recipe Book. |
+| `moonlit_reset_book` | Forgets that you got the book, which notes you saw and the "Made" counters of the chocolates, to test the notes again. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
 | `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable` | Teaches the Chocolatier Table crafting recipe. |
 | `player_add name "Hardwood" 10` | Gives 10 Hardwood, for the recipe test. |
@@ -363,6 +365,27 @@ Place a table (`player_add (BC)br93.MoonlitConfections_ChocolatierTable`). You d
 | Try it without the book item in the backpack | It works the same. |
 | Open the table, press Quick Craft as usual | The Quick Craft button and the rest of the menu still work. |
 | With a gamepad, move up from the first Tier I slot | The cursor goes to the Book button, and A opens the book. |
+
+## Ghost's Notes in the book
+
+Use a save where you haven't received the book, or run `moonlit_reset_book` first (it also clears the counters of the
+chocolates). To make the four Tier I chocolates quickly, place a table and carry
+`player_add (O)br93.MoonlitConfections_GemCocoa 20`, `player_add name "Sugar" 20`, `player_add name "Honey" 5`,
+`player_add name "Milk" 5` and `player_add name "Earth Crystal" 3`.
+
+| Step | Expected result |
+|---|---|
+| Open the Book button of the table menu, with no book in the backpack | The Ghost's Notes tab has no star and shows "The pages are blank, for now." |
+| Get the book (`player_add (O)br93.MoonlitConfections_RecipeBook`) and open it | A small gold star shows over the top right corner of the Ghost's Notes tab. No popup and no sound came with the book. |
+| Look at the other tabs | The star isn't on any other tab, and the tabs still look as before. |
+| Open the Ghost's Notes tab | The star goes away. The first note shows: "There was a smile once, over a table like this one. I kept the smile and lost the one who wore it." Then a dim "...". |
+| Close the book and open it again | There is no star. The note is still there. |
+| Make three of the four Tier I chocolates, then open the book | No star, and only the first note. |
+| Make the fourth Tier I chocolate, then open the book | The star is back on the tab. |
+| Open the Ghost's Notes tab | The star goes away. The second note shows after the first: "The heart was always the hardest one. Not to make. To give." Then the dim "...". |
+| Sleep, quit and reload, then open the book | No star, and both notes are still there. |
+| Run `moonlit_reset_book`, then open the book | No notes (the tab shows the blank page text), and no star. |
+| Make the window smaller (or low resolution) so the notes don't fit | Arrows show and the mouse wheel moves the page, with no text outside the frame. |
 
 ## Memory
 

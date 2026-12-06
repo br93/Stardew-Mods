@@ -39,5 +39,8 @@
   "book.tab.notes": "Ghost's Notes",
   "book.progress": "Discovered: {{found}} of {{total}}",
   "book.price": "Sells for {{price}}g",
-  "book.notes.empty": "The pages are blank, for now."
+  "book.notes.empty": "The pages are blank, for now.",
+  "book.notes.next": "...",
+  "note.1": "There was a smile once, over a table like this one. I kept the smile and lost the one who wore it.",
+  "note.2": "The heart was always the hardest one. Not to make. To give."
 }
