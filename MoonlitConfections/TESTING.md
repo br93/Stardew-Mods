@@ -21,6 +21,8 @@ retesting after changes.
 | Tier I chocolate items | Passed |
 | Chocolatier Table item | Passed |
 | Chocolatier Table crafting recipe | Passed |
+| Chocolatier Table menu (mouse and keyboard) | Passed |
+| Chocolatier Table menu with a gamepad | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -200,6 +202,29 @@ command `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable`. To get 
 | Craft it without all the ingredients | It can't be crafted. |
 | Craft it with all of them | The materials are used and the table goes to the inventory. Many can be crafted. |
 | Sleep, quit and reload after learning the recipe | The recipe is still known. |
+
+## Chocolatier Table menu
+
+Place a table (`player_add (BC)br93.MoonlitConfections_ChocolatierTable`) and carry some ingredients:
+`player_add (O)br93.MoonlitConfections_GemCocoa 2`, `player_add name "Sugar" 2`, `player_add name "Honey"`,
+`player_add name "Milk"` and `player_add name "Goat Milk"`.
+
+| Step | Expected result |
+|---|---|
+| Click the table (action button) standing next to it | The menu opens with the title "Chocolatier Table" and a sound. |
+| Click it from far away | The menu doesn't open. |
+| Look at the window | The whole title "Chocolatier Table" is inside the frame, and nothing goes past the borders. |
+| Look at the grid | One row per tier, each with its label and a line: Tier I has the 4 chocolate icons (Moonlit Bar, Phantom Truffle, Honey Wisp, Midnight Heart), Tier II and Tier III have 2 slots with "?" each, and Tier IV has 1. |
+| Click each chocolate | It's highlighted, and the panel shows its name, description, ingredients and effect. |
+| Check the ingredients | Moonlit Bar: Gem Cocoa 1, Sugar 2. Phantom Truffle: Gem Cocoa 1, Milk (any) 1. Honey Wisp: Gem Cocoa 1, Honey 1. Midnight Heart: Gem Cocoa 1, Sugar 1, Earth Crystal 1. |
+| Check the amounts | They show what you carry as `have/need`, in red while you carry less than needed. Both Milk and Goat Milk count for Phantom Truffle. |
+| Put items in a chest and open the menu | Items in chests aren't counted. |
+| Check the effects | Moonlit Bar: 120 energy and 54 health. Phantom Truffle: 30 energy, +1 Speed for 5 minutes. Honey Wisp: 30 energy, +2 Luck for 6 minutes. Midnight Heart: not edible. |
+| Click a "?" slot | The panel shows "?" and "A recipe you haven't discovered yet." |
+| Close with the X button, Esc and the menu button (E) | The menu closes each time. |
+| Use a gamepad (or snappy menus) | The cursor snaps to the slots, the directions move between them, A selects, B closes. |
+| Open it again with different amounts | The numbers update. |
+| Click the Spirit Roaster and other objects near the table | They still work as before. |
 
 ## Memory
 

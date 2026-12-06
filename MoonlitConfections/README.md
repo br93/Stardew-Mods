@@ -35,8 +35,13 @@ Back up your saves before installing.
   quality doesn't matter.
   - It's crafted from 10 Hardwood, 5 Iron Bar, 5 Coal and 1 Refined Quartz.
 - **Chocolatier Table.** A lilac stone pedestal with a chocolate bar carved on its front, where the chocolates will be
-  made. It can be placed indoors and outdoors. For now it can only be crafted and placed (no menu or shop yet), and its
+  made. It can be placed indoors and outdoors. For now it can only be crafted, placed and opened (no chocolates or shop yet), and its
   second sprite, with a floating chocolate truffle, is prepared for when a chocolate is ready.
+  - Using it opens the chocolate menu: a grid of icons and, for the selected chocolate, its description,
+    ingredients (what you carry in your backpack, in red when missing) and effect. The four Tier I chocolates are
+    listed under "Tier I", followed by the "?" slots of the recipes not discovered yet, in rows for Tier II, Tier III
+    and Tier IV. It works with mouse, keyboard and gamepad.
+    Chocolates can't be made yet.
   - It's crafted from 5 Hardwood, 3 Gold Bar and 3 Gem Cocoa. The recipe isn't taught yet (the Traveling Cart will
     sell it in a later version).
   - The recipe comes in a second letter from the ghost, *A Question of Warmth*, which arrives the morning after

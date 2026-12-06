@@ -171,6 +171,18 @@ internal sealed class ModEntry : Mod
         if (!Context.IsWorldReady || !Context.IsPlayerFree || !e.Button.IsActionButton())
             return;
 
+        // open the menu of a Chocolatier Table next to the player
+        Vector2 tile = e.Cursor.GrabTile;
+        if (Game1.currentLocation.objects.TryGetValue(tile, out StardewValley.Object? placed)
+            && placed.QualifiedItemId == $"(BC){this.ChocolatierTableId}"
+            && Utility.tileWithinRadiusOfPlayer((int)tile.X, (int)tile.Y, 1, Game1.player))
+        {
+            this.Helper.Input.Suppress(e.Button);
+            Game1.playSound("bigSelect");
+            Game1.activeClickableMenu = new ChocolatierMenu(this.Helper.Translation, this.CreateMenuEntries());
+            return;
+        }
+
         if (Game1.player.hasOrWillReceiveMail(this.InvitationLetterId))
             return;
 
@@ -291,6 +303,32 @@ internal sealed class ModEntry : Mod
             Texture = this.MachinesTextureAsset,
             SpriteIndex = 0
         };
+    }
+
+    /// <summary>Get the slots of the Chocolatier Table menu: the four Tier I chocolates, then the "?" silhouettes of the future recipes.</summary>
+    private ChocolateEntry[] CreateMenuEntries()
+    {
+        string cocoa = $"(O){this.GemCocoaId}";
+        var milk = new[] { "(O)184", "(O)186", "(O)436", "(O)438" };
+        ITranslationHelper t = this.Helper.Translation;
+
+        var entries = new List<ChocolateEntry>
+        {
+            new($"(O){this.MoonlitBarId}", 1, new[] { new ChocolateIngredient(new[] { cocoa }, 1), new ChocolateIngredient(new[] { "(O)245" }, 2) },
+                t.Get("menu.effect.moonlit-bar")),
+            new($"(O){this.PhantomTruffleId}", 1, new[] { new ChocolateIngredient(new[] { cocoa }, 1), new ChocolateIngredient(milk, 1, t.Get("menu.any-milk")) },
+                t.Get("menu.effect.phantom-truffle")),
+            new($"(O){this.HoneyWispId}", 1, new[] { new ChocolateIngredient(new[] { cocoa }, 1), new ChocolateIngredient(new[] { "(O)340" }, 1) },
+                t.Get("menu.effect.honey-wisp")),
+            new($"(O){this.MidnightHeartId}", 1, new[] { new ChocolateIngredient(new[] { cocoa }, 1), new ChocolateIngredient(new[] { "(O)245" }, 1), new ChocolateIngredient(new[] { "(O)86" }, 1) },
+                t.Get("menu.effect.midnight-heart"))
+        };
+
+        // two recipes in Tier II, two in Tier III and the Moonlit Crown in Tier IV, still unknown
+        foreach (int tier in new[] { 2, 2, 3, 3, 4 })
+            entries.Add(new ChocolateEntry(null, tier, Array.Empty<ChocolateIngredient>(), ""));
+
+        return entries.ToArray();
     }
 
     /// <summary>Get the item data for the Chocolatier Table. Its sprites are 2 and 3 of the machines sheet: bare, and with a floating truffle.</summary>
