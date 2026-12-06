@@ -41,8 +41,9 @@ retesting after changes.
 | Make and Practice with a gamepad | Not tested |
 | Progression (tier unlocks) | Passed |
 | Hunt materials (items) | Passed |
-| Gentle ghost (keyboard and mouse) | Not tested |
+| Gentle ghost (keyboard and mouse) | Passed |
 | Gentle ghost with a gamepad | Not tested |
+| Gentle ghost, one a day in each area | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -78,6 +79,7 @@ inside names need the quotes shown.
 | `player_add (O)br93.MoonlitConfections_MidnightHeart` | Gives a Midnight Heart. |
 | `player_add (O)br93.MoonlitConfections_RecipeBook` | Gives a Moonlit Recipe Book. |
 | `moonlit_ghost` | Makes a gentle ghost appear two tiles in front of you. You can say which material it leaves (`moonlit_ghost twilight`, `moonlit_ghost eclipse` or `moonlit_ghost memory`). Without it, the material is the one of the Mines floor you are on (Twilight Spark if you are not in the Mines). It's the mod's own test command. |
+| `moonlit_ghost_floors` | Shows the Mines floor of the gentle ghost of each of the three areas today, whether you reached the area and whether the ghost is waiting, collected or lost. `moonlit_ghost_floors reset` makes today's ghosts wait again. It's the mod's own test command. |
 | `moonlit_unlocks` | Shows in the console, for Tier II, III and IV, whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It's the mod's own test command. |
 | `moonlit_minigame moonlit-bar` | Opens the rhythm minigame of a song, without the table. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
 | `moonlit_song moonlit-bar` | Plays a minigame song. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
@@ -561,6 +563,36 @@ Load a save and run `moonlit_ghost` in the SMAPI console, in the farm first and 
 | Sleep, quit and reload | There is no ghost. |
 | Menu open (the table, the book) | The ghost can't be touched while a menu is open. |
 | With a gamepad: touch the ghost with the action button, close to it | It works the same way. |
+
+## Gentle ghost, one a day in each area
+
+Use `moonlit_ghost_floors` to see where the day's ghosts are, and the Mines floors with the elevator or `debug mine N`.
+Use a save where you have made at least one chocolate at the table (the ghosts only come after it) and have reached floor 40 or deeper in the Mines for the full test. To change the day, sleep or use
+`world_setday N` (from SMAPI's Console Commands). The ghost of a floor you reach is chosen from the day, so floors
+change from one day to the next.
+
+| Step | Expected result |
+|---|---|
+| Before making any chocolate (run `moonlit_reset_book` first), go to the floor shown for floors 1-39 | There is no ghost, and `moonlit_ghost_floors` says that the ghosts don't come yet because you haven't made a chocolate. |
+| Make one chocolate at the table, then go to that floor | The ghost comes. `moonlit_ghost_floors` says that the ghosts are coming. |
+| Run `moonlit_ghost_floors` | The console shows the day, and for each area (floors 1-39 with Twilight Spark, 40-79 with Eclipse Essence and 80-119 with Memory Ember) the floor of the ghost today, whether you reached the area and the state "waiting". |
+| Run it again, and again after quitting and loading the save | The floors are the same all day. |
+| Sleep, or use `world_setday` to change the day, and run it | The floors are different from the day before in most cases. Repeat for 10 or more days: they change, and each is inside its own area (1 to 39, 40 to 79, 80 to 119), with no floor out of its area. |
+| Look at the floors over many days | They cover the area (they aren't always near the start or the same few floors). |
+| Run the command in a save with a new farm, on the same day | The floors are different, since they depend on the save. |
+| Go in the Mines to the floor shown for floors 1-39 | On arrival, the message "A gentle ghost is floating nearby." shows and a gentle ghost floats a few tiles from you (2 to 5 tiles), on free ground. |
+| Touch it | It leaves Twilight Spark and fades, as in the other test. `moonlit_ghost_floors` now says "collected" for that area. |
+| Leave the floor and come back the same day | There is no ghost. A ghost already collected doesn't come back that day. |
+| Go to the floor of another area's ghost, and touch it too | It leaves its own material (Eclipse Essence for floors 40 to 79, Memory Ember for 80 to 119). |
+| Run `moonlit_ghost_floors reset`, then go to the floor of an area | The ghost is there again. |
+| Arrive at a ghost's floor and leave without touching it | `moonlit_ghost_floors` says "lost" for that area. Coming back the same day brings no ghost. |
+| Next day, after losing a ghost | The ghost of the day is waiting on its new floor. |
+| Go to floors of the area which aren't the ghost's floor | There is no ghost. |
+| Use the elevator and the ladders to reach floors | The ghost appears on arrival no matter how you got there. |
+| Go to a floor of an area you haven't reached yet, using `debug mine N` | It counts as reached: the ghost shows if it is on that floor. |
+| See `moonlit_ghost_floors` before reaching floor 40 on a new save | The areas 40-79 and 80-119 say "not reached", and their floors don't bring a ghost until you get to floor 40 or 80. |
+| Use `moonlit_ghost` (the test command) | It still works, and leaving the floor doesn't change the "lost" state of any area. |
+| Look at the HUD message each time a ghost appears | Only one message, no repeats. |
 
 ## Memory
 

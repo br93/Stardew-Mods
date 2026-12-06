@@ -116,9 +116,16 @@ Back up your saves before installing.
     your feet if it is full) and fade into sparkles. If you leave the place without touching it, it is gone.
   - **The material it leaves.** On a floor of the Mines: Twilight Spark on floors 1 to 39, Eclipse Essence on 40 to
     79 and Memory Ember on 80 to 119.
-  - **Not in the mod yet.** The ghosts don't appear by themselves in the Mines yet. For now they only come with the
-    `moonlit_ghost` test command. The next steps are one ghost each day in each area you have reached, and the book
-    text about it.
+  - **When they start.** The gentle ghosts only come to the Mines after you have made your first chocolate at the
+    table (with Make or Quick Craft). Before that, nothing changes in the Mines.
+  - **One ghost a day in each area.** The Mines have three areas: floors 1 to 39, 40 to 79 and 80 to 119. Each
+    day, each area you have already reached has one gentle ghost, on a floor of that area drawn for the day (any floor
+    of the area). The floor is the same all day and is drawn from the day and your save. When you arrive on that
+    floor, the ghost floats a few tiles from where you arrive, with the message on the screen. If you leave the floor
+    without touching it, that ghost is lost until the next day. Once you touch it, it doesn't come back that day.
+  - **Test commands.** `moonlit_ghost` makes a ghost appear in front of you, and `moonlit_ghost_floors` shows the
+    floor of each area today and what happened to its ghost. The ghosts of the book text and the rest of the hunt
+    aren't in the mod yet.
 
 - **Rhythm minigame (in progress).** The four Tier I chocolates each have a 20 second song, a music box with an
   original melody: Moonlit Bar (a calm lullaby), Phantom Truffle (playful and a little spooky), Honey Wisp (sweet
@@ -155,9 +162,9 @@ game.
 
 ### Test commands
 
-The mod has seven console commands for testing, which will be removed before a final release: `moonlit_shop` opens
+The mod has eight console commands for testing, which will be removed before a final release: `moonlit_shop` opens
 the Traveling Cart shop, `moonlit_reset_shop` makes you forget the table recipe so the cart offers it again,
-`moonlit_reset_book` takes the recipe book away and clears its progress, `moonlit_unlocks` shows which tiers are unlocked, `moonlit_ghost` makes a gentle ghost appear, `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a song.
+`moonlit_reset_book` takes the recipe book away and clears its progress, `moonlit_unlocks` shows which tiers are unlocked, `moonlit_ghost` makes a gentle ghost appear, `moonlit_ghost_floors` shows where the day's ghosts are, `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a song.
 The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
 
 ## Requirements

@@ -155,6 +155,7 @@ internal sealed class ModEntry : Mod
         helper.ConsoleCommands.Add("moonlit_reset_shop", "Makes you forget the Chocolatier Table recipe and clears the 'table bought' mark, so the Traveling Cart offers both again.", this.OnResetShopCommand);
         helper.ConsoleCommands.Add("moonlit_reset_book", "Removes the recipe book from your backpack and forgets that you got it (or that it is on its way), which notes you saw, how many chocolates you made and which tiers are unlocked, to test the book again.", this.OnResetBookCommand);
         helper.ConsoleCommands.Add("moonlit_ghost", "Makes a gentle ghost appear two tiles in front of you. Optionally say which material it leaves: twilight, eclipse or memory. Without it, the material of the Mines floor you are on.", this.OnGhostCommand);
+        helper.ConsoleCommands.Add("moonlit_ghost_floors", "Shows the Mines floor of the gentle ghost of each area today, whether you reached the area and whether the ghost was collected or lost. Say 'reset' to make today's ghosts wait again.", this.OnGhostFloorsCommand);
         helper.ConsoleCommands.Add("moonlit_unlocks", "Shows which tiers of chocolates are unlocked and how many units of each recipe are still missing for the next one.", this.OnUnlocksCommand);
         helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp or midnight-heart.", this.OnMinigameCommand);
         helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp or midnight-heart.", this.OnSongCommand);
@@ -168,7 +169,7 @@ internal sealed class ModEntry : Mod
         helper.Events.GameLoop.DayEnding += this.OnDayEnding;
         helper.Events.Display.MenuChanged += this.OnMenuChanged;
         helper.Events.Display.RenderedWorld += this.OnRenderedWorld;
-        helper.Events.Player.Warped += (_, e) => { if (e.IsLocalPlayer) this.Ghost = null; };
+        helper.Events.Player.Warped += this.OnWarped;
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => MinigameMenu.RestoreMusicVolume();
     }
 
@@ -341,7 +342,7 @@ internal sealed class ModEntry : Mod
         if (this.Ghost != null)
         {
             this.Ghost.Update();
-            if (this.Ghost.Finished || Game1.currentLocation != this.Ghost.Location)
+            if (this.Ghost.Finished)
                 this.Ghost = null;
         }
 
@@ -697,9 +698,9 @@ internal sealed class ModEntry : Mod
     }
 
     /// <summary>Make a gentle ghost float at a tile of the current place, and tell the player.</summary>
-    private void SpawnGhost(GameLocation location, Vector2 tile, string materialQualifiedId)
+    private void SpawnGhost(GameLocation location, Vector2 tile, string materialQualifiedId, int? area = null)
     {
-        this.Ghost = new GentleGhost(location, tile, materialQualifiedId);
+        this.Ghost = new GentleGhost(location, tile, materialQualifiedId, area);
         Game1.addHUDMessage(new HUDMessage(this.Helper.Translation.Get("ghost.present"), HUDMessage.newQuest_type));
     }
 
@@ -708,10 +709,126 @@ internal sealed class ModEntry : Mod
     {
         ghost.Touch();
         Game1.playSound("crystal");
+        if (ghost.Area is int area)
+            this.SetGhostStatus(area, "collected");
 
         Item material = ItemRegistry.Create(ghost.MaterialQualifiedId, 1);
         if (!Game1.player.addItemToInventoryBool(material))
             Game1.createItemDebris(material, Game1.player.getStandingPosition(), Game1.player.FacingDirection);
+    }
+
+    /// <summary>The areas of the Mines which have a gentle ghost each day: the first and last floor of each.</summary>
+    private static readonly (int First, int Last)[] GhostAreas = { (1, 39), (40, 79), (80, 119) };
+
+    /// <summary>The key which stores, in the player's save, what happened to the ghost of the day of an area.</summary>
+    private string GhostStatusKey(int area) => $"{this.ModManifest.UniqueID}/GhostToday/{area}";
+
+    /// <summary>What happened today to the ghost of an area: "waiting" (nobody touched it yet), "collected" or "lost" (the player left the floor without touching it).</summary>
+    private string GetGhostStatus(int area)
+    {
+        if (Game1.player.modData.TryGetValue(this.GhostStatusKey(area), out string? value))
+        {
+            string[] parts = value.Split(':');
+            if (parts.Length == 2 && parts[0] == Game1.Date.TotalDays.ToString())
+                return parts[1];
+        }
+
+        return "waiting";
+    }
+
+    private void SetGhostStatus(int area, string status)
+    {
+        Game1.player.modData[this.GhostStatusKey(area)] = $"{Game1.Date.TotalDays}:{status}";
+    }
+
+    /// <summary>The Mines floor where the ghost of an area is today. It is drawn from the day and the save, so it is the same all day and can be told in advance.</summary>
+    private int GhostFloorToday(int area)
+    {
+        (int first, int last) = GhostAreas[area];
+        Random random = Utility.CreateRandom(Game1.uniqueIDForThisGame, Game1.Date.TotalDays, 7300 + area);
+        return random.Next(first, last + 1);
+    }
+
+    /// <summary>Whether the player has already made a chocolate at the table. The gentle ghosts only come after the first one.</summary>
+    private bool HasMadeAnyChocolate()
+    {
+        string madePrefix = $"{this.ModManifest.UniqueID}/Made/";
+        return Game1.player.modData.Pairs.Any(pair => pair.Key.StartsWith(madePrefix) && int.TryParse(pair.Value, out int count) && count > 0);
+    }
+
+    /// <summary>Whether the player has reached an area of the Mines.</summary>
+    private bool HasReachedArea(int area) => Game1.player.deepestMineLevel >= GhostAreas[area].First;
+
+    /// <summary>Find a free tile a few tiles from the player, where the ghost can float.</summary>
+    private Vector2 FindGhostTile(GameLocation location, Vector2 center)
+    {
+        var candidates = new List<Vector2>();
+        for (int dy = -5; dy <= 5; dy++)
+        {
+            for (int dx = -5; dx <= 5; dx++)
+            {
+                int distance = Math.Max(Math.Abs(dx), Math.Abs(dy));
+                Vector2 tile = center + new Vector2(dx, dy);
+                if (distance >= 2 && location.CanSpawnCharacterHere(tile))
+                    candidates.Add(tile);
+            }
+        }
+
+        return candidates.Count > 0 ? candidates[Game1.random.Next(candidates.Count)] : center;
+    }
+
+    /// <summary>The player changed place: a ghost nobody touched is lost for the day, and arriving at the floor of an area's ghost brings it.</summary>
+    private void OnWarped(object? sender, WarpedEventArgs e)
+    {
+        if (!e.IsLocalPlayer)
+            return;
+
+        if (this.Ghost is { CanBeTouched: true, Area: int lostArea })
+            this.SetGhostStatus(lostArea, "lost");
+        this.Ghost = null;
+
+        if (e.NewLocation is not StardewValley.Locations.MineShaft mine || !this.HasMadeAnyChocolate())
+            return;
+
+        for (int area = 0; area < GhostAreas.Length; area++)
+        {
+            bool reached = Math.Max(Game1.player.deepestMineLevel, mine.mineLevel) >= GhostAreas[area].First;
+            if (reached && this.GhostFloorToday(area) == mine.mineLevel && this.GetGhostStatus(area) == "waiting")
+            {
+                this.SpawnGhost(mine, this.FindGhostTile(mine, Game1.player.Tile), this.MaterialForFloor(mine.mineLevel), area);
+                return;
+            }
+        }
+    }
+
+    /// <summary>The console command which shows where the ghosts are today.</summary>
+    private void OnGhostFloorsCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        if (args.Length > 0 && args[0].ToLowerInvariant() == "reset")
+        {
+            for (int area = 0; area < GhostAreas.Length; area++)
+                Game1.player.modData.Remove(this.GhostStatusKey(area));
+            this.Monitor.Log("Today's ghosts are waiting again.", LogLevel.Info);
+            return;
+        }
+
+        this.Monitor.Log($"Gentle ghosts of day {Game1.Date.TotalDays} ({Game1.Date.SeasonKey} {Game1.Date.DayOfMonth}, year {Game1.Date.Year}):", LogLevel.Info);
+        this.Monitor.Log(this.HasMadeAnyChocolate()
+            ? "  The ghosts are coming: you have made a chocolate."
+            : "  The ghosts don't come yet: you haven't made a chocolate at the table.", LogLevel.Info);
+        for (int area = 0; area < GhostAreas.Length; area++)
+        {
+            (int first, int last) = GhostAreas[area];
+            string material = ItemRegistry.GetDataOrErrorItem(this.MaterialForFloor(first)).DisplayName;
+            string reached = this.HasReachedArea(area) ? "reached" : $"not reached (deepest floor {Game1.player.deepestMineLevel})";
+            this.Monitor.Log($"  Floors {first}-{last} ({material}): floor {this.GhostFloorToday(area)}, {reached}, {this.GetGhostStatus(area)}.", LogLevel.Info);
+        }
     }
 
     /// <summary>Draw the gentle ghost over the world.</summary>
