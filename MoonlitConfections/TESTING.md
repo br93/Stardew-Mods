@@ -43,7 +43,7 @@ retesting after changes.
 | Hunt materials (items) | Passed |
 | Gentle ghost (keyboard and mouse) | Passed |
 | Gentle ghost with a gamepad | Not tested |
-| Gentle ghost, one a day in each area | Not tested |
+| Gentle ghost, one a day in each area | Passed |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
