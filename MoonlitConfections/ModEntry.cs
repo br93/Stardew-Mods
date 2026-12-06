@@ -93,6 +93,14 @@ internal sealed class ModEntry : Mod
         ("midnight-heart", "MidnightHeart")
     };
 
+    /// <summary>The audio cue IDs of the soft sounds of the minigame, and the file of each.</summary>
+    private (string Cue, string File)[] SoundCues => new[]
+    {
+        ($"{this.ModManifest.UniqueID}_HitPerfect", "hit-perfect.wav"),
+        ($"{this.ModManifest.UniqueID}_HitGood", "hit-good.wav"),
+        ($"{this.ModManifest.UniqueID}_Miss", "miss.wav")
+    };
+
     /// <summary>Get the audio cue ID of a song.</summary>
     private string SongCueId(string name) => $"{this.ModManifest.UniqueID}_Song_{name}";
 
@@ -127,6 +135,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add("moonlit_reset_shop", "Makes you forget the Chocolatier Table recipe and clears the 'table bought' mark, so the Traveling Cart offers both again.", this.OnResetShopCommand);
         helper.ConsoleCommands.Add("moonlit_reset_book", "Removes the recipe book from your backpack and forgets that you got it (or that it is on its way), which notes you saw and how many chocolates you made, to test the book again.", this.OnResetBookCommand);
+        helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp or midnight-heart.", this.OnMinigameCommand);
         helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp or midnight-heart.", this.OnSongCommand);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
@@ -136,6 +145,8 @@ internal sealed class ModEntry : Mod
         helper.Events.GameLoop.SaveLoaded += this.OnSaveLoaded;
         helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
         helper.Events.GameLoop.DayEnding += this.OnDayEnding;
+        helper.Events.Display.MenuChanged += this.OnMenuChanged;
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) => MinigameMenu.RestoreMusicVolume();
     }
 
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
@@ -161,6 +172,19 @@ internal sealed class ModEntry : Mod
                         FilePaths = new List<string> { Path.Combine(this.Helper.DirectoryPath, "assets", "music", $"{file}.ogg") },
                         Category = "Sound", // follows the sound volume, and doesn't depend on the background music
                         StreamedVorbis = true, // read from the disk while playing, so the songs don't take memory
+                        Looped = false
+                    };
+                }
+
+                // the short sounds are small, so they are loaded in memory
+                foreach ((string cue, string file) in this.SoundCues)
+                {
+                    cues[cue] = new AudioCueData
+                    {
+                        Id = cue,
+                        FilePaths = new List<string> { Path.Combine(this.Helper.DirectoryPath, "assets", "sounds", file) },
+                        Category = "Sound",
+                        StreamedVorbis = false,
                         Looped = false
                     };
                 }
@@ -402,6 +426,44 @@ internal sealed class ModEntry : Mod
         this.Monitor.Log($"Done. {cleared} marks were cleared and {removedBooks} book(s) were removed from the backpack.", LogLevel.Info);
     }
 
+    /// <summary>The console command which opens the minigame of a song.</summary>
+    private void OnMinigameCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        string requested = args.Length > 0 ? args[0] : "";
+        var chocolates = new Dictionary<string, string>
+        {
+            ["moonlit-bar"] = this.MoonlitBarId,
+            ["phantom-truffle"] = this.PhantomTruffleId,
+            ["honey-wisp"] = this.HoneyWispId,
+            ["midnight-heart"] = this.MidnightHeartId
+        };
+        foreach ((string file, string name) in Songs)
+        {
+            if (file != requested)
+                continue;
+
+            SongChart? chart = this.Helper.Data.ReadJsonFile<SongChart>($"assets/charts/{file}.json");
+            if (chart is null)
+            {
+                this.Monitor.Log($"The notes of {file} couldn't be read.", LogLevel.Error);
+                return;
+            }
+
+            string title = ItemRegistry.GetDataOrErrorItem($"(O){chocolates[file]}").DisplayName;
+            Game1.activeClickableMenu = new MinigameMenu(this.Helper.Translation, title, chart, this.SongCueId(name), new MinigameSounds(this.SoundCues[0].Cue, this.SoundCues[1].Cue, this.SoundCues[2].Cue), result =>
+                this.Monitor.Log($"Minigame result: {result.Perfect} Perfect, {result.Good} Good, {result.Miss} Miss, score {result.Score:P0}, quality {result.Quality}, quantity {result.Quantity}.", LogLevel.Info));
+            return;
+        }
+
+        this.Monitor.Log($"Use one of: {string.Join(", ", Songs.Select(song => song.File))}.", LogLevel.Warn);
+    }
+
     /// <summary>The console command which plays a song of the minigame.</summary>
     private void OnSongCommand(string command, string[] args)
     {
@@ -484,6 +546,13 @@ internal sealed class ModEntry : Mod
             this.PendingHarvest = (Game1.currentLocation, e.Cursor.GrabTile);
             this.PendingHarvestTick = Game1.ticks;
         }
+    }
+
+    /// <summary>Give the background music back when the minigame closes, however it closed.</summary>
+    private void OnMenuChanged(object? sender, MenuChangedEventArgs e)
+    {
+        if (e.OldMenu is MinigameMenu && e.NewMenu is not MinigameMenu)
+            MinigameMenu.RestoreMusicVolume();
     }
 
     /// <summary>Open the Moonlit Recipe Book, from the item or from the Chocolatier Table menu.</summary>

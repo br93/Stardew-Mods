@@ -44,5 +44,20 @@
   "note.1": "There was a smile once, over a table like this one. I kept the smile and lost the one who wore it.",
   "note.2": "The heart was always the hardest one. Not to make. To give.",
   "book.inspiration": "A warm shiver runs through you. The table hums, as if it remembers something. Perhaps a good night's sleep will help.",
-  "book.delivery": "Good morning, {{name}}. I took the liberty of leaving a little something by your pillow. Do try to keep it away from the crumbs.^^— A friend who still remembers the taste"
+  "book.delivery": "Good morning, {{name}}. I took the liberty of leaving a little something by your pillow. Do try to keep it away from the crumbs.^^— A friend who still remembers the taste",
+  "minigame.how": "Each note comes down its lane. Press its button just as it reaches the line.",
+  "minigame.pad": "Pad: {{button}}",
+  "minigame.key": "Key: {{keys}}",
+  "minigame.rules": "A press with no note near it costs nothing. Once the music starts there is no pause and no way out, so get ready.",
+  "minigame.start": "Press {{keys}}, or A on a gamepad, to start. Esc leaves.",
+  "minigame.perfect": "Perfect",
+  "minigame.good": "Good",
+  "minigame.miss": "Miss",
+  "minigame.score": "Score: {{percent}}%",
+  "minigame.reward": "{{quality}}, x{{count}}",
+  "minigame.quality.0": "Normal",
+  "minigame.quality.1": "Silver",
+  "minigame.quality.2": "Gold",
+  "minigame.quality.4": "Iridium",
+  "minigame.close": "Press {{keys}}, or A on a gamepad, to close."
 }

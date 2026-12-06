@@ -1,0 +1,214 @@
+{
+ "song": "honey-wisp",
+ "length": 20.0,
+ "notes": [
+  {
+   "time": 0.0,
+   "button": "A"
+  },
+  {
+   "time": 0.357,
+   "button": "A"
+  },
+  {
+   "time": 0.714,
+   "button": "X"
+  },
+  {
+   "time": 1.071,
+   "button": "X"
+  },
+  {
+   "time": 1.429,
+   "button": "X"
+  },
+  {
+   "time": 2.143,
+   "button": "A"
+  },
+  {
+   "time": 2.5,
+   "button": "A"
+  },
+  {
+   "time": 2.857,
+   "button": "A"
+  },
+  {
+   "time": 3.214,
+   "button": "X"
+  },
+  {
+   "time": 3.571,
+   "button": "A"
+  },
+  {
+   "time": 3.929,
+   "button": "A"
+  },
+  {
+   "time": 4.286,
+   "button": "A"
+  },
+  {
+   "time": 4.643,
+   "button": "X"
+  },
+  {
+   "time": 5.0,
+   "button": "X"
+  },
+  {
+   "time": 5.357,
+   "button": "A"
+  },
+  {
+   "time": 5.714,
+   "button": "A"
+  },
+  {
+   "time": 6.071,
+   "button": "X"
+  },
+  {
+   "time": 6.429,
+   "button": "X"
+  },
+  {
+   "time": 6.786,
+   "button": "X"
+  },
+  {
+   "time": 7.143,
+   "button": "A"
+  },
+  {
+   "time": 7.5,
+   "button": "A"
+  },
+  {
+   "time": 7.857,
+   "button": "A"
+  },
+  {
+   "time": 8.214,
+   "button": "X"
+  },
+  {
+   "time": 8.571,
+   "button": "X"
+  },
+  {
+   "time": 8.929,
+   "button": "A"
+  },
+  {
+   "time": 9.286,
+   "button": "X"
+  },
+  {
+   "time": 9.643,
+   "button": "X"
+  },
+  {
+   "time": 10.0,
+   "button": "X"
+  },
+  {
+   "time": 10.714,
+   "button": "A"
+  },
+  {
+   "time": 11.071,
+   "button": "A"
+  },
+  {
+   "time": 11.429,
+   "button": "A"
+  },
+  {
+   "time": 11.786,
+   "button": "X"
+  },
+  {
+   "time": 12.143,
+   "button": "X"
+  },
+  {
+   "time": 12.5,
+   "button": "A"
+  },
+  {
+   "time": 12.857,
+   "button": "A"
+  },
+  {
+   "time": 13.214,
+   "button": "X"
+  },
+  {
+   "time": 13.571,
+   "button": "X"
+  },
+  {
+   "time": 14.286,
+   "button": "A"
+  },
+  {
+   "time": 14.643,
+   "button": "A"
+  },
+  {
+   "time": 15.0,
+   "button": "A"
+  },
+  {
+   "time": 15.357,
+   "button": "X"
+  },
+  {
+   "time": 15.714,
+   "button": "A"
+  },
+  {
+   "time": 16.071,
+   "button": "A"
+  },
+  {
+   "time": 16.429,
+   "button": "A"
+  },
+  {
+   "time": 17.143,
+   "button": "X"
+  },
+  {
+   "time": 17.5,
+   "button": "A"
+  },
+  {
+   "time": 17.857,
+   "button": "X"
+  },
+  {
+   "time": 18.214,
+   "button": "X"
+  },
+  {
+   "time": 18.571,
+   "button": "X"
+  },
+  {
+   "time": 18.929,
+   "button": "A"
+  },
+  {
+   "time": 19.286,
+   "button": "A"
+  },
+  {
+   "time": 19.643,
+   "button": "A"
+  }
+ ]
+}

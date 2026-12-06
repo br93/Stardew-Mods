@@ -93,10 +93,28 @@ Back up your saves before installing.
     the second when you have made all four Tier I chocolates. A dim "..." after the last note shows the book isn't
     finished. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
 
-- **Songs of the minigame (in progress).** The four Tier I chocolates have a 20 second song each, a music box with an
+- **Rhythm minigame (in progress).** The four Tier I chocolates each have a 20 second song, a music box with an
   original melody: Moonlit Bar (a calm lullaby), Phantom Truffle (playful and a little spooky), Honey Wisp (sweet
-  and floating) and Midnight Heart (slow and tender). The minigame that uses them isn't in the mod yet, so for now
-  they only play with the `moonlit_song` test command. They are played from the disk, so they don't use memory.
+  and floating) and Midnight Heart (slow and tender). The songs are played from the disk, so they don't use memory.
+  The minigame itself is there, but it isn't tied to the table yet, so for now it only opens with the
+  `moonlit_minigame` test command.
+  - **How it plays.** Notes come down two lanes, "A" and "X", and you press the button of a note when it reaches
+    the line. "A" is the action button and "X" is the use tool button, as the game has them set (by default the
+    X key and the C key or left click on a keyboard, and the A and X buttons on a gamepad). The instructions and the
+    lanes show both: the pad button and the keys of the keyboard.
+  - **Judging.** A press within 0.075 seconds of a note is a Perfect (100%), within 0.15 seconds is a Good (70%), and
+    a note nobody hit is a Miss (0%). A press with no note near it costs nothing. The score is the average.
+  - **Result.** Iridium and 2 chocolates only when every note is a Perfect (100%); 80% to less than 100% gives Gold; 65%
+    to less than 80% gives Silver; less than that is Normal, and these give 1. For now the result is only shown, and
+    the chocolate isn't given yet.
+  - **Sounds.** Hitting a note makes a soft music box tick (a little softer for a Good, and a quiet thud for a Miss),
+    so the song stays the main sound.
+  - **Difficulty.** The songs get harder in the order of the recipes: Moonlit Bar has 35 notes, Phantom Truffle 45,
+    Honey Wisp 52 and Midnight Heart, the last, 59. Every note of the chart is a note of the melody, and the lane follows the tune: a note higher than the one before goes to lane X, a lower one to lane A, and a repeated note switches lane. In Tier I no lane repeats more than 3 times in a row; later tiers will repeat less.
+  - **Background music.** While the minigame is open, the music of the place is silenced, so the song is the only
+    music. It comes back when the minigame closes.
+  - **No pause.** After the start there is a 3 second countdown and the music begins. Once it plays there is no pause
+    and no way out.
 
 Not in the mod yet: the rest of the ghost's notes, the minigame and progression, the hunt for new materials, the chocolates of
 Tier II to IV, gifts, secret recipes and the final event.
@@ -111,9 +129,9 @@ game.
 
 ### Test commands
 
-The mod has four console commands for testing, which will be removed before a final release: `moonlit_shop` opens
+The mod has five console commands for testing, which will be removed before a final release: `moonlit_shop` opens
 the Traveling Cart shop, `moonlit_reset_shop` makes you forget the table recipe so the cart offers it again,
-`moonlit_reset_book` takes the recipe book away and clears its progress, and `moonlit_song` plays a minigame song.
+`moonlit_reset_book` takes the recipe book away and clears its progress, and `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a song.
 The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
 
 ## Requirements
@@ -193,7 +211,7 @@ Remove the `MoonlitConfections` folder from `Mods`. Keep a backup of the save fr
 - Tested single-player only. Multiplayer and split-screen are untested.
 - Windows, macOS, Steam Deck and Android are untested. `build.sh` is meant for Linux.
 - All in-game text is in English.
-- The chocolate menu with a gamepad hasn't been tested.
+- The chocolate menu, the recipe book and the minigame with a gamepad haven't been tested.
 - The quality chances of Tier II and above are a proposal and may change when those tiers exist.
 - Memory use is a goal of the project (the mod must run on a computer with 1 GB of RAM in total), but it hasn't
   been measured yet.

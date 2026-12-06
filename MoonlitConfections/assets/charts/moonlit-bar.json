@@ -1,0 +1,146 @@
+{
+ "song": "moonlit-bar",
+ "length": 20.0,
+ "notes": [
+  {
+   "time": 0.0,
+   "button": "A"
+  },
+  {
+   "time": 0.625,
+   "button": "A"
+  },
+  {
+   "time": 0.938,
+   "button": "A"
+  },
+  {
+   "time": 1.25,
+   "button": "X"
+  },
+  {
+   "time": 1.875,
+   "button": "X"
+  },
+  {
+   "time": 2.5,
+   "button": "A"
+  },
+  {
+   "time": 3.438,
+   "button": "X"
+  },
+  {
+   "time": 3.75,
+   "button": "X"
+  },
+  {
+   "time": 4.375,
+   "button": "A"
+  },
+  {
+   "time": 5.0,
+   "button": "X"
+  },
+  {
+   "time": 5.625,
+   "button": "A"
+  },
+  {
+   "time": 5.938,
+   "button": "A"
+  },
+  {
+   "time": 6.25,
+   "button": "A"
+  },
+  {
+   "time": 6.875,
+   "button": "X"
+  },
+  {
+   "time": 7.5,
+   "button": "A"
+  },
+  {
+   "time": 8.125,
+   "button": "A"
+  },
+  {
+   "time": 8.438,
+   "button": "X"
+  },
+  {
+   "time": 8.75,
+   "button": "X"
+  },
+  {
+   "time": 10.0,
+   "button": "A"
+  },
+  {
+   "time": 10.625,
+   "button": "A"
+  },
+  {
+   "time": 10.938,
+   "button": "A"
+  },
+  {
+   "time": 11.25,
+   "button": "X"
+  },
+  {
+   "time": 11.875,
+   "button": "X"
+  },
+  {
+   "time": 12.5,
+   "button": "A"
+  },
+  {
+   "time": 13.125,
+   "button": "X"
+  },
+  {
+   "time": 13.75,
+   "button": "X"
+  },
+  {
+   "time": 14.375,
+   "button": "X"
+  },
+  {
+   "time": 15.0,
+   "button": "A"
+  },
+  {
+   "time": 15.625,
+   "button": "A"
+  },
+  {
+   "time": 15.938,
+   "button": "A"
+  },
+  {
+   "time": 16.25,
+   "button": "X"
+  },
+  {
+   "time": 16.875,
+   "button": "A"
+  },
+  {
+   "time": 17.5,
+   "button": "A"
+  },
+  {
+   "time": 18.125,
+   "button": "A"
+  },
+  {
+   "time": 18.75,
+   "button": "X"
+  }
+ ]
+}

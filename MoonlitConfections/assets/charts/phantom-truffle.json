@@ -1,0 +1,186 @@
+{
+ "song": "phantom-truffle",
+ "length": 20.0,
+ "notes": [
+  {
+   "time": 0.0,
+   "button": "A"
+  },
+  {
+   "time": 0.556,
+   "button": "X"
+  },
+  {
+   "time": 1.111,
+   "button": "X"
+  },
+  {
+   "time": 1.667,
+   "button": "A"
+  },
+  {
+   "time": 1.944,
+   "button": "A"
+  },
+  {
+   "time": 2.222,
+   "button": "A"
+  },
+  {
+   "time": 2.778,
+   "button": "X"
+  },
+  {
+   "time": 3.333,
+   "button": "X"
+  },
+  {
+   "time": 3.889,
+   "button": "A"
+  },
+  {
+   "time": 4.167,
+   "button": "A"
+  },
+  {
+   "time": 4.444,
+   "button": "A"
+  },
+  {
+   "time": 5.0,
+   "button": "X"
+  },
+  {
+   "time": 5.278,
+   "button": "A"
+  },
+  {
+   "time": 5.556,
+   "button": "A"
+  },
+  {
+   "time": 6.111,
+   "button": "X"
+  },
+  {
+   "time": 6.667,
+   "button": "A"
+  },
+  {
+   "time": 7.5,
+   "button": "X"
+  },
+  {
+   "time": 7.778,
+   "button": "X"
+  },
+  {
+   "time": 8.056,
+   "button": "A"
+  },
+  {
+   "time": 8.333,
+   "button": "X"
+  },
+  {
+   "time": 8.611,
+   "button": "X"
+  },
+  {
+   "time": 8.889,
+   "button": "A"
+  },
+  {
+   "time": 9.444,
+   "button": "X"
+  },
+  {
+   "time": 10.0,
+   "button": "X"
+  },
+  {
+   "time": 10.556,
+   "button": "A"
+  },
+  {
+   "time": 10.833,
+   "button": "A"
+  },
+  {
+   "time": 11.111,
+   "button": "X"
+  },
+  {
+   "time": 11.389,
+   "button": "A"
+  },
+  {
+   "time": 11.667,
+   "button": "A"
+  },
+  {
+   "time": 11.944,
+   "button": "A"
+  },
+  {
+   "time": 12.222,
+   "button": "X"
+  },
+  {
+   "time": 12.778,
+   "button": "A"
+  },
+  {
+   "time": 13.056,
+   "button": "A"
+  },
+  {
+   "time": 13.333,
+   "button": "X"
+  },
+  {
+   "time": 13.889,
+   "button": "X"
+  },
+  {
+   "time": 14.444,
+   "button": "X"
+  },
+  {
+   "time": 15.0,
+   "button": "A"
+  },
+  {
+   "time": 15.556,
+   "button": "A"
+  },
+  {
+   "time": 16.111,
+   "button": "A"
+  },
+  {
+   "time": 16.389,
+   "button": "X"
+  },
+  {
+   "time": 16.667,
+   "button": "A"
+  },
+  {
+   "time": 17.222,
+   "button": "A"
+  },
+  {
+   "time": 17.778,
+   "button": "A"
+  },
+  {
+   "time": 18.333,
+   "button": "X"
+  },
+  {
+   "time": 18.889,
+   "button": "X"
+  }
+ ]
+}

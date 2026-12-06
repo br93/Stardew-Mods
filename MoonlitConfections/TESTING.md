@@ -33,7 +33,9 @@ retesting after changes.
 | Book button in the table menu | Passed |
 | Ghost's Notes in the book | Passed |
 | Recipe book delivery | Passed |
-| Minigame songs of Tier I | Not tested |
+| Minigame songs of Tier I | Passed |
+| Minigame screen (keyboard and mouse) | Not tested |
+| Minigame screen with a gamepad | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -67,6 +69,7 @@ inside names need the quotes shown.
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
 | `player_add (O)br93.MoonlitConfections_MidnightHeart` | Gives a Midnight Heart. |
 | `player_add (O)br93.MoonlitConfections_RecipeBook` | Gives a Moonlit Recipe Book. |
+| `moonlit_minigame moonlit-bar` | Opens the rhythm minigame of a song, without the table. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
 | `moonlit_song moonlit-bar` | Plays a minigame song. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
 | `moonlit_reset_book` | Removes the recipe book from the backpack and forgets that you got it (or that it is on its way), which notes you saw and the "Made" counters of the chocolates, to test the book again. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
@@ -423,6 +426,38 @@ Load a save and run `moonlit_song moonlit-bar` in the SMAPI console. Repeat for 
 | Lower the sound volume in the options, then play a song | It's quieter. The music volume doesn't change it. |
 | Play a song while the background music is on | Both are heard, and nothing freezes. |
 | Look at the SMAPI log after playing | No errors or warnings about the files. |
+
+## Minigame screen
+
+Load a save and run `moonlit_minigame moonlit-bar` in the SMAPI console. Run the same command for the other songs
+(`phantom-truffle`, `honey-wisp` and `midnight-heart`). For now the result is only shown on the screen and written to the
+SMAPI console, and no chocolate is given.
+
+| Step | Expected result |
+|---|---|
+| Run the command | A window opens with the name of the chocolate on top and the instructions inside the frame. |
+| Read the instructions | They explain the lanes, and for each lane (A and X) show the pad button and the keys of the keyboard: "Pad: A" and "Key: X" for A (the action key as set in the game options), "Pad: X" and "Key: C / Left click" for X (the use tool keys as set in the options). |
+| Change a key in the game options, then open the minigame again | The instructions show the new key. |
+| Press Esc before starting | The window closes and the game goes back to normal. |
+| Open it again and press the action key (or click) | A 3, 2, 1 countdown shows, and the lanes already show under it. Esc still closes. |
+| After the countdown | The first notes are already coming down before the music starts. The music starts about 1.3 seconds later. |
+| Look at the lanes | Two lanes. Under each one, the line and the labels "Pad: ..." and "Key: ...". Notes of lane A are purple with an "A", and notes of lane X are gold with an "X". |
+| Hit notes at the line, with the keyboard (action key and C) | The note disappears, a "Perfect" or "Good" shows over the line for a moment, the counters on the left change, and a soft tick plays. It should be quiet and not cover the music. |
+| Press a button when no note is near | Nothing happens and nothing is counted. |
+| Don't press anything for a while | Each note which passes the line is a "Miss", with a quiet low thud, and the Miss counter goes up. |
+| Press Esc and the menu key while the music plays | Nothing happens: there is no way out until the end. |
+| Check that the notes follow the music | Every note you hear is a note to hit, and nothing falls that you do not hear. The lane follows the tune (a higher note goes to X, a lower one to A, a repeated note switches lane), and no lane repeats more than 3 times in a row. A little delay is expected, tell me how much. |
+| Wait for the end | About one second after the last note the result shows: the score in percent, the number of Perfect, Good and Miss, and the quality with its quantity (for example "Gold, x1"). |
+| Hit every note for Perfect | 100% and "Iridium, x2". It's the only way to get Iridium: one Good or one Miss gives Gold at most. |
+| Hit most notes a little off, or miss some | The quality goes down: Gold from 80%, Silver from 65%, Normal below that. |
+| Compare the difficulty of the four songs | Moonlit Bar is the easiest, then Phantom Truffle, then Honey Wisp, and Midnight Heart is the hardest. |
+| Close the result with the action key, Esc or a click | The window closes, and the console shows "Minigame result: ..." with the same numbers. |
+| Play all four songs | Each one has its own number of notes: Moonlit Bar 35, Phantom Truffle 45, Honey Wisp 52 and Midnight Heart 59. They get harder in that order, and Midnight Heart should be clearly the hardest. |
+| With a gamepad: A and X on the lanes, A to start, B to leave before it starts | They work as the instructions say. |
+| Look at the background music while the minigame is open | The music of the place is silent from the moment the window opens, including the instructions and the countdown. Only the song plays. |
+| Close the minigame (Esc before starting, or after the result) | The music of the place comes back at the volume of the options. |
+| Open it with the music volume set low in the options, then close it | The music comes back at that low volume, not at full volume. |
+| Open it and go back to the title screen without closing it, then load a save | The music plays normally. |
 
 ## Memory
 

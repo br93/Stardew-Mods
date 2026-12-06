@@ -1,0 +1,242 @@
+{
+ "song": "midnight-heart",
+ "length": 20.0,
+ "notes": [
+  {
+   "time": 0.0,
+   "button": "A"
+  },
+  {
+   "time": 0.833,
+   "button": "X"
+  },
+  {
+   "time": 1.25,
+   "button": "X"
+  },
+  {
+   "time": 1.667,
+   "button": "X"
+  },
+  {
+   "time": 2.5,
+   "button": "A"
+  },
+  {
+   "time": 3.333,
+   "button": "A"
+  },
+  {
+   "time": 3.75,
+   "button": "A"
+  },
+  {
+   "time": 4.167,
+   "button": "X"
+  },
+  {
+   "time": 4.583,
+   "button": "X"
+  },
+  {
+   "time": 5.0,
+   "button": "X"
+  },
+  {
+   "time": 5.417,
+   "button": "A"
+  },
+  {
+   "time": 5.833,
+   "button": "A"
+  },
+  {
+   "time": 6.25,
+   "button": "A"
+  },
+  {
+   "time": 6.667,
+   "button": "X"
+  },
+  {
+   "time": 7.083,
+   "button": "X"
+  },
+  {
+   "time": 7.5,
+   "button": "X"
+  },
+  {
+   "time": 7.917,
+   "button": "A"
+  },
+  {
+   "time": 8.333,
+   "button": "A"
+  },
+  {
+   "time": 8.611,
+   "button": "X"
+  },
+  {
+   "time": 8.889,
+   "button": "X"
+  },
+  {
+   "time": 9.167,
+   "button": "A"
+  },
+  {
+   "time": 9.444,
+   "button": "X"
+  },
+  {
+   "time": 9.722,
+   "button": "A"
+  },
+  {
+   "time": 10.0,
+   "button": "A"
+  },
+  {
+   "time": 10.278,
+   "button": "X"
+  },
+  {
+   "time": 10.556,
+   "button": "X"
+  },
+  {
+   "time": 10.833,
+   "button": "X"
+  },
+  {
+   "time": 11.111,
+   "button": "A"
+  },
+  {
+   "time": 11.389,
+   "button": "A"
+  },
+  {
+   "time": 11.667,
+   "button": "A"
+  },
+  {
+   "time": 11.944,
+   "button": "X"
+  },
+  {
+   "time": 12.222,
+   "button": "X"
+  },
+  {
+   "time": 12.5,
+   "button": "X"
+  },
+  {
+   "time": 12.778,
+   "button": "A"
+  },
+  {
+   "time": 13.056,
+   "button": "A"
+  },
+  {
+   "time": 13.333,
+   "button": "A"
+  },
+  {
+   "time": 13.611,
+   "button": "X"
+  },
+  {
+   "time": 13.889,
+   "button": "X"
+  },
+  {
+   "time": 14.167,
+   "button": "A"
+  },
+  {
+   "time": 14.444,
+   "button": "A"
+  },
+  {
+   "time": 14.722,
+   "button": "X"
+  },
+  {
+   "time": 15.0,
+   "button": "X"
+  },
+  {
+   "time": 15.278,
+   "button": "X"
+  },
+  {
+   "time": 15.556,
+   "button": "A"
+  },
+  {
+   "time": 15.833,
+   "button": "A"
+  },
+  {
+   "time": 16.111,
+   "button": "A"
+  },
+  {
+   "time": 16.389,
+   "button": "X"
+  },
+  {
+   "time": 16.667,
+   "button": "A"
+  },
+  {
+   "time": 16.944,
+   "button": "X"
+  },
+  {
+   "time": 17.222,
+   "button": "X"
+  },
+  {
+   "time": 17.5,
+   "button": "A"
+  },
+  {
+   "time": 17.778,
+   "button": "A"
+  },
+  {
+   "time": 18.056,
+   "button": "X"
+  },
+  {
+   "time": 18.333,
+   "button": "X"
+  },
+  {
+   "time": 18.611,
+   "button": "X"
+  },
+  {
+   "time": 18.889,
+   "button": "A"
+  },
+  {
+   "time": 19.167,
+   "button": "A"
+  },
+  {
+   "time": 19.444,
+   "button": "A"
+  },
+  {
+   "time": 19.722,
+   "button": "X"
+  }
+ ]
+}
