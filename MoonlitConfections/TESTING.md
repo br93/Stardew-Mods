@@ -39,7 +39,7 @@ retesting after changes.
 | Minigame screen with a gamepad | Not tested |
 | Make and Practice at the table (keyboard and mouse) | Passed |
 | Make and Practice with a gamepad | Not tested |
-| Progression (tier unlocks) | Not tested |
+| Progression (tier unlocks) | Passed |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
