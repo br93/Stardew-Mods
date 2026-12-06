@@ -42,6 +42,9 @@ internal sealed class ModEntry : Mod
 
     /// <summary>The item ID of the Moonlit Recipe Book, the ghost's book of recipes and notes.</summary>
     private string RecipeBookId = null!;
+    private string TwilightSparkId = null!;
+    private string EclipseEssenceId = null!;
+    private string MemoryEmberId = null!;
 
     /// <summary>The asset name of the sprite sheet with the mod's machines.</summary>
     private string MachinesTextureAsset = null!;
@@ -127,6 +130,9 @@ internal sealed class ModEntry : Mod
         this.HoneyWispId = $"{modId}_HoneyWisp";
         this.MidnightHeartId = $"{modId}_MidnightHeart";
         this.RecipeBookId = $"{modId}_RecipeBook";
+        this.TwilightSparkId = $"{modId}_TwilightSpark";
+        this.EclipseEssenceId = $"{modId}_EclipseEssence";
+        this.MemoryEmberId = $"{modId}_MemoryEmber";
         this.MachinesTextureAsset = $"Mods/{modId}/Machines";
         this.SpiritRoasterId = $"{modId}_SpiritRoaster";
         this.ChocolatierTableId = $"{modId}_ChocolatierTable";
@@ -210,6 +216,9 @@ internal sealed class ModEntry : Mod
                     buff: new BuffAttributesData { LuckLevel = 2 }, buffMinutes: 6);
                 objects[this.MidnightHeartId] = this.CreateChocolateData(this.MidnightHeartId, "midnight-heart", price: 780, spriteIndex: 4, edibility: -300);
                 objects[this.RecipeBookId] = this.CreateRecipeBookData();
+                objects[this.TwilightSparkId] = this.CreateMaterialData(this.TwilightSparkId, "twilight-spark", 6);
+                objects[this.EclipseEssenceId] = this.CreateMaterialData(this.EclipseEssenceId, "eclipse-essence", 7);
+                objects[this.MemoryEmberId] = this.CreateMaterialData(this.MemoryEmberId, "memory-ember", 8);
             });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo(this.MachinesTextureAsset))
@@ -788,6 +797,30 @@ internal sealed class ModEntry : Mod
     }
 
     /// <summary>Get the item data for the Moonlit Recipe Book.</summary>
+    /// <summary>Get the item data for a material of the hunt. It can only be kept and used in recipes: it has no price and can't be trashed, shipped or given.</summary>
+    /// <param name="id">The item ID.</param>
+    /// <param name="key">The name used in the translation keys.</param>
+    /// <param name="spriteIndex">The index of the icon in the items sheet.</param>
+    private ObjectData CreateMaterialData(string id, string key, int spriteIndex)
+    {
+        return new ObjectData
+        {
+            Name = id,
+            DisplayName = this.Helper.Translation.Get($"item.{key}.name").ToString(),
+            Description = this.Helper.Translation.Get($"item.{key}.description").ToString(),
+            Type = "Basic",
+            Category = 0,
+            Price = 0,
+            Edibility = -300, // can't be eaten
+            Texture = this.ItemsTextureAsset,
+            SpriteIndex = spriteIndex,
+            CanBeTrashed = false,
+            CanBeGivenAsGift = false,
+            ExcludeFromRandomSale = true,
+            ExcludeFromShippingCollection = true
+        };
+    }
+
     private ObjectData CreateRecipeBookData()
     {
         return new ObjectData

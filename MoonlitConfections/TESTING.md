@@ -40,6 +40,7 @@ retesting after changes.
 | Make and Practice at the table (keyboard and mouse) | Passed |
 | Make and Practice with a gamepad | Not tested |
 | Progression (tier unlocks) | Passed |
+| Hunt materials (items) | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -66,6 +67,7 @@ inside names need the quotes shown.
 | `player_add name "Sweet Gem Berry" 5` | Gives 5 Sweet Gem Berries. |
 | `player_add (O)br93.MoonlitConfections_GemCocoa` | Gives a Gem Cocoa. |
 | `player_add (BC)br93.MoonlitConfections_SpiritRoaster` | Gives a Spirit Roaster. |
+| `player_add (O)br93.MoonlitConfections_TwilightSpark` | Gives a Twilight Spark. The others are `EclipseEssence` and `MemoryEmber`, in the same form. |
 | `player_add (BC)br93.MoonlitConfections_ChocolatierTable` | Gives a Chocolatier Table. |
 | `world_settime 2540` | Sets the time of the day (here 1:40 a.m.), to test the refusal after 2 a.m. |
 | `player_add (O)br93.MoonlitConfections_MoonlitBar` | Gives a Moonlit Bar. |
@@ -509,6 +511,25 @@ nothing on the screen yet: the unlock is checked with the `moonlit_unlocks` comm
 | Make units with the minigame, but leave before the end | Nothing counts. |
 | Practice | Nothing counts. |
 | Tier III and Tier IV | They stay locked, because the recipes of Tier II and Tier III don't exist yet. |
+
+## Hunt materials
+
+Load a save and give yourself the three materials with the `player_add` commands (see the commands at the top).
+
+| Step | Expected result |
+|---|---|
+| Give yourself a Twilight Spark | It appears in the backpack with a violet and gold four-pointed spark, the name "Twilight Spark" and the description "A spark of the hour between day and night. It never quite goes out." |
+| Give yourself an Eclipse Essence | A dark moon over a golden sun, the name "Eclipse Essence" and the description "The moment a shadow covers the light, kept whole." |
+| Give yourself a Memory Ember | A rose and amber flame over coals, the name "Memory Ember" and the description "A warm ember that remembers who lit it." |
+| Look at the old icons (the berry, the chocolates and the book) | They are the same as before, with no change. |
+| Try to eat one | It can't be eaten. |
+| Try to trash it | It can't be trashed. |
+| Put it in the shipping bin | It isn't accepted. |
+| Give it as a gift to a villager | It isn't accepted as a gift. |
+| Look at the price in the tooltip | There is no price shown for selling. |
+| Stack more than one | They stack, as normal items. |
+| Sleep, quit and reload | They are still in the backpack. |
+| Use one in a recipe | None of the current recipes use it. This is on purpose for now. |
 
 ## Memory
 
