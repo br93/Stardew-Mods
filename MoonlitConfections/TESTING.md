@@ -23,6 +23,7 @@ retesting after changes.
 | Chocolatier Table crafting recipe | Passed |
 | Chocolatier Table menu (mouse and keyboard) | Passed |
 | Chocolatier Table menu with a gamepad | Not tested |
+| Quick Craft | Passed |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -46,6 +47,7 @@ inside names need the quotes shown.
 | `player_add (O)br93.MoonlitConfections_GemCocoa` | Gives a Gem Cocoa. |
 | `player_add (BC)br93.MoonlitConfections_SpiritRoaster` | Gives a Spirit Roaster. |
 | `player_add (BC)br93.MoonlitConfections_ChocolatierTable` | Gives a Chocolatier Table. |
+| `world_settime 2540` | Sets the time of the day (here 1:40 a.m.), to test the refusal after 2 a.m. |
 | `player_add (O)br93.MoonlitConfections_MoonlitBar` | Gives a Moonlit Bar. |
 | `player_add (O)br93.MoonlitConfections_PhantomTruffle` | Gives a Phantom Truffle. |
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
@@ -225,6 +227,28 @@ Place a table (`player_add (BC)br93.MoonlitConfections_ChocolatierTable`) and ca
 | Use a gamepad (or snappy menus) | The cursor snaps to the slots, the directions move between them, A selects, B closes. |
 | Open it again with different amounts | The numbers update. |
 | Click the Spirit Roaster and other objects near the table | They still work as before. |
+
+## Quick Craft
+
+Have a placed table and ingredients for several chocolates, for example
+`player_add (O)br93.MoonlitConfections_GemCocoa 20`, `player_add name "Sugar" 20`, `player_add name "Honey" 5`,
+`player_add name "Milk" 5` and `player_add name "Earth Crystal" 3`.
+
+| Step | Expected result |
+|---|---|
+| Open the menu and select a chocolate | A "Quick Craft" button shows at the bottom of the panel. It isn't shown for "?" slots. |
+| Press it without the ingredients (sell or drop them) | The button is grey. Pressing it plays a sound, shows a red message "The table stays quiet. Something is missing." and spends nothing. |
+| Press it with the ingredients | The menu closes, the ingredients are spent from the backpack, and the clock moves 20 minutes. |
+| Look at the result | A reward sound plays, the usual "+1" item message shows (with no quality text), and the chocolate is in the backpack. |
+| Look at the table afterwards | The floating chocolate truffle shows for about 8 seconds and then goes away. |
+| Make each of the four chocolates | Each gives its own item, and takes exactly the ingredients listed in the menu (any milk works for the Phantom Truffle). |
+| Make about 20 of each Tier I chocolate | All of them come out with normal quality, with no star. Prices and the Artisan bonus work as before. |
+| Fill the backpack and make one | The chocolate drops at your feet, and can be picked up. |
+| Put the ingredients in a chest only | They aren't used, and the button stays grey. |
+| Set the time to 2540 with `world_settime 2540` and press it | A red message "The moon has set. Even ghosts rest. Try again tomorrow." shows, and nothing is spent and the time doesn't move. |
+| Set the time to 2500 and press it | It works, and the clock goes to 2520. |
+| Make one during the day, with other machines and NPCs around | Lighting, machines and NPCs keep up with the new time, with no errors in the SMAPI console. |
+| Sleep, quit and reload after making chocolates | The chocolates are still there and the table has no truffle floating. |
 
 ## Memory
 

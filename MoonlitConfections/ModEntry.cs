@@ -53,8 +53,18 @@ internal sealed class ModEntry : Mod
     /// <summary>The mail ID of the ghost's second letter, which teaches the Spirit Roaster recipe.</summary>
     private string RoasterLetterId = null!;
 
+    /// <summary>The table showing its floating truffle, and the tick when it stops.</summary>
+    private StardewValley.Object? OrbTable;
+    private int OrbEndTick;
+
     /// <summary>The location and tile of a ripe Sweet Gem Berry the player just tried to harvest, if any.</summary>
     private (GameLocation Location, Vector2 Tile)? PendingHarvest;
+
+    /// <summary>How long the floating truffle shows over the table after a Quick Craft (8 seconds).</summary>
+    private const int OrbDurationTicks = 480;
+
+    /// <summary>How many in-game minutes a Quick Craft takes.</summary>
+    private const int QuickCraftMinutes = 20;
 
     /// <summary>The tick when the pending harvest was noted.</summary>
     private int PendingHarvestTick;
@@ -79,6 +89,7 @@ internal sealed class ModEntry : Mod
         helper.Events.Input.ButtonPressed += this.OnButtonPressed;
         helper.Events.Player.InventoryChanged += this.OnInventoryChanged;
         helper.Events.GameLoop.SaveLoaded += this.OnSaveLoaded;
+        helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
         helper.Events.GameLoop.DayEnding += this.OnDayEnding;
     }
 
@@ -155,6 +166,8 @@ internal sealed class ModEntry : Mod
     /// <summary>Schedule the second letter for the morning after the player has read the invitation.</summary>
     private void OnDayEnding(object? sender, DayEndingEventArgs e)
     {
+        this.HideOrb();
+
         Farmer player = Game1.player;
         if (player.mailReceived.Contains(this.InvitationLetterId) && !player.hasOrWillReceiveMail(this.RoasterLetterId))
             player.mailForTomorrow.Add(this.RoasterLetterId);
@@ -163,6 +176,21 @@ internal sealed class ModEntry : Mod
     private void OnSaveLoaded(object? sender, SaveLoadedEventArgs e)
     {
         this.PendingHarvest = null;
+        this.OrbTable = null;
+    }
+
+    /// <summary>Hide the floating truffle of the table a moment after a chocolate was made.</summary>
+    private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
+    {
+        if (this.OrbTable != null && Game1.ticks >= this.OrbEndTick)
+            this.HideOrb();
+    }
+
+    private void HideOrb()
+    {
+        if (this.OrbTable != null)
+            this.OrbTable.showNextIndex.Value = false;
+        this.OrbTable = null;
     }
 
     /// <summary>Note the ripe Sweet Gem Berry under the cursor when the player presses the action button.</summary>
@@ -179,7 +207,7 @@ internal sealed class ModEntry : Mod
         {
             this.Helper.Input.Suppress(e.Button);
             Game1.playSound("bigSelect");
-            Game1.activeClickableMenu = new ChocolatierMenu(this.Helper.Translation, this.CreateMenuEntries());
+            Game1.activeClickableMenu = new ChocolatierMenu(this.Helper.Translation, this.CreateMenuEntries(), entry => this.TryQuickCraft(entry, placed));
             return;
         }
 
@@ -303,6 +331,79 @@ internal sealed class ModEntry : Mod
             Texture = this.MachinesTextureAsset,
             SpriteIndex = 0
         };
+    }
+
+    /// <summary>Make one chocolate at the table: it takes the ingredients and 20 minutes, and the quality depends on the daily luck.</summary>
+    /// <returns>Whether the chocolate was made.</returns>
+    private bool TryQuickCraft(ChocolateEntry entry, StardewValley.Object table)
+    {
+        ITranslationHelper t = this.Helper.Translation;
+        if (entry.QualifiedItemId is null)
+            return false;
+
+        if (entry.Ingredients.Any(ingredient => ChocolatierMenu.CountInBackpack(ingredient) < ingredient.Count))
+        {
+            Game1.playSound("cancel");
+            Game1.showRedMessage(t.Get("craft.missing"));
+            return false;
+        }
+
+        // 2 a.m. is when the player collapses, so a chocolate which would reach it is refused before anything is spent
+        int endTime = AddMinutes(Game1.timeOfDay, QuickCraftMinutes);
+        if (endTime >= 2600)
+        {
+            Game1.playSound("cancel");
+            Game1.showRedMessage(t.Get("craft.too-late"));
+            return false;
+        }
+
+        foreach (ChocolateIngredient ingredient in entry.Ingredients)
+            ChocolatierMenu.RemoveFromBackpack(ingredient);
+
+        // pass the time in ten-minute steps, so lighting, schedules and machines keep up (the game itself
+        // moves the clock ten minutes in each call)
+        for (int minutes = 0; minutes < QuickCraftMinutes; minutes += 10)
+            Game1.performTenMinuteClockUpdate();
+
+        int quality = this.RollQuality(entry.Tier, Game1.player.DailyLuck);
+        Item chocolate = ItemRegistry.Create(entry.QualifiedItemId, 1, quality);
+        if (!Game1.player.addItemToInventoryBool(chocolate))
+            Game1.createItemDebris(chocolate, Game1.player.getStandingPosition(), Game1.player.FacingDirection);
+
+        Game1.playSound("reward");
+
+        // the floating truffle shows for a few seconds
+        this.HideOrb();
+        table.showNextIndex.Value = true;
+        this.OrbTable = table;
+        this.OrbEndTick = Game1.ticks + OrbDurationTicks;
+
+        return true;
+    }
+
+    /// <summary>Add minutes to a game time such as 1850.</summary>
+    private static int AddMinutes(int time, int minutes)
+    {
+        int total = time / 100 * 60 + time % 100 + minutes;
+        return total / 60 * 100 + total % 60;
+    }
+
+    /// <summary>Pick a quality. Tier I chocolates are always normal. From Tier II on, the base chances are 85% normal, 12% silver, 3% gold and no iridium, and good daily luck moves up to 5 points from normal to silver and gold (bad luck moves them back). These chances are a proposal until Tier II exists.</summary>
+    private int RollQuality(int tier, double dailyLuck)
+    {
+        if (tier <= 1)
+            return StardewValley.Object.lowQuality;
+
+        double shift = Math.Clamp(dailyLuck * 50, -5, 5);
+        double silver = 12 + shift * 0.7;
+        double gold = 3 + shift * 0.3;
+
+        double roll = Game1.random.NextDouble() * 100;
+        if (roll < gold)
+            return StardewValley.Object.highQuality;
+        if (roll < gold + silver)
+            return StardewValley.Object.medQuality;
+        return StardewValley.Object.lowQuality;
     }
 
     /// <summary>Get the slots of the Chocolatier Table menu: the four Tier I chocolates, then the "?" silhouettes of the future recipes.</summary>

@@ -35,13 +35,18 @@ Back up your saves before installing.
   quality doesn't matter.
   - It's crafted from 10 Hardwood, 5 Iron Bar, 5 Coal and 1 Refined Quartz.
 - **Chocolatier Table.** A lilac stone pedestal with a chocolate bar carved on its front, where the chocolates will be
-  made. It can be placed indoors and outdoors. For now it can only be crafted, placed and opened (no chocolates or shop yet), and its
+  made. It can be placed indoors and outdoors. For now it can be crafted, placed and used for Quick Craft (the shop and the minigame come later), and its
   second sprite, with a floating chocolate truffle, is prepared for when a chocolate is ready.
   - Using it opens the chocolate menu: a grid of icons and, for the selected chocolate, its description,
     ingredients (what you carry in your backpack, in red when missing) and effect. The four Tier I chocolates are
     listed under "Tier I", followed by the "?" slots of the recipes not discovered yet, in rows for Tier II, Tier III
     and Tier IV. It works with mouse, keyboard and gamepad.
-    Chocolates can't be made yet.
+    **Quick Craft** makes one chocolate at a time: it takes the ingredients from your backpack and 20 in-game minutes,
+    plays a reward sound; the game shows its usual "+1" item message when the chocolate arrives. Tier I chocolates always come out with normal
+    quality. From Tier II on, the quality is random (proposed chances: 85% normal, 12% silver, 3% gold) and a lucky
+    day improves them a little. If your backpack is full, the chocolate drops at your feet. The table refuses
+    when the 20 minutes would reach 2 a.m. and when something is missing, and it spends nothing in both cases. A
+    floating chocolate truffle shows over the table for 8 seconds when it's done.
   - It's crafted from 5 Hardwood, 3 Gold Bar and 3 Gem Cocoa. The recipe isn't taught yet (the Traveling Cart will
     sell it in a later version).
   - The recipe comes in a second letter from the ghost, *A Question of Warmth*, which arrives the morning after

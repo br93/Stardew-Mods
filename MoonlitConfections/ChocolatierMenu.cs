@@ -36,10 +36,18 @@ public class ChocolatierMenu : IClickableMenu
     private const int GridOffsetY = 100;
     private const int FirstSlotId = 1000;
 
+    private const int CraftButtonId = 999;
+
     private readonly ITranslationHelper Translation;
     private readonly ChocolateEntry[] Entries;
+
+    /// <summary>Called when the player presses Quick Craft. Returns whether a chocolate was made, which closes the menu.</summary>
+    private readonly Func<ChocolateEntry, bool> QuickCraft;
     private readonly Item?[] EntryIcons;
     private readonly Item?[][] IngredientIcons;
+
+    /// <summary>The Quick Craft button. Public so the game finds it for gamepad navigation.</summary>
+    public ClickableComponent craftButton = new(Rectangle.Empty, "craft");
 
     /// <summary>The clickable slots of the grid. Public so the game finds them for gamepad navigation.</summary>
     public List<ClickableComponent> slots = new();
@@ -49,10 +57,11 @@ public class ChocolatierMenu : IClickableMenu
 
     private int SelectedIndex;
 
-    public ChocolatierMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries)
-        : base(0, 0, 940, 600, showUpperRightCloseButton: true)
+    public ChocolatierMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries, Func<ChocolateEntry, bool> quickCraft)
+        : base(0, 0, 940, 640, showUpperRightCloseButton: true)
     {
         this.Translation = translation;
+        this.QuickCraft = quickCraft;
         this.Entries = entries.ToArray();
         this.EntryIcons = this.Entries.Select(entry => entry.QualifiedItemId != null ? ItemRegistry.Create(entry.QualifiedItemId) : null).ToArray();
         this.IngredientIcons = this.Entries
@@ -87,6 +96,14 @@ public class ChocolatierMenu : IClickableMenu
             if (playSound)
                 Game1.playSound("bigDeSelect");
             this.exitThisMenu();
+            return;
+        }
+
+        ChocolateEntry selected = this.Entries[this.SelectedIndex];
+        if (selected.QualifiedItemId != null && this.craftButton.containsPoint(x, y))
+        {
+            if (this.QuickCraft(selected))
+                this.exitThisMenu();
             return;
         }
 
@@ -134,13 +151,19 @@ public class ChocolatierMenu : IClickableMenu
     private void Layout()
     {
         this.width = 940;
-        this.height = Math.Min(600, Game1.uiViewport.Height - 40);
+        this.height = Math.Min(640, Game1.uiViewport.Height - 40);
         this.xPositionOnScreen = Game1.uiViewport.Width / 2 - this.width / 2;
         this.yPositionOnScreen = Game1.uiViewport.Height / 2 - this.height / 2;
         if (this.upperRightCloseButton != null)
             this.initializeUpperRightCloseButton();
 
         int originX = this.xPositionOnScreen + 56;
+        int panelLeft = originX + Columns * SlotSize + (Columns - 1) * SlotGap + 40;
+        this.craftButton = new ClickableComponent(new Rectangle(panelLeft, this.yPositionOnScreen + this.height - 96, 240, 56), "craft")
+        {
+            myID = CraftButtonId,
+            leftNeighborID = FirstSlotId
+        };
         int gridWidth = Columns * SlotSize + (Columns - 1) * SlotGap;
         int y = this.yPositionOnScreen + GridOffsetY;
 
@@ -182,6 +205,10 @@ public class ChocolatierMenu : IClickableMenu
                         above.downNeighborID = slot.myID;
                 }
             }
+
+            // the last slot of each row leads to the Quick Craft button
+            if (row.Count > 0)
+                this.slots.First(slot => slot.myID == FirstSlotId + row[^1]).rightNeighborID = CraftButtonId;
 
             previousRow = row;
             y += SlotSize + TierGap;
@@ -248,7 +275,7 @@ public class ChocolatierMenu : IClickableMenu
         for (int i = 0; i < entry.Ingredients.Length; i++)
         {
             ChocolateIngredient ingredient = entry.Ingredients[i];
-            int have = this.CountInBackpack(ingredient);
+            int have = CountInBackpack(ingredient);
             Color color = have >= ingredient.Count ? Game1.textColor : Color.Red;
 
             this.IngredientIcons[this.SelectedIndex][i]?.drawInMenu(b, new Vector2(left, y - 4), 0.75f, 1f, 0.9f, StackDrawType.Hide, Color.White, true);
@@ -267,10 +294,19 @@ public class ChocolatierMenu : IClickableMenu
         Utility.drawTextWithShadow(b, this.Translation.Get("menu.effect"), Game1.smallFont, new Vector2(left, y), Color.SaddleBrown);
         y += 36;
         Utility.drawTextWithShadow(b, Game1.parseText(entry.Effect, Game1.smallFont, textWidth), Game1.smallFont, new Vector2(left, y), Game1.textColor);
+
+        // the Quick Craft button is grey while an ingredient is missing, but can still be pressed to get the explanation
+        bool canCraft = entry.Ingredients.All(ingredient => CountInBackpack(ingredient) >= ingredient.Count);
+        Rectangle button = this.craftButton.bounds;
+        IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), button.X, button.Y, button.Width, button.Height,
+            canCraft ? Color.White : Color.Gray * 0.8f, 1f, false);
+        string label = this.Translation.Get("menu.quick-craft");
+        Vector2 labelSize = Game1.smallFont.MeasureString(label);
+        Utility.drawTextWithShadow(b, label, Game1.smallFont, new Vector2(button.Center.X - labelSize.X / 2f, button.Center.Y - labelSize.Y / 2f), canCraft ? Game1.textColor : Color.Gray);
     }
 
     /// <summary>Count how many of an ingredient the player carries. Chests are not counted.</summary>
-    private int CountInBackpack(ChocolateIngredient ingredient)
+    public static int CountInBackpack(ChocolateIngredient ingredient)
     {
         int total = 0;
         foreach (Item? item in Game1.player.Items)
@@ -279,5 +315,24 @@ public class ChocolatierMenu : IClickableMenu
                 total += item.Stack;
         }
         return total;
+    }
+
+    /// <summary>Take the amount an ingredient needs from the backpack. The caller must have checked that the player carries enough.</summary>
+    public static void RemoveFromBackpack(ChocolateIngredient ingredient)
+    {
+        int remaining = ingredient.Count;
+        IList<Item> items = Game1.player.Items;
+        for (int i = 0; i < items.Count && remaining > 0; i++)
+        {
+            Item? item = items[i];
+            if (item == null || !ingredient.QualifiedItemIds.Contains(item.QualifiedItemId))
+                continue;
+
+            int taken = Math.Min(remaining, item.Stack);
+            item.Stack -= taken;
+            remaining -= taken;
+            if (item.Stack <= 0)
+                items[i] = null!;
+        }
     }
 }
