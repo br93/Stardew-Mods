@@ -40,7 +40,9 @@ retesting after changes.
 | Make and Practice at the table (keyboard and mouse) | Passed |
 | Make and Practice with a gamepad | Not tested |
 | Progression (tier unlocks) | Passed |
-| Hunt materials (items) | Not tested |
+| Hunt materials (items) | Passed |
+| Gentle ghost (keyboard and mouse) | Not tested |
+| Gentle ghost with a gamepad | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -75,6 +77,7 @@ inside names need the quotes shown.
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
 | `player_add (O)br93.MoonlitConfections_MidnightHeart` | Gives a Midnight Heart. |
 | `player_add (O)br93.MoonlitConfections_RecipeBook` | Gives a Moonlit Recipe Book. |
+| `moonlit_ghost` | Makes a gentle ghost appear two tiles in front of you. You can say which material it leaves (`moonlit_ghost twilight`, `moonlit_ghost eclipse` or `moonlit_ghost memory`). Without it, the material is the one of the Mines floor you are on (Twilight Spark if you are not in the Mines). It's the mod's own test command. |
 | `moonlit_unlocks` | Shows in the console, for Tier II, III and IV, whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It's the mod's own test command. |
 | `moonlit_minigame moonlit-bar` | Opens the rhythm minigame of a song, without the table. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
 | `moonlit_song moonlit-bar` | Plays a minigame song. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
@@ -530,6 +533,34 @@ Load a save and give yourself the three materials with the `player_add` commands
 | Stack more than one | They stack, as normal items. |
 | Sleep, quit and reload | They are still in the backpack. |
 | Use one in a recipe | None of the current recipes use it. This is on purpose for now. |
+
+## Gentle ghost
+
+Load a save and run `moonlit_ghost` in the SMAPI console, in the farm first and later in the Mines (use the elevator or
+`debug mine 5`, `debug mine 45` and `debug mine 85` to reach floors of the three areas).
+
+| Step | Expected result |
+|---|---|
+| Run `moonlit_ghost` on the farm | A message "A gentle ghost is floating nearby." shows, and a small round white-lilac ghost floats two tiles in front of you, rising and falling gently, with its wavy hem shifting a little. |
+| Look at it for a while | It keeps floating in the same place. It doesn't move toward you and doesn't attack. |
+| Walk away and come back | It is still there, drawn in the right place of the map as the screen moves (it doesn't slide with the screen). |
+| Press the action button without the cursor over it | Nothing happens to the ghost. |
+| Point the cursor at it from far away and press the action button | Nothing happens. You have to be close, about 2 tiles. |
+| Stand close, point the cursor at it and press the action button | The ghost bows with its eyes closed in a smile, a soft chime plays, and 1 Twilight Spark goes to the backpack. The usual "+1" item message shows. |
+| Look at it right after | It fades into gold and violet sparkles in about one second, and is gone. |
+| Run `moonlit_ghost eclipse` and touch it | It leaves 1 Eclipse Essence. |
+| Run `moonlit_ghost memory` and touch it | It leaves 1 Memory Ember. |
+| Fill the backpack and touch a ghost | The material drops at your feet and can be picked up. |
+| Run `moonlit_ghost` and walk to another place (the house, for instance) | The ghost is gone. |
+| Go in the Mines on floor 5 and run `moonlit_ghost` | The ghost leaves Twilight Spark. |
+| Go to floor 45 and run it | The ghost leaves Eclipse Essence. |
+| Go to floor 85 and run it | The ghost leaves Memory Ember. |
+| Run it with a wrong name, such as `moonlit_ghost moon` | The console says to use twilight, eclipse or memory. |
+| Run `moonlit_ghost` two times in a row | The second ghost replaces the first: there is only one at a time. |
+| Change the zoom level of the game and look at the ghost | It stays the size of one tile, in the right place. |
+| Sleep, quit and reload | There is no ghost. |
+| Menu open (the table, the book) | The ghost can't be touched while a menu is open. |
+| With a gamepad: touch the ghost with the action button, close to it | It works the same way. |
 
 ## Memory
 

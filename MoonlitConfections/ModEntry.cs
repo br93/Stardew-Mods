@@ -46,6 +46,10 @@ internal sealed class ModEntry : Mod
     private string EclipseEssenceId = null!;
     private string MemoryEmberId = null!;
 
+    /// <summary>The gentle ghost which floats in the current place, if there is one.</summary>
+    private GentleGhost? Ghost;
+    private Texture2D? GhostTexture;
+
     /// <summary>The asset name of the sprite sheet with the mod's machines.</summary>
     private string MachinesTextureAsset = null!;
 
@@ -86,6 +90,9 @@ internal sealed class ModEntry : Mod
 
     /// <summary>How long the floating truffle shows over the table after a Quick Craft (8 seconds).</summary>
     private const int OrbDurationTicks = 480;
+
+    /// <summary>How close the player must be to a gentle ghost to touch it, in pixels (2.5 tiles).</summary>
+    private const int GhostTouchDistance = 160;
 
     /// <summary>How many in-game minutes a Quick Craft takes.</summary>
     private const int QuickCraftMinutes = 20;
@@ -147,6 +154,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add("moonlit_reset_shop", "Makes you forget the Chocolatier Table recipe and clears the 'table bought' mark, so the Traveling Cart offers both again.", this.OnResetShopCommand);
         helper.ConsoleCommands.Add("moonlit_reset_book", "Removes the recipe book from your backpack and forgets that you got it (or that it is on its way), which notes you saw, how many chocolates you made and which tiers are unlocked, to test the book again.", this.OnResetBookCommand);
+        helper.ConsoleCommands.Add("moonlit_ghost", "Makes a gentle ghost appear two tiles in front of you. Optionally say which material it leaves: twilight, eclipse or memory. Without it, the material of the Mines floor you are on.", this.OnGhostCommand);
         helper.ConsoleCommands.Add("moonlit_unlocks", "Shows which tiers of chocolates are unlocked and how many units of each recipe are still missing for the next one.", this.OnUnlocksCommand);
         helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp or midnight-heart.", this.OnMinigameCommand);
         helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp or midnight-heart.", this.OnSongCommand);
@@ -159,6 +167,8 @@ internal sealed class ModEntry : Mod
         helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
         helper.Events.GameLoop.DayEnding += this.OnDayEnding;
         helper.Events.Display.MenuChanged += this.OnMenuChanged;
+        helper.Events.Display.RenderedWorld += this.OnRenderedWorld;
+        helper.Events.Player.Warped += (_, e) => { if (e.IsLocalPlayer) this.Ghost = null; };
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => MinigameMenu.RestoreMusicVolume();
     }
 
@@ -318,6 +328,7 @@ internal sealed class ModEntry : Mod
         this.PendingHarvest = null;
         this.OrbTable = null;
         this.OrbPending = null;
+        this.Ghost = null;
         this.InspirationPending = false;
     }
 
@@ -326,6 +337,13 @@ internal sealed class ModEntry : Mod
     {
         if (this.OrbTable != null && Game1.ticks >= this.OrbEndTick)
             this.HideOrb();
+
+        if (this.Ghost != null)
+        {
+            this.Ghost.Update();
+            if (this.Ghost.Finished || Game1.currentLocation != this.Ghost.Location)
+                this.Ghost = null;
+        }
 
         if (!Context.IsWorldReady || !Context.IsPlayerFree)
             return;
@@ -618,6 +636,17 @@ internal sealed class ModEntry : Mod
         if (!Context.IsWorldReady || !Context.IsPlayerFree || !e.Button.IsActionButton())
             return;
 
+        // touch a gentle ghost: the cursor over it, with the player close enough
+        if (this.Ghost is { CanBeTouched: true } ghost
+            && ghost.Location == Game1.currentLocation
+            && ghost.Bounds.Contains(e.Cursor.AbsolutePixels)
+            && Vector2.Distance(Game1.player.getStandingPosition(), ghost.Bounds.Center.ToVector2()) <= GhostTouchDistance)
+        {
+            this.Helper.Input.Suppress(e.Button);
+            this.TouchGhost(ghost);
+            return;
+        }
+
         // open the menu of a Chocolatier Table next to the player
         Vector2 tile = e.Cursor.GrabTile;
         if (Game1.currentLocation.objects.TryGetValue(tile, out StardewValley.Object? placed)
@@ -659,6 +688,74 @@ internal sealed class ModEntry : Mod
                 this.ShowOrb(this.OrbPending);
             this.OrbPending = null;
         }
+    }
+
+    /// <summary>Get the material the gentle ghosts leave on a Mines floor: Twilight Spark on floors 1 to 39, Eclipse Essence on 40 to 79 and Memory Ember on 80 to 119.</summary>
+    private string MaterialForFloor(int floor)
+    {
+        return floor >= 80 ? $"(O){this.MemoryEmberId}" : floor >= 40 ? $"(O){this.EclipseEssenceId}" : $"(O){this.TwilightSparkId}";
+    }
+
+    /// <summary>Make a gentle ghost float at a tile of the current place, and tell the player.</summary>
+    private void SpawnGhost(GameLocation location, Vector2 tile, string materialQualifiedId)
+    {
+        this.Ghost = new GentleGhost(location, tile, materialQualifiedId);
+        Game1.addHUDMessage(new HUDMessage(this.Helper.Translation.Get("ghost.present"), HUDMessage.newQuest_type));
+    }
+
+    /// <summary>The player touched the ghost: it leaves its material and fades.</summary>
+    private void TouchGhost(GentleGhost ghost)
+    {
+        ghost.Touch();
+        Game1.playSound("crystal");
+
+        Item material = ItemRegistry.Create(ghost.MaterialQualifiedId, 1);
+        if (!Game1.player.addItemToInventoryBool(material))
+            Game1.createItemDebris(material, Game1.player.getStandingPosition(), Game1.player.FacingDirection);
+    }
+
+    /// <summary>Draw the gentle ghost over the world.</summary>
+    private void OnRenderedWorld(object? sender, RenderedWorldEventArgs e)
+    {
+        if (this.Ghost is null || this.Ghost.Location != Game1.currentLocation)
+            return;
+
+        this.GhostTexture ??= this.Helper.ModContent.Load<Texture2D>("assets/ghost.png");
+        this.Ghost.Draw(e.SpriteBatch, this.GhostTexture);
+    }
+
+    /// <summary>The console command which makes a gentle ghost appear in front of the player.</summary>
+    private void OnGhostCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        string requested = args.Length > 0 ? args[0].ToLowerInvariant() : "";
+        string? material = requested switch
+        {
+            "twilight" => $"(O){this.TwilightSparkId}",
+            "eclipse" => $"(O){this.EclipseEssenceId}",
+            "memory" => $"(O){this.MemoryEmberId}",
+            "" => Game1.currentLocation is StardewValley.Locations.MineShaft mine ? this.MaterialForFloor(mine.mineLevel) : $"(O){this.TwilightSparkId}",
+            _ => null
+        };
+        if (material is null)
+        {
+            this.Monitor.Log("Use twilight, eclipse or memory, or nothing to use the material of the Mines floor.", LogLevel.Warn);
+            return;
+        }
+
+        Vector2 ahead = Game1.player.FacingDirection switch
+        {
+            0 => new Vector2(0, -2),
+            1 => new Vector2(2, 0),
+            3 => new Vector2(-2, 0),
+            _ => new Vector2(0, 2)
+        };
+        this.SpawnGhost(Game1.currentLocation, Game1.player.Tile + ahead, material);
     }
 
     /// <summary>Open the Moonlit Recipe Book, from the item or from the Chocolatier Table menu.</summary>

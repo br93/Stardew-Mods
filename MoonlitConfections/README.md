@@ -105,12 +105,20 @@ Back up your saves before installing.
     the second when you have made all four Tier I chocolates. A dim "..." after the last note shows the book isn't
     finished. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
 
-- **Hunt materials (in progress).** Three materials which the gentle ghosts of the Mines will leave, for the
-  chocolates of the higher tiers: Twilight Spark (a violet and gold four-pointed spark), Eclipse Essence (a dark moon
-  over a golden sun) and Memory Ember (a rose and amber flame over coals). The names are provisional. They are only
-  items for now: the ghosts which leave them aren't in the mod yet, and no recipe uses them. They can only be kept
-  and used in recipes: they have no price and can't be sold, trashed, shipped or given. For now they come with
-  `player_add` in tests.
+- **Hunt materials and the gentle ghost (in progress).** Three materials which the gentle ghosts of the Mines leave,
+  for the chocolates of the higher tiers: Twilight Spark (a violet and gold four-pointed spark), Eclipse Essence (a
+  dark moon over a golden sun) and Memory Ember (a rose and amber flame over coals). The names are provisional. They
+  can only be kept and used in recipes: they have no price and can't be sold, trashed, shipped or given. No recipe
+  uses them yet.
+  - **The gentle ghost.** A small round white-lilac ghost which floats in a place and never attacks. A message on
+    the screen says that a gentle ghost is floating nearby. Pressing the action button on it, with the cursor over it
+    and standing close (about 2 tiles), makes it bow, play a soft sound, leave 1 material in your backpack (or at
+    your feet if it is full) and fade into sparkles. If you leave the place without touching it, it is gone.
+  - **The material it leaves.** On a floor of the Mines: Twilight Spark on floors 1 to 39, Eclipse Essence on 40 to
+    79 and Memory Ember on 80 to 119.
+  - **Not in the mod yet.** The ghosts don't appear by themselves in the Mines yet. For now they only come with the
+    `moonlit_ghost` test command. The next steps are one ghost each day in each area you have reached, and the book
+    text about it.
 
 - **Rhythm minigame (in progress).** The four Tier I chocolates each have a 20 second song, a music box with an
   original melody: Moonlit Bar (a calm lullaby), Phantom Truffle (playful and a little spooky), Honey Wisp (sweet
@@ -147,9 +155,9 @@ game.
 
 ### Test commands
 
-The mod has six console commands for testing, which will be removed before a final release: `moonlit_shop` opens
+The mod has seven console commands for testing, which will be removed before a final release: `moonlit_shop` opens
 the Traveling Cart shop, `moonlit_reset_shop` makes you forget the table recipe so the cart offers it again,
-`moonlit_reset_book` takes the recipe book away and clears its progress, `moonlit_unlocks` shows which tiers are unlocked, `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a song.
+`moonlit_reset_book` takes the recipe book away and clears its progress, `moonlit_unlocks` shows which tiers are unlocked, `moonlit_ghost` makes a gentle ghost appear, `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a song.
 The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
 
 ## Requirements
