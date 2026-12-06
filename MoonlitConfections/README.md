@@ -4,63 +4,82 @@ A Stardew Valley mod about chocolate: a mysterious ghost notices your Sweet Gem 
 them into extraordinary chocolates. Inspired by the upcoming game Haunted Chocolatier, with its own names, art
 and story.
 
-This is an early version. Only the first step exists so far; the design of the full mod is planned feature by
-feature.
+This is an early version. You can already go from the first harvest to making the four Tier I chocolates; the
+rest of the mod (recipe book, minigame, higher tiers and the later steps) is planned feature by feature and
+doesn't exist yet.
 
 ## Status
 
 Version 0.1.0 was built with the .NET 6 SDK and tested in game on Linux by the author (Stardew Valley 1.6.15,
-SMAPI 4.5.2). See `TESTING.md` for what was covered. This doesn't cover other systems or every setup.
+SMAPI 4.5.2). See `TESTING.md` for what was covered and what wasn't (the chocolate menu with a gamepad, garden pot
+harvests and memory use are still untested). This doesn't cover other systems or every setup.
 
 Back up your saves before installing.
 
+## How it goes
+
+1. Harvest your first Sweet Gem Berry. The next morning, the ghost's invitation arrives.
+2. Read it, and the next morning a second letter brings the recipe of the Spirit Roaster.
+3. Craft the Spirit Roaster, put a Sweet Gem Berry in it and wait two days for Gem Cocoa.
+4. The morning after the first Gem Cocoa reaches your backpack, a third letter tells you to seek the pig in the
+   fez and spectacles (the Traveling Cart).
+5. Buy the Chocolatier Table recipe (2,000g) or the ready table (6,000g) at the cart.
+6. Use the table to make chocolates with Quick Craft.
+
 ## Features
 
-- **The ghost's invitation.** The first time you harvest a Sweet Gem Berry after installing the mod, a letter
-  from an unknown ghost, *A Sweet Invitation*, arrives in your mailbox the next morning. It comes once, on its
-  own night-toned stationery.
-  - Only your own harvests count, on the farm or in other places where you can plant. Garden pots are meant to work
-    too, but weren't tested. Buying or receiving a berry doesn't, nor does a harvest by Junimos or a berry you already had.
-  - The letter is only an invitation for now.
+- **Three letters from the ghost.** All come on the same night-toned stationery, once each.
+  - *A Sweet Invitation* arrives the morning after your first Sweet Gem Berry harvest after installing the mod.
+    Only your own harvests count, on the farm or in other places where you can plant. Garden pots are meant to
+    work too, but weren't tested. Buying or receiving a berry doesn't, nor does a harvest by Junimos or a berry you
+    already had.
+  - *A Question of Warmth* arrives the morning after you read the invitation (or the next morning, if you had
+    already read it before updating the mod). It brings the Spirit Roaster recipe.
+  - *A Proper Workshop* arrives the morning after the first Gem Cocoa reaches your backpack, once the second
+    letter was read. It's short and mysterious, hints at what comes next and tells you to seek the pig in the fez
+    and spectacles. It gives nothing.
+- **Spirit Roaster.** An iron cauldron with a violet flame. Put in 1 Sweet Gem Berry and it makes 5 Gem Cocoa in
+  two days. It works indoors and outdoors, takes one berry at a time and ignores anything else. The berry's
+  quality doesn't matter. It's crafted from 10 Hardwood, 5 Iron Bar, 5 Coal and 1 Refined Quartz.
 - **Gem Cocoa.** The base ingredient of the chocolates: an orange cocoa pod with a violet stripe, worth 500g and
-  not edible. There's no way to make it yet, so it can only be added with a console command (see `TESTING.md`).
-- **Tier I chocolates.** Four chocolates, for now only obtainable with console commands (see `TESTING.md`). They
-  are Artisan Goods, so the Artisan profession raises their price:
-  - **Moonlit Bar:** restores 120 energy and 54 health. Sells for 780g.
-  - **Phantom Truffle:** +1 speed for 5 minutes and 30 energy. Sells for 813g.
-  - **Honey Wisp:** +2 luck for 6 minutes and 30 energy. Sells for 780g.
-  - **Midnight Heart:** can't be eaten, it's meant as a gift. Sells for 780g.
-- **Third letter, "A Proper Workshop".** The morning after the first Gem Cocoa reaches your backpack (once you
-  have read the second letter), the ghost writes again, on the same paper. The letter is short and mysterious: it
-  only hints at what comes next and tells you to seek the pig in the fez and spectacles. It doesn't give anything yet.
+  not edible. It's made in the Spirit Roaster.
+- **Chocolatier Table.** A lilac stone pedestal with a chocolate bar carved on its front, where the chocolates are
+  made. It can be placed indoors and outdoors, in any number.
+  - **How to get it.** It's crafted from 5 Hardwood, 3 Gold Bar and 3 Gem Cocoa once you know the recipe, or bought
+    ready at the Traveling Cart. Both are explained under the Traveling Cart below.
+  - **Menu.** Using the table opens the chocolate menu: a grid of icons, one row for each tier, and for the
+    selected chocolate its description, ingredients and effect, and how many times you made it ("Made: N"). Ingredients
+    show as what you carry over what is needed, in red when missing, and only the backpack counts (not chests). The
+    four Tier I chocolates are listed under "Tier I", followed by "?" slots for the recipes of Tier II, Tier III and
+    Tier IV, which aren't discovered yet. It's meant to work with mouse, keyboard and gamepad (the gamepad is
+    untested).
+  - **Quick Craft.** The button of the menu makes one chocolate at a time. It takes the ingredients from your
+    backpack and 20 in-game minutes, plays a reward sound and gives the chocolate (the game shows its usual "+1"
+    item message). If your backpack is full, the chocolate drops at your feet. The table refuses, and spends
+    nothing, when something is missing or when the 20 minutes would reach 2 a.m. A floating chocolate truffle shows
+    over the table for 8 seconds when a chocolate is done.
+  - **Quality.** Tier I chocolates always come out with normal quality. The chances for higher tiers aren't
+    final: the proposal is 85% normal, 12% silver and 3% gold, a little better on lucky days.
+  - **Counters.** The count of each recipe is kept in your save, starts at zero and only counts chocolates made at
+    the table.
 - **Traveling Cart.** After you have read the third letter, the cart sells two things, at the top of its list: the
   Chocolatier Table recipe for 2,000g and the ready table for 6,000g. Each is a separate offer, sold once: the recipe
   stops showing when you know it, and the table when you buy it. They show on every visit until then.
-- **Spirit Roaster.** An iron cauldron with a violet flame. Put in 1 Sweet Gem Berry and it makes 5 Gem Cocoa in
-  two days. It works indoors and outdoors, takes one berry at a time and ignores anything else. The berry's
-  quality doesn't matter.
-  - It's crafted from 10 Hardwood, 5 Iron Bar, 5 Coal and 1 Refined Quartz.
-- **Chocolatier Table.** A lilac stone pedestal with a chocolate bar carved on its front, where the chocolates will be
-  made. It can be placed indoors and outdoors. For now it can be crafted, placed and used for Quick Craft (the shop and the minigame come later), and its
-  second sprite, with a floating chocolate truffle, is prepared for when a chocolate is ready.
-  - Using it opens the chocolate menu: a grid of icons and, for the selected chocolate, its description,
-    ingredients (what you carry in your backpack, in red when missing) and effect. The four Tier I chocolates are
-    listed under "Tier I", followed by the "?" slots of the recipes not discovered yet, in rows for Tier II, Tier III
-    and Tier IV. It works with mouse, keyboard and gamepad.
-    **Quick Craft** makes one chocolate at a time: it takes the ingredients from your backpack and 20 in-game minutes,
-    plays a reward sound; the game shows its usual "+1" item message when the chocolate arrives. Tier I chocolates always come out with normal
-    quality. From Tier II on, the quality is random (proposed chances: 85% normal, 12% silver, 3% gold) and a lucky
-    day improves them a little. If your backpack is full, the chocolate drops at your feet. The table refuses
-    when the 20 minutes would reach 2 a.m. and when something is missing, and it spends nothing in both cases. A
-    floating chocolate truffle shows over the table for 8 seconds when it's done.
-    The table counts how many times each recipe was made ("Made: N" in the panel). The count is kept in your save,
-    starts at zero and only counts chocolates made at the table.
-  - It's crafted from 5 Hardwood, 3 Gold Bar and 3 Gem Cocoa. The recipe isn't taught yet (the Traveling Cart will
-    sell it in a later version).
-  - The recipe comes in a second letter from the ghost, *A Question of Warmth*, which arrives the morning after
-    you read the invitation. If you had already read the invitation before updating the mod, it arrives the
-    next morning.
-  - Nothing else in the mod is available yet.
+- **Tier I chocolates.** Four chocolates made at the table. They are Artisan Goods, so the Artisan profession
+  raises their price:
+  - **Moonlit Bar** (1 Gem Cocoa, 2 Sugar): restores 120 energy and 54 health. Sells for 780g.
+  - **Phantom Truffle** (1 Gem Cocoa, 1 milk of any kind): +1 speed for 5 minutes and 30 energy. Sells for 813g.
+  - **Honey Wisp** (1 Gem Cocoa, 1 honey of any kind): +2 luck for 6 minutes and 30 energy. Sells for 780g.
+  - **Midnight Heart** (1 Gem Cocoa, 1 Sugar, 1 Earth Crystal): can't be eaten, it's meant as a gift. Sells for 780g.
+
+Not in the mod yet: the recipe book, the minigame and progression, the hunt for new materials, the chocolates of
+Tier II to IV, the counter shop, gifts and secret recipes.
+
+### Test commands
+
+The mod has two console commands for testing, which will be removed before a final release: `moonlit_shop` opens
+the Traveling Cart shop and `moonlit_reset_shop` makes you forget the table recipe so the cart offers it again. The
+other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
 
 ## Requirements
 
@@ -139,6 +158,8 @@ Remove the `MoonlitConfections` folder from `Mods`. Keep a backup of the save fr
 - Tested single-player only. Multiplayer and split-screen are untested.
 - Windows, macOS, Steam Deck and Android are untested. `build.sh` is meant for Linux.
 - All in-game text is in English.
+- The chocolate menu with a gamepad hasn't been tested.
+- The quality chances of Tier II and above are a proposal and may change when those tiers exist.
 - Memory use is a goal of the project (the mod must run on a computer with 1 GB of RAM in total), but it hasn't
   been measured yet.
 
