@@ -109,6 +109,14 @@ public class MinigameMenu : IClickableMenu
     /// <summary>When the screen started to wait for a key (the game's clock, in milliseconds). The press which started it, which a gamepad can send twice (as the A button and as a click), must not be taken as the key.</summary>
     private long ListenStartedAt;
 
+    /// <summary>Until this time, the key screen ignores the keys, buttons and clicks of the menu. A gamepad button can come twice (read by PollPad, and sent by the game as a button or a click), and the second one must not select the lane again.</summary>
+    private long EditLockedUntil;
+
+    /// <summary>After a choice, the screen doesn't wait for another key until every pad button is released.</summary>
+    private bool AwaitRelease;
+
+    private bool EditLocked => Environment.TickCount64 < this.EditLockedUntil;
+
     private bool JustStartedListening => Environment.TickCount64 - this.ListenStartedAt < 350;
 
     /// <summary>The line under the lanes of the screen to choose the keys, such as which lanes swapped.</summary>
@@ -175,14 +183,17 @@ public class MinigameMenu : IClickableMenu
 
     private static readonly Buttons[] AllPadButtons = ((Buttons[])Enum.GetValues(typeof(Buttons))).Where(button => button != Buttons.BigButton).Distinct().ToArray();
 
-    private GamePadState PreviousPad = GamePad.GetState(PlayerIndex.One);
+    private GamePadState PreviousPad = Game1.input.GetGamePadState();
 
     /// <summary>Read the pad directly, so that every button works as a key of a lane. The game sends only some of them to a menu.</summary>
     private void PollPad()
     {
-        GamePadState now = GamePad.GetState(PlayerIndex.One);
+        GamePadState now = Game1.input.GetGamePadState();
         GamePadState before = this.PreviousPad;
         this.PreviousPad = now;
+
+        if (this.AwaitRelease && !this.EditLocked && !AllPadButtons.Any(button => now.IsButtonDown(button)))
+            this.AwaitRelease = false;
 
         var pressed = AllPadButtons.Where(button => now.IsButtonDown(button) && before.IsButtonUp(button)).ToList();
         if (pressed.Count == 0)
@@ -520,7 +531,7 @@ public class MinigameMenu : IClickableMenu
 
     private void StartListening()
     {
-        if (this.Listening)
+        if (this.Listening || this.AwaitRelease || this.EditLocked)
             return;
 
         this.Listening = true;
@@ -530,12 +541,16 @@ public class MinigameMenu : IClickableMenu
     }
 
     /// <summary>Give the lane being changed a key or a mouse button.</summary>
+    private static string DescribeToken(string token) => token == "MouseLeft" ? "Left click" : token == "MouseRight" ? "Right click" : token;
+
     private void AssignKey(string token)
     {
         string lane = this.Lanes[this.EditLane];
         string? other = this.Bindings.AssignKey(lane, token, this.Lanes);
         this.Listening = false;
-        this.Notice = other == null ? "" : this.Translation.Get("minigame.keys-swapped", new { a = lane, b = other }).ToString();
+        this.EditLockedUntil = Environment.TickCount64 + 500;
+        this.AwaitRelease = true;
+        this.Notice = other == null ? this.Translation.Get("minigame.keys-assigned", new { lane, input = DescribeToken(token) }).ToString() : this.Translation.Get("minigame.keys-swapped", new { a = lane, b = other }).ToString();
         Game1.playSound("coin");
     }
 
@@ -545,12 +560,17 @@ public class MinigameMenu : IClickableMenu
         string lane = this.Lanes[this.EditLane];
         string? other = this.Bindings.AssignPad(lane, button, this.Lanes);
         this.Listening = false;
-        this.Notice = other == null ? "" : this.Translation.Get("minigame.keys-swapped", new { a = lane, b = other }).ToString();
+        this.EditLockedUntil = Environment.TickCount64 + 500;
+        this.AwaitRelease = true;
+        this.Notice = other == null ? this.Translation.Get("minigame.keys-assigned", new { lane, input = LaneBindings.PadName(button) }).ToString() : this.Translation.Get("minigame.keys-swapped", new { a = lane, b = other }).ToString();
         Game1.playSound("coin");
     }
 
     private void EditKeyPress(Keys key)
     {
+        if (this.EditLocked)
+            return;
+
         if (this.Listening)
         {
             if (this.JustStartedListening)
@@ -576,6 +596,9 @@ public class MinigameMenu : IClickableMenu
 
     private void EditPad(Buttons button)
     {
+        if (this.EditLocked)
+            return;
+
         // while it waits for a button, PollPad takes it
         if (this.Listening)
             return;
@@ -604,6 +627,9 @@ public class MinigameMenu : IClickableMenu
 
     private void EditClick(int x, int y, bool left)
     {
+        if (this.EditLocked)
+            return;
+
         // while it waits for a key, the box accepts the mouse buttons
         if (this.Listening && this.MouseZone.Contains(x, y))
         {

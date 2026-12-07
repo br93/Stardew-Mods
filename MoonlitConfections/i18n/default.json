@@ -79,6 +79,7 @@
   "minigame.keys-how": "Click a lane, then press the key or the pad button you want for it. To use a mouse button, click in the box which shows up.",
   "minigame.keys-listening": "Press a key or a pad button...",
   "minigame.keys-mouse": "Click here with the left or right mouse button",
+  "minigame.keys-assigned": "{{lane}} is now {{input}}.",
   "minigame.keys-swapped": "{{a}} and {{b}} swapped.",
   "minigame.keys-reset": "Reset",
   "minigame.keys-reset-done": "Back to the keys of the game.",
