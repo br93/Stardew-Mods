@@ -606,7 +606,8 @@ Run `moonlit_minigame honey-wisp` (or any song) and look at the instructions scr
 | With the keyboard: arrows to choose a lane, Enter to change it | Works. |
 | With a gamepad: D-pad moves through the lanes, "Reset" and "Done" (the selected one is tinted), A presses it, B goes back | Works, with no keyboard or mouse. |
 | Click "Reset" (or R) | The lanes go back to the keys of the game. |
-| Click "Done" (or Esc) and start the song | The instructions and the labels under the lanes show the new keys, and the notes are hit with them. |
+| Click "Done" (or select it and press A or Enter) | The key screen closes and the 3, 2, 1 countdown starts. Esc or B go back to the instructions without starting. |
+| Start the song | The instructions and the labels under the lanes show the new keys, and the notes are hit with them. |
 | Save, exit, load, and open the minigame again | The keys chosen are still there. In another save they are the keys of the game. |
 | Play with a lane on a mouse button | Clicking hits the notes of that lane. |
 

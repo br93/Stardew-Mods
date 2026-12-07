@@ -183,11 +183,23 @@ public class MinigameMenu : IClickableMenu
 
     private static readonly Buttons[] AllPadButtons = ((Buttons[])Enum.GetValues(typeof(Buttons))).Where(button => button != Buttons.BigButton).Distinct().ToArray();
 
+    private KeyboardState PreviousKeys = Game1.input.GetKeyboardState();
+
+
     private GamePadState PreviousPad = Game1.input.GetGamePadState();
 
     /// <summary>Read the pad directly, so that every button works as a key of a lane. The game sends only some of them to a menu.</summary>
     private void PollPad()
     {
+        KeyboardState keysNow = Game1.input.GetKeyboardState();
+        Keys[] newKeys = keysNow.GetPressedKeys().Where(key => !this.PreviousKeys.IsKeyDown(key)).ToArray();
+        this.PreviousKeys = keysNow;
+        if (this.CurrentPhase == Phase.Instructions && this.Editing && this.Listening && !this.JustStartedListening && newKeys.Length > 0 && newKeys[0] != Keys.Escape)
+        {
+            this.AssignKey(newKeys[0].ToString());
+            return;
+        }
+
         GamePadState now = Game1.input.GetGamePadState();
         GamePadState before = this.PreviousPad;
         this.PreviousPad = now;
@@ -202,7 +214,9 @@ public class MinigameMenu : IClickableMenu
         if (this.CurrentPhase == Phase.Instructions && this.Editing && this.Listening)
         {
             if (!this.JustStartedListening)
+            {
                 this.AssignPad(pressed[0]);
+            }
         }
         else if (this.CurrentPhase == Phase.Playing)
         {
@@ -502,7 +516,7 @@ public class MinigameMenu : IClickableMenu
         else if (this.EditLane == this.Lanes.Length)
             this.ResetBindings();
         else
-            this.CloseEditor();
+            this.FinishEditing();
     }
 
     private void OpenEditor()
@@ -510,8 +524,18 @@ public class MinigameMenu : IClickableMenu
         this.Editing = true;
         this.EditLane = 0;
         this.Listening = false;
+        this.EditLockedUntil = Environment.TickCount64 + 500;
+        this.AwaitRelease = true;
         this.Notice = "";
         Game1.playSound("bigSelect");
+    }
+
+    /// <summary>Done: close the key screen and start the song.</summary>
+    private void FinishEditing()
+    {
+        this.Editing = false;
+        this.Listening = false;
+        this.StartCountdown();
     }
 
     private void CloseEditor()
@@ -575,10 +599,9 @@ public class MinigameMenu : IClickableMenu
         {
             if (this.JustStartedListening)
                 return;
+            // the keys are read in PollPad from the real keyboard, because the game can send a key to a menu for a gamepad button
             if (key == Keys.Escape)
                 this.Listening = false;
-            else if (key != Keys.None)
-                this.AssignKey(key.ToString());
             return;
         }
 
@@ -644,7 +667,7 @@ public class MinigameMenu : IClickableMenu
 
         if (this.DoneButton.Contains(x, y))
         {
-            this.CloseEditor();
+            this.FinishEditing();
             return;
         }
 
