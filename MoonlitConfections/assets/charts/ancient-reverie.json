@@ -1,0 +1,350 @@
+{
+ "song": "ancient-reverie",
+ "length": 30.0,
+ "notes": [
+  {
+   "time": 0.0,
+   "button": "X"
+  },
+  {
+   "time": 0.312,
+   "button": "A"
+  },
+  {
+   "time": 0.625,
+   "button": "A"
+  },
+  {
+   "time": 0.938,
+   "button": "X"
+  },
+  {
+   "time": 1.25,
+   "button": "X"
+  },
+  {
+   "time": 1.562,
+   "button": "A"
+  },
+  {
+   "time": 1.875,
+   "button": "A"
+  },
+  {
+   "time": 2.188,
+   "button": "X"
+  },
+  {
+   "time": 2.5,
+   "button": "X"
+  },
+  {
+   "time": 2.812,
+   "button": "A"
+  },
+  {
+   "time": 3.125,
+   "button": "A"
+  },
+  {
+   "time": 3.438,
+   "button": "X"
+  },
+  {
+   "time": 3.75,
+   "button": "X"
+  },
+  {
+   "time": 4.062,
+   "button": "A"
+  },
+  {
+   "time": 4.375,
+   "button": "A"
+  },
+  {
+   "time": 4.688,
+   "button": "X"
+  },
+  {
+   "time": 5.0,
+   "button": "X"
+  },
+  {
+   "time": 5.312,
+   "button": "A"
+  },
+  {
+   "time": 5.625,
+   "button": "A"
+  },
+  {
+   "time": 5.938,
+   "button": "X"
+  },
+  {
+   "time": 6.25,
+   "button": "X"
+  },
+  {
+   "time": 6.562,
+   "button": "B"
+  },
+  {
+   "time": 6.875,
+   "button": "X"
+  },
+  {
+   "time": 7.188,
+   "button": "A"
+  },
+  {
+   "time": 7.5,
+   "button": "A"
+  },
+  {
+   "time": 8.125,
+   "button": "X"
+  },
+  {
+   "time": 8.438,
+   "button": "A"
+  },
+  {
+   "time": 8.75,
+   "button": "A"
+  },
+  {
+   "time": 10.0,
+   "button": "X"
+  },
+  {
+   "time": 10.312,
+   "button": "B"
+  },
+  {
+   "time": 10.625,
+   "button": "Y"
+  },
+  {
+   "time": 10.938,
+   "button": "B"
+  },
+  {
+   "time": 11.25,
+   "button": "X"
+  },
+  {
+   "time": 11.562,
+   "button": "B"
+  },
+  {
+   "time": 11.875,
+   "button": "Y"
+  },
+  {
+   "time": 12.188,
+   "button": "Y"
+  },
+  {
+   "time": 12.5,
+   "button": "B"
+  },
+  {
+   "time": 12.812,
+   "button": "Y"
+  },
+  {
+   "time": 13.125,
+   "button": "B"
+  },
+  {
+   "time": 13.438,
+   "button": "Y"
+  },
+  {
+   "time": 13.75,
+   "button": "Y"
+  },
+  {
+   "time": 14.062,
+   "button": "B"
+  },
+  {
+   "time": 14.375,
+   "button": "B"
+  },
+  {
+   "time": 14.688,
+   "button": "X"
+  },
+  {
+   "time": 15.0,
+   "button": "Y"
+  },
+  {
+   "time": 15.312,
+   "button": "B"
+  },
+  {
+   "time": 15.625,
+   "button": "X"
+  },
+  {
+   "time": 15.938,
+   "button": "B"
+  },
+  {
+   "time": 16.25,
+   "button": "Y"
+  },
+  {
+   "time": 16.562,
+   "button": "Y"
+  },
+  {
+   "time": 16.875,
+   "button": "B"
+  },
+  {
+   "time": 17.188,
+   "button": "Y"
+  },
+  {
+   "time": 17.5,
+   "button": "Y"
+  },
+  {
+   "time": 18.125,
+   "button": "B"
+  },
+  {
+   "time": 18.438,
+   "button": "B"
+  },
+  {
+   "time": 18.75,
+   "button": "X"
+  },
+  {
+   "time": 19.062,
+   "button": "B"
+  },
+  {
+   "time": 19.375,
+   "button": "B"
+  },
+  {
+   "time": 20.0,
+   "button": "X"
+  },
+  {
+   "time": 20.312,
+   "button": "Y"
+  },
+  {
+   "time": 20.625,
+   "button": "Y"
+  },
+  {
+   "time": 20.938,
+   "button": "B"
+  },
+  {
+   "time": 21.25,
+   "button": "B"
+  },
+  {
+   "time": 21.562,
+   "button": "Y"
+  },
+  {
+   "time": 21.875,
+   "button": "Y"
+  },
+  {
+   "time": 22.188,
+   "button": "B"
+  },
+  {
+   "time": 22.5,
+   "button": "Y"
+  },
+  {
+   "time": 22.812,
+   "button": "Y"
+  },
+  {
+   "time": 23.125,
+   "button": "B"
+  },
+  {
+   "time": 23.438,
+   "button": "Y"
+  },
+  {
+   "time": 23.75,
+   "button": "Y"
+  },
+  {
+   "time": 24.062,
+   "button": "B"
+  },
+  {
+   "time": 24.375,
+   "button": "B"
+  },
+  {
+   "time": 24.688,
+   "button": "X"
+  },
+  {
+   "time": 25.0,
+   "button": "Y"
+  },
+  {
+   "time": 25.312,
+   "button": "Y"
+  },
+  {
+   "time": 25.625,
+   "button": "B"
+  },
+  {
+   "time": 25.938,
+   "button": "X"
+  },
+  {
+   "time": 26.25,
+   "button": "B"
+  },
+  {
+   "time": 26.562,
+   "button": "Y"
+  },
+  {
+   "time": 26.875,
+   "button": "Y"
+  },
+  {
+   "time": 27.188,
+   "button": "B"
+  },
+  {
+   "time": 27.5,
+   "button": "B"
+  },
+  {
+   "time": 28.125,
+   "button": "X"
+  },
+  {
+   "time": 28.438,
+   "button": "X"
+  },
+  {
+   "time": 28.75,
+   "button": "A"
+  }
+ ]
+}

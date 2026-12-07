@@ -116,7 +116,9 @@ internal sealed class ModEntry : Mod
         ("honey-wisp", "HoneyWisp"),
         ("midnight-heart", "MidnightHeart"),
         ("autumn-ember", "AutumnEmber"),
-        ("dawn-mocha", "DawnMocha")
+        ("dawn-mocha", "DawnMocha"),
+        ("starlit-praline", "StarlitPraline"),
+        ("ancient-reverie", "AncientReverie")
     };
 
     /// <summary>The audio cue IDs of the soft sounds of the minigame, and the file of each.</summary>
@@ -171,8 +173,8 @@ internal sealed class ModEntry : Mod
         helper.ConsoleCommands.Add("moonlit_ghost", "Makes a gentle ghost appear two tiles in front of you. Optionally say which material it leaves: twilight, eclipse or memory. Without it, the material of the Mines floor you are on.", this.OnGhostCommand);
         helper.ConsoleCommands.Add("moonlit_ghost_floors", "Shows the Mines floor of the gentle ghost of each area today, whether you reached the area and whether the ghost was collected or lost. Say 'reset' to make today's ghosts wait again.", this.OnGhostFloorsCommand);
         helper.ConsoleCommands.Add("moonlit_unlocks", "Shows which tiers of chocolates are unlocked and how many units of each recipe are still missing for the next one.", this.OnUnlocksCommand);
-        helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember or dawn-mocha.", this.OnMinigameCommand);
-        helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember or dawn-mocha.", this.OnSongCommand);
+        helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline or ancient-reverie.", this.OnMinigameCommand);
+        helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline or ancient-reverie.", this.OnSongCommand);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -518,7 +520,9 @@ internal sealed class ModEntry : Mod
             [$"(O){this.HoneyWispId}"] = "honey-wisp",
             [$"(O){this.MidnightHeartId}"] = "midnight-heart",
             [$"(O){this.AutumnEmberId}"] = "autumn-ember",
-            [$"(O){this.DawnMochaId}"] = "dawn-mocha"
+            [$"(O){this.DawnMochaId}"] = "dawn-mocha",
+            [$"(O){this.StarlitPralineId}"] = "starlit-praline",
+            [$"(O){this.AncientReverieId}"] = "ancient-reverie"
         };
         return entry.QualifiedItemId != null && chocolates.TryGetValue(entry.QualifiedItemId, out string? file) ? file : null;
     }
@@ -549,6 +553,8 @@ internal sealed class ModEntry : Mod
                 "honey-wisp" => this.HoneyWispId,
                 "autumn-ember" => this.AutumnEmberId,
                 "dawn-mocha" => this.DawnMochaId,
+                "starlit-praline" => this.StarlitPralineId,
+                "ancient-reverie" => this.AncientReverieId,
                 _ => this.MidnightHeartId
             };
             string title = ItemRegistry.GetDataOrErrorItem($"(O){chocolateId}").DisplayName;

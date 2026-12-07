@@ -350,7 +350,7 @@ run_build -p:EnableModDeploy=true
 # ----- check the installed files -----
 missing=()
 # add each feature's files here when the feature is added
-for file in manifest.json "$MOD_NAME.dll" assets/letter-bg.png assets/items.png assets/machines.png assets/ghost.png assets/music/moonlit-bar.ogg assets/music/phantom-truffle.ogg assets/music/honey-wisp.ogg assets/music/midnight-heart.ogg assets/music/autumn-ember.ogg assets/music/dawn-mocha.ogg assets/sounds/hit-perfect.wav assets/sounds/hit-good.wav assets/sounds/miss.wav assets/charts/moonlit-bar.json assets/charts/phantom-truffle.json assets/charts/honey-wisp.json assets/charts/midnight-heart.json assets/charts/autumn-ember.json assets/charts/dawn-mocha.json i18n/default.json; do
+for file in manifest.json "$MOD_NAME.dll" assets/letter-bg.png assets/items.png assets/machines.png assets/ghost.png assets/music/moonlit-bar.ogg assets/music/phantom-truffle.ogg assets/music/honey-wisp.ogg assets/music/midnight-heart.ogg assets/music/autumn-ember.ogg assets/music/dawn-mocha.ogg assets/music/starlit-praline.ogg assets/music/ancient-reverie.ogg assets/sounds/hit-perfect.wav assets/sounds/hit-good.wav assets/sounds/miss.wav assets/charts/moonlit-bar.json assets/charts/phantom-truffle.json assets/charts/honey-wisp.json assets/charts/midnight-heart.json assets/charts/autumn-ember.json assets/charts/dawn-mocha.json assets/charts/starlit-praline.json assets/charts/ancient-reverie.json i18n/default.json; do
     [[ -f "$installed/$file" ]] || missing+=("$file")
 done
 
