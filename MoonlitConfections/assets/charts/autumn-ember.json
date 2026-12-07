@@ -1,0 +1,238 @@
+{
+ "song": "autumn-ember",
+ "length": 25.0,
+ "notes": [
+  {
+   "time": 0.0,
+   "button": "X"
+  },
+  {
+   "time": 0.625,
+   "button": "A"
+  },
+  {
+   "time": 0.938,
+   "button": "A"
+  },
+  {
+   "time": 1.25,
+   "button": "X"
+  },
+  {
+   "time": 1.875,
+   "button": "X"
+  },
+  {
+   "time": 2.5,
+   "button": "A"
+  },
+  {
+   "time": 2.812,
+   "button": "X"
+  },
+  {
+   "time": 3.125,
+   "button": "X"
+  },
+  {
+   "time": 3.438,
+   "button": "A"
+  },
+  {
+   "time": 3.75,
+   "button": "A"
+  },
+  {
+   "time": 4.375,
+   "button": "X"
+  },
+  {
+   "time": 5.0,
+   "button": "A"
+  },
+  {
+   "time": 5.312,
+   "button": "A"
+  },
+  {
+   "time": 5.625,
+   "button": "X"
+  },
+  {
+   "time": 5.938,
+   "button": "X"
+  },
+  {
+   "time": 6.25,
+   "button": "B"
+  },
+  {
+   "time": 6.875,
+   "button": "X"
+  },
+  {
+   "time": 7.188,
+   "button": "X"
+  },
+  {
+   "time": 7.5,
+   "button": "B"
+  },
+  {
+   "time": 8.125,
+   "button": "X"
+  },
+  {
+   "time": 8.438,
+   "button": "A"
+  },
+  {
+   "time": 8.75,
+   "button": "X"
+  },
+  {
+   "time": 10.0,
+   "button": "X"
+  },
+  {
+   "time": 10.312,
+   "button": "A"
+  },
+  {
+   "time": 10.625,
+   "button": "X"
+  },
+  {
+   "time": 10.938,
+   "button": "X"
+  },
+  {
+   "time": 11.25,
+   "button": "A"
+  },
+  {
+   "time": 11.562,
+   "button": "X"
+  },
+  {
+   "time": 11.875,
+   "button": "X"
+  },
+  {
+   "time": 12.5,
+   "button": "B"
+  },
+  {
+   "time": 13.125,
+   "button": "X"
+  },
+  {
+   "time": 13.438,
+   "button": "A"
+  },
+  {
+   "time": 13.75,
+   "button": "A"
+  },
+  {
+   "time": 14.375,
+   "button": "X"
+  },
+  {
+   "time": 15.0,
+   "button": "X"
+  },
+  {
+   "time": 15.312,
+   "button": "B"
+  },
+  {
+   "time": 15.625,
+   "button": "B"
+  },
+  {
+   "time": 15.938,
+   "button": "X"
+  },
+  {
+   "time": 16.25,
+   "button": "B"
+  },
+  {
+   "time": 16.875,
+   "button": "B"
+  },
+  {
+   "time": 17.188,
+   "button": "X"
+  },
+  {
+   "time": 17.5,
+   "button": "B"
+  },
+  {
+   "time": 17.812,
+   "button": "B"
+  },
+  {
+   "time": 18.125,
+   "button": "X"
+  },
+  {
+   "time": 18.438,
+   "button": "X"
+  },
+  {
+   "time": 18.75,
+   "button": "A"
+  },
+  {
+   "time": 19.062,
+   "button": "X"
+  },
+  {
+   "time": 19.375,
+   "button": "B"
+  },
+  {
+   "time": 20.0,
+   "button": "B"
+  },
+  {
+   "time": 20.312,
+   "button": "X"
+  },
+  {
+   "time": 20.625,
+   "button": "X"
+  },
+  {
+   "time": 20.938,
+   "button": "A"
+  },
+  {
+   "time": 21.25,
+   "button": "X"
+  },
+  {
+   "time": 21.562,
+   "button": "X"
+  },
+  {
+   "time": 21.875,
+   "button": "A"
+  },
+  {
+   "time": 22.5,
+   "button": "X"
+  },
+  {
+   "time": 23.125,
+   "button": "A"
+  },
+  {
+   "time": 23.75,
+   "button": "A"
+  }
+ ]
+}

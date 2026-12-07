@@ -44,7 +44,9 @@ retesting after changes.
 | Gentle ghost (keyboard and mouse) | Passed |
 | Gentle ghost with a gamepad | Not tested |
 | Gentle ghost, one a day in each area | Passed |
-| Tier II chocolates (items, recipes, 40 minutes, notes 3 and 4) | Not tested |
+| Tier II chocolates (items, recipes, 40 minutes, notes 3 and 4) | Passed |
+| Minigame songs of Tier II and the B lane (keyboard and mouse) | Not tested |
+| Minigame B lane with a gamepad | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -83,8 +85,8 @@ in the final versions too, to help test future updates.
 | `moonlit_ghost` | Makes a gentle ghost appear two tiles in front of you. You can say which material it leaves (`moonlit_ghost twilight`, `moonlit_ghost eclipse` or `moonlit_ghost memory`). Without it, the material is the one of the Mines floor you are on (Twilight Spark if you are not in the Mines). It's the mod's own test command. |
 | `moonlit_ghost_floors` | Shows the Mines floor of the gentle ghost of each of the three areas today, whether you reached the area and whether the ghost is waiting, collected or lost. `moonlit_ghost_floors reset` makes today's ghosts wait again. It's the mod's own test command. |
 | `moonlit_unlocks` | Shows in the console, for Tier II, III and IV, whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It's the mod's own test command. |
-| `moonlit_minigame moonlit-bar` | Opens the rhythm minigame of a song, without the table. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
-| `moonlit_song moonlit-bar` | Plays a minigame song. The others are `phantom-truffle`, `honey-wisp` and `midnight-heart`. It's the mod's own test command. |
+| `moonlit_minigame moonlit-bar` | Opens the rhythm minigame of a song, without the table. The others are `phantom-truffle`, `honey-wisp`, `midnight-heart`, `autumn-ember` and `dawn-mocha`. It's the mod's own test command. |
+| `moonlit_song moonlit-bar` | Plays a minigame song. The others are `phantom-truffle`, `honey-wisp`, `midnight-heart`, `autumn-ember` and `dawn-mocha`. It's the mod's own test command. |
 | `moonlit_reset_book` | Removes the recipe book from the backpack and forgets that you got it (or that it is on its way), which notes you saw, which tiers are unlocked and the "Made" counters of the chocolates, to test the book again. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
 | `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable` | Teaches the Chocolatier Table crafting recipe. |
@@ -478,6 +480,26 @@ Load a save and run `moonlit_song moonlit-bar` in the SMAPI console. Repeat for 
 | Play a song while the background music is on | Both are heard, and nothing freezes. |
 | Look at the SMAPI log after playing | No errors or warnings about the files. |
 
+## Minigame songs of Tier II and the B lane
+
+Load a save and run `moonlit_song autumn-ember` and `moonlit_song dawn-mocha` in the SMAPI console, then
+`moonlit_minigame autumn-ember` and `moonlit_minigame dawn-mocha`. The keyboard needs three keys: the action key (A), the use
+tool key (X) and the cancel key of the game, which is V unless you changed it in the options (B).
+
+| Step | Expected result |
+|---|---|
+| Run `moonlit_song autumn-ember` | A warm music box tune, with lines which fall like leaves, plays for about 25 seconds. The console says "Playing autumn-ember." |
+| Run `moonlit_song dawn-mocha` | A brighter tune which climbs like a sunrise plays for about 25 seconds. |
+| Run `moonlit_minigame autumn-ember` | The window opens with "Autumn Ember" on top. The instructions show three columns side by side, A, X and B, each with its coloured box and "Pad: ..." and "Key: ...". B has a rose box, "Pad: B" and "Key: V" (or the key you set for cancel in the options). Nothing goes past the frame. |
+| Open a Tier I song, such as `moonlit_minigame moonlit-bar` | It still has only two lanes, A and X, as before. |
+| Start the Autumn Ember minigame | Three lanes show under the countdown and during the song: A (purple), X (gold) and B (rose), centred in the window. |
+| Hit the notes of each lane with the keyboard | A with the action key, X with the use tool key and B with V (the cancel key of the game). Esc doesn't close the window while the song plays. |
+| Hit the notes of each lane with a gamepad | A, X and B work. Before the song starts, B leaves. |
+| Look at the chart of Autumn Ember | 58 notes, with the low notes in lane A, the middle ones in X and the high ones in B, and no lane more than 2 times in a row. |
+| Look at the chart of Dawn Mocha | 76 notes, with the low notes in lane A, the middle ones in X and the high ones in B, and no lane more than 2 times in a row. It is harder than Autumn Ember. |
+| Play both songs to the end | The result shows as in Tier I (score, Perfect, Good and Miss, quality). The result says "Practice. No chocolate was made." |
+| Check the length | Each song lasts 25 seconds, and the result shows about a second after the last note. |
+
 ## Minigame screen
 
 Load a save and run `moonlit_minigame moonlit-bar` in the SMAPI console. Run the same command for the other songs
@@ -533,6 +555,11 @@ Use a placed table with the ingredients (see the commands in Quick Craft). In th
 | Press Practice at 2540 | It works, because it spends no time. |
 | With a gamepad: move to the buttons and press A | The three buttons can be reached from the slots, and Make and Practice work. |
 | Press Quick Craft | It works as before (always Normal in Tier I, 20 minutes, no minigame). |
+| Unlock Tier II (3 of each Tier I chocolate), carry its ingredients and press Make on Autumn Ember | The table menu closes and the minigame of Autumn Ember opens, with three lanes. |
+| Play the song to the end | The ingredients are taken (2 Gem Cocoa, 1 Maple Syrup, 3 Hazelnut and 1 Twilight Spark), the clock moves 40 minutes, and the chocolate comes with the quality of the result (Iridium gives 2). "Made" goes up by the same number. |
+| Do the same with Dawn Mocha | It works the same: 2 Gem Cocoa, 3 Coffee Bean, 1 Large Milk and 1 Twilight Spark, 40 minutes. |
+| Press Practice on a Tier II chocolate, with and without the ingredients | The minigame opens as practice, with no cost, no time and no chocolate. |
+| Set the time to 2520 and press Make on a Tier II chocolate | The red message "The moon has set. Even ghosts rest. Try again tomorrow." shows, and nothing is spent. |
 
 ## Progression
 

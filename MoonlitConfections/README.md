@@ -93,8 +93,8 @@ Back up your saves before installing.
     and gives +3 defense for 7 minutes. Sells for 1600g.
   - **Dawn Mocha** (2 Gem Cocoa, 3 Coffee Bean, 1 Large Milk, 1 Twilight Spark): restores 50 energy and gives +2
     speed and +1 farming for 7 minutes. Sells for 1800g.
-  - **Make and Practice.** They don't work for the Tier II chocolates yet, because their songs and the third button
-    of the minigame (B) come in the next step. Quick Craft works.
+  - **Make and Practice.** They open the minigame of each one, with a third button, B (see Rhythm minigame). Make
+    takes 40 in-game minutes, and Quick Craft too.
 
 - **Moonlit Recipe Book.** A purple book with a golden crescent moon and a star, in the ghost's handwriting. It
   can't be sold in the shipping bin, trashed, eaten or given as a gift.
@@ -143,12 +143,15 @@ Back up your saves before installing.
 
 - **Rhythm minigame (in progress).** The four Tier I chocolates each have a 20 second song, a music box with an
   original melody: Moonlit Bar (a calm lullaby), Phantom Truffle (playful and a little spooky), Honey Wisp (sweet
-  and floating) and Midnight Heart (slow and tender). The songs are played from the disk, so they don't use memory.
+  and floating) and Midnight Heart (slow and tender). The two Tier II chocolates have 25 second songs: Autumn Ember
+  (warm, with lines falling like leaves) and Dawn Mocha (bright, climbing like a sunrise). The songs are played from the disk, so they don't use memory.
   The table's Make and Practice buttons open it, and `moonlit_minigame` opens it as practice (a test command).
-  - **How it plays.** Notes come down two lanes, "A" and "X", and you press the button of a note when it reaches
-    the line. "A" is the action button and "X" is the use tool button, as the game has them set (by default the
-    X key and the C key or left click on a keyboard, and the A and X buttons on a gamepad). The instructions and the
-    lanes show both: the pad button and the keys of the keyboard.
+  - **How it plays.** Notes come down two lanes in Tier I, "A" and "X", and three in Tier II, "A", "X" and "B", and
+    you press the button of a note when it reaches the line. "A" is the action button and "X" is the use tool button,
+    as the game has them set (by default the X key and the C key or left click on a keyboard, and the A and X buttons
+    on a gamepad). "B" is the cancel button of the game (the B button on a gamepad, and on a keyboard the key the
+    game has set for cancel, which is V by default). Esc still doesn't leave during the song.
+    The instructions and the lanes show both: the pad button and the keys of the keyboard.
   - **Judging.** A press within 0.075 seconds of a note is a Perfect (100%), within 0.15 seconds is a Good (70%), and
     a note nobody hit is a Miss (0%). A press with no note near it costs nothing. The score is the average.
   - **Result.** Iridium and 2 chocolates only when every note is a Perfect (100%); 80% to less than 100% gives Gold; 65%
@@ -157,14 +160,14 @@ Back up your saves before installing.
   - **Sounds.** Hitting a note makes a soft music box tick (a little softer for a Good, and a quiet thud for a Miss),
     so the song stays the main sound.
   - **Difficulty.** The songs get harder in the order of the recipes: Moonlit Bar has 35 notes, Phantom Truffle 45,
-    Honey Wisp 52 and Midnight Heart, the last, 59. Every note of the chart is a note of the melody, and the lane follows the tune: a note higher than the one before goes to lane X, a lower one to lane A, and a repeated note switches lane. In Tier I no lane repeats more than 3 times in a row; later tiers will repeat less.
+    Honey Wisp 52 and Midnight Heart, the last, 59. Every note of the chart is a note of the melody, and the lane follows the tune: a note higher than the one before goes to lane X, a lower one to lane A, and a repeated note switches lane. In Tier I no lane repeats more than 3 times in a row. In Tier II the lane follows the pitch of the note (the low notes go to A, the middle ones to X and the high ones to B), and no lane repeats more than 2 times in a row. Autumn Ember has 58 notes and Dawn Mocha 76.
   - **Background music.** While the minigame is open, the music of the place is silenced, so the song is the only
     music. It comes back when the minigame closes.
   - **No pause.** After the start there is a 3 second countdown and the music begins. Once it plays there is no pause
     and no way out.
 
-Not in the mod yet: the rest of the ghost's notes, the progression (unlocking the next tiers), the ghosts of the Mines which leave the hunt materials, the chocolates of
-Tier II to IV, gifts, secret recipes and the final event.
+Not in the mod yet: the rest of the ghost's notes, the chocolates of Tier III and Tier IV, gifts, secret recipes and the
+final event.
 
 ### Planned: the final event
 
