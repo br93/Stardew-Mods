@@ -173,9 +173,40 @@ public class MinigameMenu : IClickableMenu
         this.Layout();
     }
 
+    private static readonly Buttons[] AllPadButtons = ((Buttons[])Enum.GetValues(typeof(Buttons))).Where(button => button != Buttons.BigButton).Distinct().ToArray();
+
+    private GamePadState PreviousPad = GamePad.GetState(PlayerIndex.One);
+
+    /// <summary>Read the pad directly, so that every button works as a key of a lane. The game sends only some of them to a menu.</summary>
+    private void PollPad()
+    {
+        GamePadState now = GamePad.GetState(PlayerIndex.One);
+        GamePadState before = this.PreviousPad;
+        this.PreviousPad = now;
+
+        var pressed = AllPadButtons.Where(button => now.IsButtonDown(button) && before.IsButtonUp(button)).ToList();
+        if (pressed.Count == 0)
+            return;
+
+        if (this.CurrentPhase == Phase.Instructions && this.Editing && this.Listening)
+        {
+            if (!this.JustStartedListening)
+                this.AssignPad(pressed[0]);
+        }
+        else if (this.CurrentPhase == Phase.Playing)
+        {
+            foreach (string lane in this.Lanes)
+            {
+                if (pressed.Contains(this.Bindings.Pad(lane)))
+                    this.Hit(lane);
+            }
+        }
+    }
+
     public override void update(GameTime time)
     {
         base.update(time);
+        this.PollPad();
 
         if (this.CurrentPhase == Phase.Countdown && this.Clock.Elapsed.TotalSeconds >= CountdownSeconds)
         {
@@ -265,9 +296,7 @@ public class MinigameMenu : IClickableMenu
                 break;
 
             case Phase.Playing:
-                string? padLane = this.Lanes.FirstOrDefault(name => this.Bindings.Pad(name) == b);
-                if (padLane != null)
-                    this.Hit(padLane);
+                // the lanes read the pad in PollPad, which sees every button
                 break;
 
             case Phase.Results:
@@ -547,16 +576,9 @@ public class MinigameMenu : IClickableMenu
 
     private void EditPad(Buttons button)
     {
+        // while it waits for a button, PollPad takes it
         if (this.Listening)
-        {
-            if (this.JustStartedListening)
-                return;
-            if (button == Buttons.Start || button == Buttons.Back)
-                this.Listening = false;
-            else
-                this.AssignPad(button);
             return;
-        }
 
         switch (button)
         {
