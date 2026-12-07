@@ -64,6 +64,28 @@ public class LaneBindings
 
     private static string DescribeToken(string token) => token == "MouseLeft" ? "Left click" : token == "MouseRight" ? "Right click" : token;
 
+    /// <summary>The pad button of a lane, as short as it can be, to write on the note.</summary>
+    public string Symbol(string lane)
+    {
+        Buttons button = this.Pad(lane);
+        return button switch
+        {
+            Buttons.DPadUp => "Up",
+            Buttons.DPadDown => "Down",
+            Buttons.DPadLeft => "Left",
+            Buttons.DPadRight => "Right",
+            Buttons.LeftThumbstickUp => "LS Up",
+            Buttons.LeftThumbstickDown => "LS Dn",
+            Buttons.LeftThumbstickLeft => "LS Lf",
+            Buttons.LeftThumbstickRight => "LS Rt",
+            Buttons.RightThumbstickUp => "RS Up",
+            Buttons.RightThumbstickDown => "RS Dn",
+            Buttons.RightThumbstickLeft => "RS Lf",
+            Buttons.RightThumbstickRight => "RS Rt",
+            _ => PadName(button)
+        };
+    }
+
     /// <summary>A short name for a pad button.</summary>
     public static string PadName(Buttons button)
     {

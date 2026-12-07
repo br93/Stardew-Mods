@@ -761,8 +761,7 @@ public class MinigameMenu : IClickableMenu
             int x = this.LaneLeft(lane) + LaneWidth / 2 - NoteSize / 2;
             int y = this.TopY + (int)((this.LineY - this.TopY) * progress);
             IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), x, y, NoteSize, NoteSize, LaneColor(note.Button), 1f, false);
-            Vector2 size = Game1.dialogueFont.MeasureString(note.Button);
-            Utility.drawTextWithShadow(b, note.Button, Game1.dialogueFont, new Vector2(x + NoteSize / 2 - size.X / 2, y + NoteSize / 2 - size.Y / 2), Game1.textColor);
+            this.DrawSymbol(b, note.Button, x + NoteSize / 2, y + NoteSize / 2);
         }
     }
 
@@ -810,8 +809,7 @@ public class MinigameMenu : IClickableMenu
             int x = left + i % perRow * columnWidth;
             int rowY = y + i / perRow * rowHeight;
             IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), x, rowY, NoteSize, NoteSize, LaneColor(lane), 1f, false);
-            Vector2 size = Game1.dialogueFont.MeasureString(lane);
-            Utility.drawTextWithShadow(b, lane, Game1.dialogueFont, new Vector2(x + NoteSize / 2 - size.X / 2, rowY + NoteSize / 2 - size.Y / 2), Game1.textColor);
+            this.DrawSymbol(b, lane, x + NoteSize / 2, rowY + NoteSize / 2);
 
             string pad = this.Translation.Get("minigame.pad", new { button = this.Bindings.DescribePad(lane) });
             string keys = Game1.parseText(this.Translation.Get("minigame.key", new { keys = this.KeysOf(lane) }), Game1.smallFont, columnWidth - NoteSize - 40);
@@ -835,6 +833,15 @@ public class MinigameMenu : IClickableMenu
         this.DrawButton(b, this.StartButton, this.Translation.Get("minigame.start-button").ToString(), this.InstructionsFocus == 0);
         this.DrawButton(b, this.ChangeButton, this.Translation.Get("minigame.change-keys").ToString(), this.InstructionsFocus == 1);
         Utility.drawTextWithShadow(b, this.Translation.Get("minigame.change-hint"), Game1.smallFont, new Vector2(this.ChangeButton.Right + 20, this.ChangeButton.Center.Y - 14), Color.SaddleBrown);
+    }
+
+    /// <summary>Write the pad button of a lane, centered, so the notes show the button to press on the gamepad. A long name gets the small font.</summary>
+    private void DrawSymbol(SpriteBatch b, string lane, int centerX, int centerY)
+    {
+        string symbol = this.Bindings.Symbol(lane);
+        SpriteFont font = Game1.dialogueFont.MeasureString(symbol).X <= NoteSize - 12 ? Game1.dialogueFont : Game1.smallFont;
+        Vector2 size = font.MeasureString(symbol);
+        Utility.drawTextWithShadow(b, symbol, font, new Vector2(centerX - size.X / 2, centerY - size.Y / 2), Game1.textColor);
     }
 
     /// <summary>Draw a button with its label. The selected one is tinted.</summary>
@@ -873,8 +880,7 @@ public class MinigameMenu : IClickableMenu
             int boxX = card.X + 16;
             int boxY = card.Y + (card.Height - NoteSize) / 2;
             IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), boxX, boxY, NoteSize, NoteSize, LaneColor(lane), 1f, false);
-            Vector2 size = Game1.dialogueFont.MeasureString(lane);
-            Utility.drawTextWithShadow(b, lane, Game1.dialogueFont, new Vector2(boxX + NoteSize / 2 - size.X / 2, boxY + NoteSize / 2 - size.Y / 2), Game1.textColor);
+            this.DrawSymbol(b, lane, boxX + NoteSize / 2, boxY + NoteSize / 2);
 
             int textX = boxX + NoteSize + 20;
             if (selected && this.Listening)

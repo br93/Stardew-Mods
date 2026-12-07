@@ -161,7 +161,7 @@ Back up your saves before installing.
     screen with the lanes of the song. The instructions have two buttons, "Start" and "Change keys", which the D-pad and the mouse can select. Click a lane once, then press the key or the pad button to give it. For a
     mouse button, click a lane and then click, with the left or right button, in the box which shows up. If another
     lane already has that key or button, the two lanes swap. "Reset" goes back to the keys of the game. The choices
-    are kept in each save, and the default is what the game has set (A: action, X: use tool, B: cancel, Y: menu).
+    are kept in each save, the notes and lane boxes show the pad button chosen for the lane, and the default is what the game has set (A: action, X: use tool, B: cancel, Y: menu).
   - **How it plays.** Notes come down two lanes in Tier I, "A" and "X", three in Tier II, "A", "X" and "B", and four in
     Tier III, "A", "X", "B" and "Y", and you press the button of a note when it reaches the line. "A" is the action button and "X" is the use tool button,
     as the game has them set (by default the X key and the C key or left click on a keyboard, and the A and X buttons
