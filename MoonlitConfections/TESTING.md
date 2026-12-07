@@ -597,14 +597,14 @@ Run `moonlit_minigame honey-wisp` (or any song) and look at the instructions scr
 | Step | Expected result |
 |---|---|
 | Look under the instructions | A "Change keys" button, with the hint "Tab, or Y on a gamepad". |
-| Click it (or press Tab) | The screen shows a card for each lane of the song (2, 3 or 4), with the pad button and the keys. |
+| Use the D-pad (or the arrows) to select "Start" or "Change keys", and A (or Enter) to press it. The mouse works too. Press "Change keys" (or Tab, or Y) | The screen shows a card for each lane of the song (2, 3 or 4), with the pad button and the keys. |
 | Click the lane A, then press Q | The card of A shows "Key: Q". While it waits, it says "Press a key or a pad button...". |
 | Click the lane X, then press Q | X gets Q and A gets the key X had: the two swapped, and a green line says so. |
 | Click a lane, then press a pad button (for example RB) | The card shows "Pad: RB". Using a button of another lane swaps the two. |
 | Click a lane, then click with the left and then the right mouse button in the box | The card shows "Left click" and "Right click". |
 | Press Esc while it waits | It stops waiting and nothing changes. |
 | With the keyboard: arrows to choose a lane, Enter to change it | Works. |
-| With a gamepad: D-pad to choose, A to change, Y for Reset, B to go back | Works. |
+| With a gamepad: D-pad moves through the lanes, "Reset" and "Done" (the selected one is tinted), A presses it, B goes back | Works, with no keyboard or mouse. |
 | Click "Reset" (or R) | The lanes go back to the keys of the game. |
 | Click "Done" (or Esc) and start the song | The instructions and the labels under the lanes show the new keys, and the notes are hit with them. |
 | Save, exit, load, and open the minigame again | The keys chosen are still there. In another save they are the keys of the game. |

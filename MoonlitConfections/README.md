@@ -158,7 +158,7 @@ Back up your saves before installing.
   (slow and low, like a bell far away in the night). The songs are played from the disk, so they don't use memory.
   The table's Make and Practice buttons open it, and `moonlit_minigame` opens it as practice (a test command).
   - **Change keys.** On the instructions screen, the "Change keys" button (or Tab, or Y on a gamepad) opens a
-    screen with the lanes of the song. Click a lane once, then press the key or the pad button to give it. For a
+    screen with the lanes of the song. The instructions have two buttons, "Start" and "Change keys", which the D-pad and the mouse can select. Click a lane once, then press the key or the pad button to give it. For a
     mouse button, click a lane and then click, with the left or right button, in the box which shows up. If another
     lane already has that key or button, the two lanes swap. "Reset" goes back to the keys of the game. The choices
     are kept in each save, and the default is what the game has set (A: action, X: use tool, B: cancel, Y: menu).
