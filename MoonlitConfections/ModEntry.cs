@@ -50,6 +50,10 @@ internal sealed class ModEntry : Mod
     private string AutumnEmberId = null!;
     private string DawnMochaId = null!;
 
+    /// <summary>The item IDs of the Tier III chocolates.</summary>
+    private string StarlitPralineId = null!;
+    private string AncientReverieId = null!;
+
     /// <summary>The gentle ghost which floats in the current place, if there is one.</summary>
     private GentleGhost? Ghost;
     private Texture2D? GhostTexture;
@@ -148,6 +152,8 @@ internal sealed class ModEntry : Mod
         this.MemoryEmberId = $"{modId}_MemoryEmber";
         this.AutumnEmberId = $"{modId}_AutumnEmber";
         this.DawnMochaId = $"{modId}_DawnMocha";
+        this.StarlitPralineId = $"{modId}_StarlitPraline";
+        this.AncientReverieId = $"{modId}_AncientReverie";
         this.MachinesTextureAsset = $"Mods/{modId}/Machines";
         this.SpiritRoasterId = $"{modId}_SpiritRoaster";
         this.ChocolatierTableId = $"{modId}_ChocolatierTable";
@@ -238,6 +244,10 @@ internal sealed class ModEntry : Mod
                     buff: new BuffAttributesData { Defense = 3 }, buffMinutes: 7);
                 objects[this.DawnMochaId] = this.CreateChocolateData(this.DawnMochaId, "dawn-mocha", price: 1800, spriteIndex: 10, edibility: 20,
                     buff: new BuffAttributesData { Speed = 2, FarmingLevel = 1 }, buffMinutes: 7);
+                objects[this.StarlitPralineId] = this.CreateChocolateData(this.StarlitPralineId, "starlit-praline", price: 3200, spriteIndex: 11, edibility: 120,
+                    buff: new BuffAttributesData { LuckLevel = 2 }, buffMinutes: 10);
+                objects[this.AncientReverieId] = this.CreateChocolateData(this.AncientReverieId, "ancient-reverie", price: 3600, spriteIndex: 12, edibility: 40,
+                    buff: new BuffAttributesData { MiningLevel = 1, ForagingLevel = 1 }, buffMinutes: 10);
                 objects[this.RecipeBookId] = this.CreateRecipeBookData();
                 objects[this.TwilightSparkId] = this.CreateMaterialData(this.TwilightSparkId, "twilight-spark", 6);
                 objects[this.EclipseEssenceId] = this.CreateMaterialData(this.EclipseEssenceId, "eclipse-essence", 7);
@@ -932,6 +942,10 @@ internal sealed class ModEntry : Mod
                 return entries.Where(entry => entry.Tier == 2).Any(entry => this.GetMadeCount(entry) > 0);
             case 4: // the two Tier II chocolates made
                 return entries.Where(entry => entry.Tier == 2).All(entry => this.GetMadeCount(entry) > 0);
+            case 5: // the first Tier III chocolate made
+                return entries.Where(entry => entry.Tier == 3).Any(entry => this.GetMadeCount(entry) > 0);
+            case 6: // the two Tier III chocolates made
+                return entries.Where(entry => entry.Tier == 3).All(entry => this.GetMadeCount(entry) > 0);
             default:
                 return false;
         }
@@ -942,7 +956,7 @@ internal sealed class ModEntry : Mod
     {
         HashSet<int> seen = this.GetSeenNotes();
         var notes = new List<BookNote>();
-        foreach (int number in new[] { 1, 2, 3, 4 })
+        foreach (int number in new[] { 1, 2, 3, 4, 5, 6 })
         {
             bool unlocked = this.IsNoteUnlocked(number);
             notes.Add(new BookNote(number, this.Helper.Translation.Get($"note.{number}"), unlocked, unlocked && !seen.Contains(number)));
@@ -1293,7 +1307,7 @@ internal sealed class ModEntry : Mod
         return total / 60 * 100 + total % 60;
     }
 
-    /// <summary>Get the slots of the Chocolatier Table menu: the four Tier I chocolates, the two Tier II chocolates once Tier II unlocks, then the "?" silhouettes of the future recipes.</summary>
+    /// <summary>Get the slots of the Chocolatier Table menu: the four Tier I chocolates, the two Tier II chocolates once Tier II unlocks, the two Tier III chocolates once Tier III unlocks, then the "?" silhouettes of the future recipes.</summary>
     /// <param name="revealLocked">Whether the recipes of a tier the player didn't unlock yet show as they are, which the unlock and the notes need. The menus show them as "?" silhouettes.</param>
     private ChocolateEntry[] CreateMenuEntries(bool revealLocked = false)
     {
@@ -1328,8 +1342,23 @@ internal sealed class ModEntry : Mod
             entries.Add(new ChocolateEntry(null, 2, Array.Empty<ChocolateIngredient>(), ""));
         }
 
-        // two recipes in Tier III and four in Tier IV (the three fillings and the assembly of the Moonlit Crown), still unknown
-        foreach (int tier in new[] { 3, 3, 4, 4, 4, 4 })
+        // Tier III: Starfruit, Truffle, Diamond, Ancient Fruit, Large Goat Milk and Void Essence, each with an Eclipse Essence from the hunt. They show as "?" until the tier unlocks.
+        string eclipse = $"(O){this.EclipseEssenceId}";
+        if (revealLocked || this.IsTierUnlocked(3))
+        {
+            entries.Add(new($"(O){this.StarlitPralineId}", 3, new[] { new ChocolateIngredient(new[] { cocoa }, 3), new ChocolateIngredient(new[] { "(O)268" }, 1), new ChocolateIngredient(new[] { "(O)430" }, 1), new ChocolateIngredient(new[] { "(O)72" }, 1), new ChocolateIngredient(new[] { eclipse }, 1) },
+                t.Get("menu.effect.starlit-praline")));
+            entries.Add(new($"(O){this.AncientReverieId}", 3, new[] { new ChocolateIngredient(new[] { cocoa }, 3), new ChocolateIngredient(new[] { "(O)454" }, 1), new ChocolateIngredient(new[] { "(O)438" }, 1), new ChocolateIngredient(new[] { "(O)769" }, 3), new ChocolateIngredient(new[] { eclipse }, 1) },
+                t.Get("menu.effect.ancient-reverie")));
+        }
+        else
+        {
+            entries.Add(new ChocolateEntry(null, 3, Array.Empty<ChocolateIngredient>(), ""));
+            entries.Add(new ChocolateEntry(null, 3, Array.Empty<ChocolateIngredient>(), ""));
+        }
+
+        // four recipes in Tier IV (the three fillings and the assembly of the Moonlit Crown), still unknown
+        foreach (int tier in new[] { 4, 4, 4, 4 })
             entries.Add(new ChocolateEntry(null, tier, Array.Empty<ChocolateIngredient>(), ""));
 
         return entries.ToArray();

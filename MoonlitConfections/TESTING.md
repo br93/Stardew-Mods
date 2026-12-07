@@ -45,7 +45,8 @@ retesting after changes.
 | Gentle ghost with a gamepad | Not tested |
 | Gentle ghost, one a day in each area | Passed |
 | Tier II chocolates (items, recipes, 40 minutes, notes 3 and 4) | Passed |
-| Minigame songs of Tier II and the B lane (keyboard and mouse) | Not tested |
+| Minigame songs of Tier II and the B lane (keyboard and mouse) | Passed |
+| Tier III chocolates (items, recipes, 1 hour, notes 5 and 6) | Not tested |
 | Minigame B lane with a gamepad | Not tested |
 | Memory use | Not measured |
 
@@ -321,6 +322,39 @@ The six icons (four Tier I and two Tier II) are in a new sheet, so look at all o
 | Make the other Tier II chocolate, then open the book | The star shows again, and the fourth note shows: "I practiced the words while I stirred. They never came out the same way twice." |
 | Make 3 of each Tier II chocolate, then run `moonlit_unlocks` | Tier III is unlocked, and it shows the two Tier II chocolates at 3/3. Tier IV is locked. |
 | Run `moonlit_reset_book` and open the table menu | The Tier II slots go back to "?" and the notes are gone. |
+| Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
+
+## Tier III chocolates
+
+Place a table, run `moonlit_reset_book` first and carry the ingredients of Tier I and Tier II (see Quick Craft and Tier II
+chocolates). Use `moonlit_unlocks` to follow the progression. To get to Tier III quickly, make 3 of each Tier I and Tier II
+chocolate with Quick Craft. For the Tier III ingredients: `player_add (O)br93.MoonlitConfections_GemCocoa 20`,
+`player_add (O)br93.MoonlitConfections_EclipseEssence 5`, `player_add name "Starfruit" 3`, `player_add name "Truffle" 3`,
+`player_add name "Diamond" 3`, `player_add name "Ancient Fruit" 3`, `player_add name "Goat Milk" 3` (a Large Goat Milk
+is `player_add (O)438 3`), and `player_add name "Void Essence" 9`. The chocolates themselves are
+`player_add (O)br93.MoonlitConfections_StarlitPraline` and `..._AncientReverie`.
+
+| Step | Expected result |
+|---|---|
+| Look at the two new icons | Starlit Praline is a round night-violet praline with a gold star on it and little white sparkles. Ancient Reverie is a dark tablet with a teal rune and a wisp of mist rising from it. |
+| Open the table menu before unlocking Tier III | Tier III shows its two "?" slots, as before. `moonlit_unlocks` says Tier III is locked. |
+| Make 3 of each Tier II chocolate (Quick Craft) and open the menu | The two Tier III slots show the new icons. The Tier IV slots are still "?". |
+| Open the recipe book, Tier III tab | The two recipes show with "Discovered: 0 of 2". |
+| Select Starlit Praline in the table menu | The description and the 5 ingredients (Gem Cocoa 3, Starfruit 1, Truffle 1, Diamond 1, Eclipse Essence 1) show with no overlap and no effect line. They scroll if they don't fit. |
+| Select Starlit Praline in the book | Ingredients: Gem Cocoa x3, Starfruit x1, Truffle x1, Diamond x1, Eclipse Essence x1. Sells for 3200g. The effect "Restores 300 energy and 135 health. +2 Luck for 10 minutes." is there after scrolling. |
+| Select Ancient Reverie in the table menu and in the book | Ingredients: Gem Cocoa 3, Ancient Fruit 1, Large Goat Milk 1, Void Essence 3, Eclipse Essence 1. Sells for 3600g. The effect is "Restores 100 energy. +1 Mining and +1 Foraging for 10 minutes." |
+| Check that only a Large Goat Milk works for Ancient Reverie | A plain Goat Milk or a Milk doesn't count. |
+| Press Quick Craft for Starlit Praline | The ingredients are spent and the clock moves 1 hour. You get 1 Starlit Praline of normal quality, and "Made: 1" shows. |
+| Press Quick Craft for a Tier II chocolate | It still takes 40 minutes, and a Tier I chocolate 20 minutes. |
+| Set the time to 2500 and press Quick Craft for a Tier III chocolate | The red message "The moon has set. Even ghosts rest. Try again tomorrow." shows, and nothing is spent, because 1 hour would pass 2 a.m. |
+| Eat a Starlit Praline | Restores 300 energy and 135 health, and the buff shows +2 luck for about 10 minutes. |
+| Eat an Ancient Reverie | Restores 100 energy, and the buff shows +1 mining and +1 foraging for about 10 minutes. |
+| Look at their category and price | Artisan Goods. They sell for 3200g and 3600g, and the Artisan profession raises them by 40%. |
+| Press Make or Practice on a Tier III chocolate | Nothing happens: their songs come in the next step. The table menu stays open. |
+| Make your first Tier III chocolate, then open the book | The star shows on the Ghost's Notes tab. After opening it, the fifth note shows: "The rare seeds came from a cart, and the pig always knew what I was going to ask for." |
+| Make the other Tier III chocolate, then open the book | The star shows again, and the sixth note shows: "The whole town dressed as spirits that night. I was already dressed for it." |
+| Make 2 of each Tier III chocolate, then run `moonlit_unlocks` | Tier IV is unlocked (it needs 2 of each Tier III recipe). Nothing shows on the screen: the Tier IV slots are still "?". |
+| Run `moonlit_reset_book` and open the table menu | The Tier II and Tier III slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
 
 ## Recipe counters

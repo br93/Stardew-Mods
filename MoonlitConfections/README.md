@@ -4,8 +4,8 @@ A Stardew Valley mod about chocolate: a mysterious ghost notices your Sweet Gem 
 them into extraordinary chocolates. Inspired by the upcoming game Haunted Chocolatier, with its own names, art
 and story.
 
-This is an early version. You can already go from the first harvest to making the chocolates of Tier I and Tier II;
-the rest of the mod (the higher tiers and the later steps) is planned feature by feature and doesn't exist yet.
+This is an early version. You can already go from the first harvest to making the chocolates of Tier I, II and III;
+the rest of the mod (Tier IV and the later steps) is planned feature by feature and doesn't exist yet.
 
 ## Status
 
@@ -72,9 +72,9 @@ Back up your saves before installing.
     that. Higher quality (Silver, Gold and Iridium) and two chocolates come only from the minigame.
   - **Progression.** Making chocolates unlocks the next tiers: Tier II needs 3 units of each Tier I recipe, Tier III
     needs 3 of each Tier II recipe and Tier IV needs 2 of each Tier III recipe. Both chocolates of an Iridium result
-    and Quick Craft count. When Tier II unlocks, its two recipes show in the table menu and in the recipe book in place
-    of the "?" slots. The unlock of the higher tiers is only kept in your save, with nothing shown on the screen,
-    because their recipes don't exist yet. A tier can't unlock while the recipes of the tier below don't exist.
+    and Quick Craft count. When Tier II or Tier III unlocks, its two recipes show in the table menu and in the recipe book in place
+    of the "?" slots. The unlock of Tier IV is only kept in your save, with nothing shown on the screen,
+    because its recipes don't exist yet. A tier can't unlock while the recipes of the tier below don't exist.
   - **Counters.** The count of each recipe is kept in your save, starts at zero and only counts chocolates made at
     the table.
 - **Traveling Cart.** After you have read the third letter, the cart sells two things, at the top of its list: the
@@ -96,6 +96,15 @@ Back up your saves before installing.
   - **Make and Practice.** They open the minigame of each one, with a third button, B (see Rhythm minigame). Make
     takes 40 in-game minutes, and Quick Craft too.
 
+- **Tier III chocolates.** Two chocolates which show once Tier III unlocks. They need an Eclipse Essence, which the
+  gentle ghosts of the Mines leave. They are Artisan Goods too, and they take 1 in-game hour to make:
+  - **Starlit Praline** (3 Gem Cocoa, 1 Starfruit, 1 Truffle, 1 Diamond, 1 Eclipse Essence): restores 300 energy and
+    135 health, and gives +2 luck for 10 minutes. Sells for 3200g.
+  - **Ancient Reverie** (3 Gem Cocoa, 1 Ancient Fruit, 1 Large Goat Milk, 3 Void Essence, 1 Eclipse Essence):
+    restores 100 energy and gives +1 mining and +1 foraging for 10 minutes. Sells for 3600g.
+  - **Make and Practice.** They don't work for the Tier III chocolates yet, because their songs and the fourth button
+    of the minigame (Y) come in the next step. Quick Craft works.
+
 - **Moonlit Recipe Book.** A purple book with a golden crescent moon and a star, in the ghost's handwriting. It
   can't be sold in the shipping bin, trashed, eaten or given as a gift.
   - **How you get it.** The first time you make a chocolate at the table, a message tells you about a warm shiver
@@ -114,16 +123,17 @@ Back up your saves before installing.
     change tab).
   - **Ghost's Notes.** The last tab has the ghost's notes, short thoughts in his own words, which he writes as you
     make progress. A small gold star shows on the tab when there is a new note you haven't read, and goes away when
-    you open the tab (there's no popup and no sound). Four notes exist so far: the first when you get the book,
-    the second when you have made all four Tier I chocolates, the third when you make your first Tier II chocolate
-    and the fourth when you have made both. A dim "..." after the last note shows the book isn't
+    you open the tab (there's no popup and no sound). Six notes exist so far: the first when you get the book,
+    the second when you have made all four Tier I chocolates, the third when you make your first Tier II chocolate,
+    the fourth when you have made both, the fifth when you make your first Tier III chocolate and the sixth when you
+    have made both. A dim "..." after the last note shows the book isn't
     finished. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
 
 - **Hunt materials and the gentle ghost (in progress).** Three materials which the gentle ghosts of the Mines leave,
   for the chocolates of the higher tiers: Twilight Spark (a violet and gold four-pointed spark), Eclipse Essence (a
   dark moon over a golden sun) and Memory Ember (a rose and amber flame over coals). The names are provisional. They
-  can only be kept and used in recipes: they have no price and can't be sold, trashed, shipped or given. No recipe
-  uses them yet.
+  can only be kept and used in recipes: they have no price and can't be sold, trashed, shipped or given. The Tier II
+  recipes use the Twilight Spark and the Tier III recipes use the Eclipse Essence. No recipe uses the Memory Ember yet.
   - **The gentle ghost.** A small round white-lilac ghost which floats in a place and never attacks. A message on
     the screen says that a gentle ghost is floating nearby. Pressing the action button on it, with the cursor over it
     and standing close (about 2 tiles), makes it bow, play a soft sound, leave 1 material in your backpack (or at
