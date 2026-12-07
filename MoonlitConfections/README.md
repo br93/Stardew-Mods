@@ -10,8 +10,8 @@ the rest of the mod (Tier IV and the later steps) is planned feature by feature 
 ## Status
 
 Version 0.1.0 was built with the .NET 6 SDK and tested in game on Linux by the author (Stardew Valley 1.6.15,
-SMAPI 4.5.2). See `TESTING.md` for what was covered and what wasn't (the chocolate menu with a gamepad, garden pot
-harvests and memory use are still untested). This doesn't cover other systems or every setup.
+SMAPI 4.5.2). See `TESTING.md` for what was covered and what wasn't (garden pot harvests, berries which must not send
+the letter and memory use are still untested). This doesn't cover other systems or every setup.
 
 Back up your saves before installing.
 
@@ -53,8 +53,7 @@ Back up your saves before installing.
     show as what you carry over what is needed, in red when missing, and only the backpack counts (not chests). The
     four Tier I chocolates are listed under "Tier I", followed by "?" slots for the recipes of Tier II, Tier III and
     Tier IV, which aren't discovered yet. The two Tier II chocolates take the place of their "?" slots once Tier II
-    unlocks (see Progression). It's meant to work with mouse, keyboard and gamepad (the gamepad is
-    untested).
+    unlocks (see Progression). It works with mouse, keyboard and gamepad.
   - **Make.** The Make button opens the rhythm minigame of the chocolate. When the song ends, the ingredients are
     taken from your backpack, the time of the tier passes (20 in-game minutes in Tier I and 40 in Tier II; the clock doesn't move during the song) and you get the
     chocolate with the quality and quantity the result earned (Iridium gives two). Each chocolate counts in "Made: N",
@@ -119,7 +118,7 @@ Back up your saves before installing.
     discovered ("Discovered: 4 of 4"), a row of icons, and for the selected recipe its name, what it sells for, its
     description, its ingredients with the amount each needs, and its effect. If they don't fit, they scroll (mouse wheel,
     arrows on the right, or the right stick of the gamepad). Recipes of tiers not unlocked yet show a
-    "?". It's meant to work with mouse, keyboard and gamepad (the gamepad is untested, and the shoulder buttons
+    "?". It works with mouse, keyboard and gamepad (the shoulder buttons
     change tab).
   - **Ghost's Notes.** The last tab has the ghost's notes, short thoughts in his own words, which he writes as you
     make progress. A small gold star shows on the tab when there is a new note you haven't read, and goes away when
@@ -277,7 +276,6 @@ Remove the `MoonlitConfections` folder from `Mods`. Keep a backup of the save fr
 - Tested single-player only. Multiplayer and split-screen are untested.
 - Windows, macOS, Steam Deck and Android are untested. `build.sh` is meant for Linux.
 - All in-game text is in English.
-- The chocolate menu, the recipe book and the minigame with a gamepad haven't been tested.
 - Memory use is a goal of the project (the mod must run on a computer with 1 GB of RAM in total), but it hasn't
   been measured yet.
 

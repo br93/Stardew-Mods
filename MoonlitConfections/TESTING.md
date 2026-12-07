@@ -22,7 +22,7 @@ retesting after changes.
 | Chocolatier Table item | Passed |
 | Chocolatier Table crafting recipe | Passed |
 | Chocolatier Table menu (mouse and keyboard) | Passed |
-| Chocolatier Table menu with a gamepad | Not tested |
+| Chocolatier Table menu with a gamepad | Passed |
 | Quick Craft | Passed |
 | Quick Craft, always normal quality | Passed |
 | Recipe counters | Passed |
@@ -30,26 +30,26 @@ retesting after changes.
 | Traveling Cart offers | Passed |
 | Moonlit Recipe Book item | Passed |
 | Recipe book pages (mouse and keyboard) | Passed |
-| Recipe book pages with a gamepad | Not tested |
+| Recipe book pages with a gamepad | Passed |
 | Book button in the table menu | Passed |
 | Ghost's Notes in the book | Passed |
 | Recipe book delivery | Passed |
 | Minigame songs of Tier I | Passed |
 | Minigame screen (keyboard and mouse) | Passed |
-| Minigame screen with a gamepad | Not tested |
+| Minigame screen with a gamepad | Passed |
 | Make and Practice at the table (keyboard and mouse) | Passed |
-| Make and Practice with a gamepad | Not tested |
+| Make and Practice with a gamepad | Passed |
 | Progression (tier unlocks) | Passed |
 | Hunt materials (items) | Passed |
 | Gentle ghost (keyboard and mouse) | Passed |
-| Gentle ghost with a gamepad | Not tested |
+| Gentle ghost with a gamepad | Passed |
 | Gentle ghost, one a day in each area | Passed |
 | Tier II chocolates (items, recipes, 40 minutes, notes 3 and 4) | Passed |
 | Minigame songs of Tier II and the B lane (keyboard and mouse) | Passed |
 | Tier III chocolates (items, recipes, 1 hour, notes 5 and 6) | Passed |
-| Minigame songs of Tier III and the Y lane (keyboard and mouse) | Not tested |
-| Minigame Y lane with a gamepad | Not tested |
-| Minigame B lane with a gamepad | Not tested |
+| Minigame songs of Tier III and the Y lane (keyboard and mouse) | Passed |
+| Minigame Y lane with a gamepad | Passed |
+| Minigame B lane with a gamepad | Passed |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
