@@ -251,11 +251,11 @@ Place a table (`player_add (BC)br93.MoonlitConfections_ChocolatierTable`) and ca
 | Click it from far away | The menu doesn't open. |
 | Look at the window | The whole title "Chocolatier Table" is inside the frame, and nothing goes past the borders. |
 | Look at the grid | One row per tier, each with its label and a line: Tier I has the 4 chocolate icons (Moonlit Bar, Phantom Truffle, Honey Wisp, Midnight Heart), Tier II and Tier III have 2 slots with "?" each, and Tier IV has 4 (the three fillings and the assembly of the Moonlit Crown). |
-| Click each chocolate | It's highlighted, and the panel shows its name, description, ingredients and effect. |
+| Click each chocolate | It's highlighted, and the panel shows its name, description and ingredients, with no effect (it is only in the book). |
 | Check the ingredients | Moonlit Bar: Gem Cocoa 1, Sugar 2. Phantom Truffle: Gem Cocoa 1, Milk (any) 1. Honey Wisp: Gem Cocoa 1, Honey 1. Midnight Heart: Gem Cocoa 1, Sugar 1, Earth Crystal 1. |
 | Check the amounts | They show what you carry as `have/need`, in red while you carry less than needed. Both Milk and Goat Milk count for Phantom Truffle. |
 | Put items in a chest and open the menu | Items in chests aren't counted. |
-| Check the effects | Moonlit Bar: 120 energy and 54 health. Phantom Truffle: 30 energy, +1 Speed for 5 minutes. Honey Wisp: 30 energy, +2 Luck for 6 minutes. Midnight Heart: not edible. |
+| Look for the effect in the panel | There is no "Effect" line in the table menu. The effects are in the recipe book. |
 | Click a "?" slot | The panel shows "?" and "A recipe you haven't discovered yet." |
 | Close with the X button, Esc and the menu button (E) | The menu closes each time. |
 | Use a gamepad (or snappy menus) | The cursor snaps to the slots, the directions move between them, A selects, B closes. |
@@ -299,8 +299,13 @@ The six icons (four Tier I and two Tier II) are in a new sheet, so look at all o
 | Open the table menu before unlocking Tier II | Tier II shows its two "?" slots, as before. Run `moonlit_unlocks` to check: Tier II locked. |
 | Make 3 of each Tier I chocolate (Quick Craft), then open the menu | The two Tier II slots now show the icons of Autumn Ember (a dark leaf with glowing orange veins) and Dawn Mocha (a pale mocha bonbon with a coffee bean mark and a golden glow). |
 | Open the recipe book, Tier II tab | The same two recipes show, with "Discovered: 0 of 2" and, in each, the name, price, description, ingredients and effect. |
-| Select Autumn Ember | Ingredients: Gem Cocoa 2, Maple Syrup 1, Hazelnut 3, Twilight Spark 1. Effect: "Restores 200 energy and 90 health. +3 Defense for 7 minutes." Sells for 1600g. |
-| Select Dawn Mocha | Ingredients: Gem Cocoa 2, Coffee Bean 3, Large Milk 1, Twilight Spark 1. Effect: "Restores 50 energy. +2 Speed and +1 Farming for 7 minutes." Sells for 1800g. |
+| Select Autumn Ember in the table menu | The description and the 4 ingredients (Gem Cocoa 2, Maple Syrup 1, Hazelnut 3, Twilight Spark 1) fit above the buttons, with no overlap and no effect line. |
+| Select Autumn Ember in the book | Ingredients: Gem Cocoa x2, Maple Syrup x1, Hazelnut x3, Twilight Spark x1. Sells for 1600g. The effect ("Restores 200 energy and 90 health. +3 Defense for 7 minutes.") is at the bottom, after scrolling. |
+| Select Dawn Mocha in the book | Ingredients: Gem Cocoa x2, Coffee Bean x3, Large Milk x1, Twilight Spark x1. Sells for 1800g. The effect is "Restores 50 energy. +2 Speed and +1 Farming for 7 minutes." |
+| Scroll the book with the mouse wheel, then with the arrows on the right | The page moves a line or two at a time. The up arrow shows only when you can go up and the down arrow only when you can go down. A row that doesn't fit whole is hidden until you scroll to it, and nothing goes past the window frame. |
+| Select another recipe, or change tab | The page goes back to the top. |
+| Make the window smaller so the table menu details don't fit above the buttons | The description and ingredients scroll with the wheel and the arrows, and never go over the Make, Quick Craft and Practice buttons. |
+| Gamepad: push the right stick up and down in the table menu and in the book | The details scroll. |
 | Check that a Goat Milk or a plain Milk doesn't work for Dawn Mocha | Only the Large Milk counts (a Large Goat Milk doesn't). |
 | Press Quick Craft for Autumn Ember | The ingredients are spent and the clock moves 40 minutes. You get 1 Autumn Ember of normal quality, and the menu shows "Made: 1". |
 | Press Quick Craft for a Tier I chocolate | It still takes 20 minutes. |
@@ -394,7 +399,7 @@ action button (right click, as to eat something).
 | Hold the book and press the action button | The book opens with the title "Moonlit Recipe Book" inside the frame. The Tier I tab is open. |
 | Look at the tabs | Five tabs in a row under the title: Tier I, Tier II, Tier III, Tier IV and Ghost's Notes. The open one is bright and the others are dimmer. |
 | Look at the Tier I tab | "Discovered: 4 of 4", four icons in a row (Moonlit Bar, Phantom Truffle, Honey Wisp, Midnight Heart), the first selected. |
-| Look at the details of Moonlit Bar | Its name, "Sells for 780g" on the right of the name, the description, the ingredients with an icon and an amount each (Gem Cocoa x1, Sugar x2) and the effect. |
+| Look at the details of Moonlit Bar | Its name, "Sells for 780g" on the right of the name, the description, the ingredients with an icon and an amount each (Gem Cocoa x1, Sugar x2) and the effect (it scrolls into view if the window is small). |
 | Click each of the other three | Phantom Truffle: Gem Cocoa x1, Milk (any) x1, sells for 813g. Honey Wisp: Gem Cocoa x1, Honey x1. Midnight Heart: Gem Cocoa x1, Sugar x1, Earth Crystal x1, not edible. |
 | Check that nothing shows what you carry | The book only lists amounts needed. It has no red numbers and no Quick Craft button. |
 | Open the Tier II tab | "Discovered: 0 of 2", two slots with "?", and the text "A recipe you haven't discovered yet." on the right. |

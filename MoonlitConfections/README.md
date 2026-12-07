@@ -47,7 +47,9 @@ Back up your saves before installing.
   - **How to get it.** It's crafted from 5 Hardwood, 3 Gold Bar and 3 Gem Cocoa once you know the recipe, or bought
     ready at the Traveling Cart. Both are explained under the Traveling Cart below.
   - **Menu.** Using the table opens the chocolate menu: a grid of icons, one row for each tier, and for the
-    selected chocolate its description, ingredients and effect, and how many times you made it ("Made: N"). Ingredients
+    selected chocolate its description and ingredients, and how many times you made it ("Made: N"). The effect is only
+    in the recipe book. If the description and the ingredients don't fit above the buttons, they scroll (mouse wheel,
+    arrows on the right, or the right stick of the gamepad). Ingredients
     show as what you carry over what is needed, in red when missing, and only the backpack counts (not chests). The
     four Tier I chocolates are listed under "Tier I", followed by "?" slots for the recipes of Tier II, Tier III and
     Tier IV, which aren't discovered yet. The two Tier II chocolates take the place of their "?" slots once Tier II
@@ -106,7 +108,8 @@ Back up your saves before installing.
     without carrying the book item).
   - **Pages.** Tabs on top: Tier I, II, III, IV and Ghost's Notes. Each tier tab shows how many recipes you
     discovered ("Discovered: 4 of 4"), a row of icons, and for the selected recipe its name, what it sells for, its
-    description, its ingredients with the amount each needs, and its effect. Recipes of tiers not unlocked yet show a
+    description, its ingredients with the amount each needs, and its effect. If they don't fit, they scroll (mouse wheel,
+    arrows on the right, or the right stick of the gamepad). Recipes of tiers not unlocked yet show a
     "?". It's meant to work with mouse, keyboard and gamepad (the gamepad is untested, and the shoulder buttons
     change tab).
   - **Ghost's Notes.** The last tab has the ghost's notes, short thoughts in his own words, which he writes as you

@@ -80,6 +80,9 @@ public class ChocolatierMenu : IClickableMenu
 
     private int SelectedIndex;
 
+    /// <summary>The description and the ingredients, which scroll when they don't fit above the buttons.</summary>
+    private readonly DetailRows Details = new();
+
     public ChocolatierMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries, Func<ChocolateEntry, bool> quickCraft, Func<ChocolateEntry, Action?> make, Func<ChocolateEntry, Action?> practice, Func<ChocolateEntry, int> madeCount, Action openBook, string bookQualifiedItemId)
         : base(0, 0, 940, 640, showUpperRightCloseButton: true)
     {
@@ -135,6 +138,9 @@ public class ChocolatierMenu : IClickableMenu
             return;
         }
 
+        if (this.Details.Click(x, y))
+            return;
+
         ChocolateEntry selected = this.Entries[this.SelectedIndex];
         if (selected.QualifiedItemId != null && (this.makeButton.containsPoint(x, y) || this.practiceButton.containsPoint(x, y)))
         {
@@ -163,12 +169,28 @@ public class ChocolatierMenu : IClickableMenu
                 if (index != this.SelectedIndex && playSound)
                     Game1.playSound("smallSelect");
                 this.SelectedIndex = index;
+                this.Details.Reset();
                 return;
             }
         }
     }
 
     public override void receiveRightClick(int x, int y, bool playSound = true) { }
+
+    public override void receiveScrollWheelAction(int direction)
+    {
+        this.Details.Scroll(direction);
+    }
+
+    public override void update(GameTime time)
+    {
+        base.update(time);
+
+        // the right stick of the gamepad scrolls the details
+        float stick = Game1.input.GetGamePadState().ThumbSticks.Right.Y;
+        if (Math.Abs(stick) > 0.5f && Game1.ticks % 8 == 0)
+            this.Details.Scroll(stick > 0 ? 1 : -1);
+    }
 
     public override void receiveKeyPress(Keys key)
     {
@@ -326,14 +348,16 @@ public class ChocolatierMenu : IClickableMenu
     {
         ChocolateEntry entry = this.Entries[this.SelectedIndex];
         int left = this.xPositionOnScreen + 56 + Columns * SlotSize + (Columns - 1) * SlotGap + 40;
-        int textWidth = this.xPositionOnScreen + this.width - 56 - left;
+        int fullWidth = this.xPositionOnScreen + this.width - 56 - left;
+        int textWidth = fullWidth - DetailRows.ArrowStrip;
         int y = this.yPositionOnScreen + GridOffsetY;
 
         if (entry.QualifiedItemId == null)
         {
+            this.Details.Hide();
             Utility.drawTextWithShadow(b, "?", Game1.dialogueFont, new Vector2(left, y), Game1.textColor);
             y += 60;
-            Utility.drawTextWithShadow(b, Game1.parseText(this.Translation.Get("menu.locked"), Game1.smallFont, textWidth), Game1.smallFont, new Vector2(left, y), Game1.textColor);
+            Utility.drawTextWithShadow(b, Game1.parseText(this.Translation.Get("menu.locked"), Game1.smallFont, fullWidth), Game1.smallFont, new Vector2(left, y), Game1.textColor);
             return;
         }
 
@@ -344,38 +368,38 @@ public class ChocolatierMenu : IClickableMenu
         // how many times the recipe was made, at the right end of the name line
         string made = this.Translation.Get("menu.made", new { count = this.MadeCount(entry) });
         Vector2 madeSize = Game1.smallFont.MeasureString(made);
-        Utility.drawTextWithShadow(b, made, Game1.smallFont, new Vector2(left + textWidth - madeSize.X, y + 14), Color.SaddleBrown);
+        Utility.drawTextWithShadow(b, made, Game1.smallFont, new Vector2(left + fullWidth - madeSize.X, y + 14), Color.SaddleBrown);
         y += 56;
 
-        string description = Game1.parseText(data.Description, Game1.smallFont, textWidth);
-        Utility.drawTextWithShadow(b, description, Game1.smallFont, new Vector2(left, y), Game1.textColor);
-        y += (int)Game1.smallFont.MeasureString(description).Y + 20;
-
-        Utility.drawTextWithShadow(b, this.Translation.Get("menu.ingredients"), Game1.smallFont, new Vector2(left, y), Color.SaddleBrown);
-        y += 36;
+        // the description and the ingredients scroll between the name and the buttons (the effect is only in the book)
+        this.Details.Begin();
+        this.Details.AddLines(Game1.parseText(data.Description, Game1.smallFont, textWidth), Game1.smallFont, left, Game1.textColor);
+        this.Details.AddGap(20);
+        string ingredientsLabel = this.Translation.Get("menu.ingredients");
+        this.Details.Add(36, (sb, yy) => Utility.drawTextWithShadow(sb, ingredientsLabel, Game1.smallFont, new Vector2(left, yy), Color.SaddleBrown));
 
         for (int i = 0; i < entry.Ingredients.Length; i++)
         {
             ChocolateIngredient ingredient = entry.Ingredients[i];
-            int have = CountInBackpack(ingredient);
-            Color color = have >= ingredient.Count ? Game1.textColor : Color.Red;
+            int index = i;
+            this.Details.Add(48, (sb, yy) =>
+            {
+                int have = CountInBackpack(ingredient);
+                Color color = have >= ingredient.Count ? Game1.textColor : Color.Red;
 
-            this.IngredientIcons[this.SelectedIndex][i]?.drawInMenu(b, new Vector2(left, y - 4), 0.75f, 1f, 0.9f, StackDrawType.Hide, Color.White, true);
+                this.IngredientIcons[this.SelectedIndex][index]?.drawInMenu(sb, new Vector2(left, yy - 4), 0.75f, 1f, 0.9f, StackDrawType.Hide, Color.White, true);
 
-            string name = ingredient.DisplayName ?? ItemRegistry.GetDataOrErrorItem(ingredient.QualifiedItemIds[0]).DisplayName;
-            Utility.drawTextWithShadow(b, name, Game1.smallFont, new Vector2(left + 56, y + 6), Game1.textColor);
+                string name = ingredient.DisplayName ?? ItemRegistry.GetDataOrErrorItem(ingredient.QualifiedItemIds[0]).DisplayName;
+                Utility.drawTextWithShadow(sb, name, Game1.smallFont, new Vector2(left + 56, yy + 6), Game1.textColor);
 
-            string amount = $"{Math.Min(have, 99)}/{ingredient.Count}";
-            Vector2 amountSize = Game1.smallFont.MeasureString(amount);
-            Utility.drawTextWithShadow(b, amount, Game1.smallFont, new Vector2(left + textWidth - amountSize.X, y + 6), color);
-
-            y += 48;
+                string amount = $"{Math.Min(have, 99)}/{ingredient.Count}";
+                Vector2 amountSize = Game1.smallFont.MeasureString(amount);
+                Utility.drawTextWithShadow(sb, amount, Game1.smallFont, new Vector2(left + textWidth - amountSize.X, yy + 6), color);
+            });
         }
 
-        y += 6;
-        Utility.drawTextWithShadow(b, this.Translation.Get("menu.effect"), Game1.smallFont, new Vector2(left, y), Color.SaddleBrown);
-        y += 36;
-        Utility.drawTextWithShadow(b, Game1.parseText(entry.Effect, Game1.smallFont, textWidth), Game1.smallFont, new Vector2(left, y), Game1.textColor);
+        int areaBottom = this.makeButton.bounds.Y - 12;
+        this.Details.Draw(b, y, areaBottom - y, left + textWidth + 8);
 
         // Make and Quick Craft are grey while an ingredient is missing, but can still be pressed to get the explanation.
         // Practice needs nothing.

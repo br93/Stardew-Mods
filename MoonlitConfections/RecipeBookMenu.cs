@@ -69,6 +69,9 @@ public class RecipeBookMenu : IClickableMenu
     /// <summary>The index in the entries of the selected recipe, or -1 if the tab has none (the notes tab).</summary>
     private int SelectedEntry = -1;
 
+    /// <summary>The description, ingredients and effect, which scroll when they don't fit in the window.</summary>
+    private readonly DetailRows Details = new();
+
     public RecipeBookMenu(ITranslationHelper translation, IEnumerable<ChocolateEntry> entries, IEnumerable<BookNote> notes, Action markNotesSeen)
         : base(0, 0, 940, 640, showUpperRightCloseButton: true)
     {
@@ -106,6 +109,9 @@ public class RecipeBookMenu : IClickableMenu
             return;
         }
 
+        if (this.SelectedTab != NotesTab && this.Details.Click(x, y))
+            return;
+
         if (this.SelectedTab == NotesTab)
         {
             if (this.NotesUpArrow.Contains(x, y) && this.NotesFirst > 0)
@@ -141,6 +147,7 @@ public class RecipeBookMenu : IClickableMenu
                 if (index != this.SelectedEntry && playSound)
                     Game1.playSound("smallSelect");
                 this.SelectedEntry = index;
+                this.Details.Reset();
                 return;
             }
         }
@@ -151,7 +158,10 @@ public class RecipeBookMenu : IClickableMenu
     public override void receiveScrollWheelAction(int direction)
     {
         if (this.SelectedTab != NotesTab)
+        {
+            this.Details.Scroll(direction);
             return;
+        }
 
         if (direction > 0 && this.NotesFirst > 0)
             this.NotesFirst--;
@@ -179,6 +189,16 @@ public class RecipeBookMenu : IClickableMenu
             this.SelectTab(this.SelectedTab - 1, true);
         else
             base.receiveGamePadButton(b);
+    }
+
+    public override void update(GameTime time)
+    {
+        base.update(time);
+
+        // the right stick of the gamepad scrolls the details
+        float stick = Game1.input.GetGamePadState().ThumbSticks.Right.Y;
+        if (this.SelectedTab != NotesTab && Math.Abs(stick) > 0.5f && Game1.ticks % 8 == 0)
+            this.Details.Scroll(stick > 0 ? 1 : -1);
     }
 
     public override void draw(SpriteBatch b)
@@ -217,6 +237,7 @@ public class RecipeBookMenu : IClickableMenu
             this.NotesFirst = this.FirstNoteToShow();
         }
         this.SelectedEntry = -1;
+        this.Details.Reset();
         for (int i = 0; i < this.Entries.Length && tab != NotesTab; i++)
         {
             if (this.Entries[i].Tier == tab + 1)
@@ -349,18 +370,23 @@ public class RecipeBookMenu : IClickableMenu
     private void DrawDetails(SpriteBatch b)
     {
         if (this.SelectedEntry < 0)
+        {
+            this.Details.Hide();
             return;
+        }
 
         ChocolateEntry entry = this.Entries[this.SelectedEntry];
         int left = this.xPositionOnScreen + 56 + Columns * SlotSize + (Columns - 1) * SlotGap + 40;
-        int textWidth = this.xPositionOnScreen + this.width - 56 - left;
+        int fullWidth = this.xPositionOnScreen + this.width - 56 - left;
+        int textWidth = fullWidth - DetailRows.ArrowStrip;
         int y = this.yPositionOnScreen + ContentOffsetY;
 
         if (entry.QualifiedItemId == null)
         {
+            this.Details.Hide();
             Utility.drawTextWithShadow(b, "?", Game1.dialogueFont, new Vector2(left, y), Game1.textColor);
             y += 60;
-            Utility.drawTextWithShadow(b, Game1.parseText(this.Translation.Get("menu.locked"), Game1.smallFont, textWidth), Game1.smallFont, new Vector2(left, y), Game1.textColor);
+            Utility.drawTextWithShadow(b, Game1.parseText(this.Translation.Get("menu.locked"), Game1.smallFont, fullWidth), Game1.smallFont, new Vector2(left, y), Game1.textColor);
             return;
         }
 
@@ -374,37 +400,42 @@ public class RecipeBookMenu : IClickableMenu
         {
             string sells = this.Translation.Get("book.price", new { price });
             Vector2 sellsSize = Game1.smallFont.MeasureString(sells);
-            Utility.drawTextWithShadow(b, sells, Game1.smallFont, new Vector2(left + textWidth - sellsSize.X, y + 14), Color.SaddleBrown);
+            Utility.drawTextWithShadow(b, sells, Game1.smallFont, new Vector2(left + fullWidth - sellsSize.X, y + 14), Color.SaddleBrown);
         }
         y += 56;
 
-        string description = Game1.parseText(data.Description, Game1.smallFont, textWidth);
-        Utility.drawTextWithShadow(b, description, Game1.smallFont, new Vector2(left, y), Game1.textColor);
-        y += (int)Game1.smallFont.MeasureString(description).Y + 16;
-
-        Utility.drawTextWithShadow(b, this.Translation.Get("menu.ingredients"), Game1.smallFont, new Vector2(left, y), Color.SaddleBrown);
-        y += 34;
+        // the description, the ingredients and the effect scroll below the name
+        this.Details.Begin();
+        this.Details.AddLines(Game1.parseText(data.Description, Game1.smallFont, textWidth), Game1.smallFont, left, Game1.textColor);
+        this.Details.AddGap(16);
+        string ingredientsLabel = this.Translation.Get("menu.ingredients");
+        this.Details.Add(34, (sb, yy) => Utility.drawTextWithShadow(sb, ingredientsLabel, Game1.smallFont, new Vector2(left, yy), Color.SaddleBrown));
 
         for (int i = 0; i < entry.Ingredients.Length; i++)
         {
             ChocolateIngredient ingredient = entry.Ingredients[i];
-            this.IngredientIcons[this.SelectedEntry][i]?.drawInMenu(b, new Vector2(left, y - 4), 0.75f, 1f, 0.9f, StackDrawType.Hide, Color.White, true);
+            int index = i;
+            this.Details.Add(44, (sb, yy) =>
+            {
+                this.IngredientIcons[this.SelectedEntry][index]?.drawInMenu(sb, new Vector2(left, yy - 4), 0.75f, 1f, 0.9f, StackDrawType.Hide, Color.White, true);
 
-            string name = ingredient.DisplayName ?? ItemRegistry.GetDataOrErrorItem(ingredient.QualifiedItemIds[0]).DisplayName;
-            Utility.drawTextWithShadow(b, name, Game1.smallFont, new Vector2(left + 56, y + 6), Game1.textColor);
+                string name = ingredient.DisplayName ?? ItemRegistry.GetDataOrErrorItem(ingredient.QualifiedItemIds[0]).DisplayName;
+                Utility.drawTextWithShadow(sb, name, Game1.smallFont, new Vector2(left + 56, yy + 6), Game1.textColor);
 
-            // how many the recipe needs (the book doesn't show what the player carries, the table does)
-            string amount = $"x{ingredient.Count}";
-            Vector2 amountSize = Game1.smallFont.MeasureString(amount);
-            Utility.drawTextWithShadow(b, amount, Game1.smallFont, new Vector2(left + textWidth - amountSize.X, y + 6), Game1.textColor);
-
-            y += 44;
+                // how many the recipe needs (the book doesn't show what the player carries, the table does)
+                string amount = $"x{ingredient.Count}";
+                Vector2 amountSize = Game1.smallFont.MeasureString(amount);
+                Utility.drawTextWithShadow(sb, amount, Game1.smallFont, new Vector2(left + textWidth - amountSize.X, yy + 6), Game1.textColor);
+            });
         }
 
-        y += 22;
-        Utility.drawTextWithShadow(b, this.Translation.Get("menu.effect"), Game1.smallFont, new Vector2(left, y), Color.SaddleBrown);
-        y += 34;
-        Utility.drawTextWithShadow(b, Game1.parseText(entry.Effect, Game1.smallFont, textWidth), Game1.smallFont, new Vector2(left, y), Game1.textColor);
+        this.Details.AddGap(22);
+        string effectLabel = this.Translation.Get("menu.effect");
+        this.Details.Add(34, (sb, yy) => Utility.drawTextWithShadow(sb, effectLabel, Game1.smallFont, new Vector2(left, yy), Color.SaddleBrown));
+        this.Details.AddLines(Game1.parseText(entry.Effect, Game1.smallFont, textWidth), Game1.smallFont, left, Game1.textColor);
+
+        int areaBottom = this.yPositionOnScreen + this.height - 56;
+        this.Details.Draw(b, y, areaBottom - y, left + textWidth + 8);
     }
 
     /// <summary>The notes the player reached, in order.</summary>
