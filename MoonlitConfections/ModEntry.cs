@@ -559,7 +559,7 @@ internal sealed class ModEntry : Mod
             };
             string title = ItemRegistry.GetDataOrErrorItem($"(O){chocolateId}").DisplayName;
             Game1.activeClickableMenu = new MinigameMenu(this.Helper.Translation, title, chart, this.SongCueId(name),
-                new MinigameSounds(this.SoundCues[0].Cue, this.SoundCues[1].Cue, this.SoundCues[2].Cue), onFinished, practice);
+                new MinigameSounds(this.SoundCues[0].Cue, this.SoundCues[1].Cue, this.SoundCues[2].Cue), onFinished, new LaneBindings(this.ModManifest.UniqueID), practice);
             return;
         }
     }

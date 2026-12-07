@@ -8,6 +8,7 @@ retesting after changes.
 
 | Area | Result |
 |---|---|
+| Change keys of the minigame | Not tested |
 | Build, install and loading in SMAPI | Passed (with warning `CS9057`) |
 | Letter stationery, text and title, delivered with the console command | Passed |
 | Letter after harvesting a Sweet Gem Berry | Passed |
@@ -588,6 +589,26 @@ table are in the next section.
 | Close the minigame (Esc before starting, or after the result) | The music of the place comes back at the volume of the options. |
 | Open it with the music volume set low in the options, then close it | The music comes back at that low volume, not at full volume. |
 | Open it and go back to the title screen without closing it, then load a save | The music plays normally. |
+
+## Change keys of the minigame
+
+Run `moonlit_minigame honey-wisp` (or any song) and look at the instructions screen.
+
+| Step | Expected result |
+|---|---|
+| Look under the instructions | A "Change keys" button, with the hint "Tab, or Y on a gamepad". |
+| Click it (or press Tab) | The screen shows a card for each lane of the song (2, 3 or 4), with the pad button and the keys. |
+| Click the lane A, then press Q | The card of A shows "Key: Q". While it waits, it says "Press a key or a pad button...". |
+| Click the lane X, then press Q | X gets Q and A gets the key X had: the two swapped, and a green line says so. |
+| Click a lane, then press a pad button (for example RB) | The card shows "Pad: RB". Using a button of another lane swaps the two. |
+| Click a lane, then click with the left and then the right mouse button in the box | The card shows "Left click" and "Right click". |
+| Press Esc while it waits | It stops waiting and nothing changes. |
+| With the keyboard: arrows to choose a lane, Enter to change it | Works. |
+| With a gamepad: D-pad to choose, A to change, Y for Reset, B to go back | Works. |
+| Click "Reset" (or R) | The lanes go back to the keys of the game. |
+| Click "Done" (or Esc) and start the song | The instructions and the labels under the lanes show the new keys, and the notes are hit with them. |
+| Save, exit, load, and open the minigame again | The keys chosen are still there. In another save they are the keys of the game. |
+| Play with a lane on a mouse button | Clicking hits the notes of that lane. |
 
 ## Make and Practice at the table
 

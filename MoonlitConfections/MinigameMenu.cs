@@ -84,6 +84,7 @@ public class MinigameMenu : IClickableMenu
     private readonly string Title;
     private readonly Action<MinigameResult> OnFinished;
     private readonly bool Practice;
+    private readonly LaneBindings Bindings;
     private readonly Judgement[] Judged;
 
     /// <summary>The time of the current phase. In the playing phase the music starts when it reaches the travel time.</summary>
@@ -95,6 +96,24 @@ public class MinigameMenu : IClickableMenu
     private int GoodCount;
     private int MissCount;
     private MinigameResult? Result;
+
+    /// <summary>Whether the screen to choose the keys is open (it replaces the instructions).</summary>
+    private bool Editing;
+
+    /// <summary>The index in the lanes of the lane being changed.</summary>
+    private int EditLane;
+
+    /// <summary>Whether the screen waits for the player to press the key or button of the lane being changed.</summary>
+    private bool Listening;
+
+    /// <summary>The line under the lanes of the screen to choose the keys, such as which lanes swapped.</summary>
+    private string Notice = "";
+
+    private Rectangle[] LaneCards = Array.Empty<Rectangle>();
+    private Rectangle ChangeButton;
+    private Rectangle ResetButton;
+    private Rectangle DoneButton;
+    private Rectangle MouseZone;
 
     /// <summary>The lanes of the song: A and X, plus B (Tier II) and Y (Tier III) when the song has notes for them.</summary>
     private readonly string[] Lanes;
@@ -108,8 +127,9 @@ public class MinigameMenu : IClickableMenu
     /// <param name="cueId">The audio cue of the song.</param>
     /// <param name="sounds">The audio cues of the sounds of the judgements.</param>
     /// <param name="onFinished">Called once, when the results show.</param>
+    /// <param name="bindings">The keys and pad buttons of the lanes.</param>
     /// <param name="practice">Whether this is practice: the results say that no chocolate was made.</param>
-    public MinigameMenu(ITranslationHelper translation, string title, SongChart chart, string cueId, MinigameSounds sounds, Action<MinigameResult> onFinished, bool practice = false)
+    public MinigameMenu(ITranslationHelper translation, string title, SongChart chart, string cueId, MinigameSounds sounds, Action<MinigameResult> onFinished, LaneBindings bindings, bool practice = false)
         : base(0, 0, 900, 640, showUpperRightCloseButton: false)
     {
         this.Translation = translation;
@@ -119,6 +139,7 @@ public class MinigameMenu : IClickableMenu
         this.Sounds = sounds;
         this.OnFinished = onFinished;
         this.Practice = practice;
+        this.Bindings = bindings;
         this.Judged = new Judgement[chart.Notes.Count];
         this.Lanes = chart.Notes.Any(note => note.Button == "Y") ? new[] { "A", "X", "B", "Y" } : chart.Notes.Any(note => note.Button == "B") ? new[] { "A", "X", "B" } : new[] { "A", "X" };
         this.LastJudgement = new (Judgement, double)[this.Lanes.Length];
@@ -179,7 +200,11 @@ public class MinigameMenu : IClickableMenu
         switch (this.CurrentPhase)
         {
             case Phase.Instructions:
-                if (this.IsConfirmKey(key))
+                if (this.Editing)
+                    this.EditKeyPress(key);
+                else if (key == Keys.Tab)
+                    this.OpenEditor();
+                else if (this.IsConfirmKey(key))
                     this.StartCountdown();
                 else if (this.IsLeaveKey(key))
                     this.exitThisMenu();
@@ -208,7 +233,11 @@ public class MinigameMenu : IClickableMenu
         switch (this.CurrentPhase)
         {
             case Phase.Instructions:
-                if (b == Buttons.A)
+                if (this.Editing)
+                    this.EditPad(b);
+                else if (b == Buttons.Y)
+                    this.OpenEditor();
+                else if (b == Buttons.A)
                     this.StartCountdown();
                 else if (b == Buttons.B)
                     this.exitThisMenu();
@@ -220,14 +249,9 @@ public class MinigameMenu : IClickableMenu
                 break;
 
             case Phase.Playing:
-                if (b == Buttons.A)
-                    this.Hit("A");
-                else if (b == Buttons.X)
-                    this.Hit("X");
-                else if (b == Buttons.B)
-                    this.Hit("B");
-                else if (b == Buttons.Y)
-                    this.Hit("Y");
+                string? padLane = this.Lanes.FirstOrDefault(name => this.Bindings.Pad(name) == b);
+                if (padLane != null)
+                    this.Hit(padLane);
                 break;
 
             case Phase.Results:
@@ -239,17 +263,21 @@ public class MinigameMenu : IClickableMenu
 
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
-        // the use tool button is the left mouse button in the default settings, so a click can hit an X note
-        bool leftClickIsUseTool = Game1.options.useToolButton.Any(button => button.mouseLeft);
         switch (this.CurrentPhase)
         {
             case Phase.Instructions:
-                this.StartCountdown();
+                if (this.Editing)
+                    this.EditClick(x, y, left: true);
+                else if (this.ChangeButton.Contains(x, y))
+                    this.OpenEditor();
+                else
+                    this.StartCountdown();
                 break;
 
             case Phase.Playing:
-                if (leftClickIsUseTool)
-                    this.Hit("X");
+                string? lane = this.LaneForMouse(left: true);
+                if (lane != null)
+                    this.Hit(lane);
                 break;
 
             case Phase.Results:
@@ -260,8 +288,18 @@ public class MinigameMenu : IClickableMenu
 
     public override void receiveRightClick(int x, int y, bool playSound = true)
     {
-        if (this.CurrentPhase == Phase.Playing && Game1.options.actionButton.Any(button => button.mouseRight))
-            this.Hit("A");
+        if (this.CurrentPhase == Phase.Instructions && this.Editing)
+        {
+            this.EditClick(x, y, left: false);
+            return;
+        }
+
+        if (this.CurrentPhase != Phase.Playing)
+            return;
+
+        string? lane = this.LaneForMouse(left: false);
+        if (lane != null)
+            this.Hit(lane);
     }
 
     public override void draw(SpriteBatch b)
@@ -273,7 +311,10 @@ public class MinigameMenu : IClickableMenu
         switch (this.CurrentPhase)
         {
             case Phase.Instructions:
-                this.DrawInstructions(b);
+                if (this.Editing)
+                    this.DrawEditor(b);
+                else
+                    this.DrawInstructions(b);
                 break;
 
             case Phase.Countdown:
@@ -365,26 +406,11 @@ public class MinigameMenu : IClickableMenu
 
     private bool IsLeaveKey(Keys key) => key == Keys.Escape || Game1.options.doesInputListContain(Game1.options.menuButton, key);
 
-    /// <summary>Get the lane of a key: "A" for the action button, "X" for the use tool button and "B" for the cancel button, as the game has them set.</summary>
-    private string? LaneForKey(Keys key)
-    {
-        if (Game1.options.doesInputListContain(Game1.options.actionButton, key))
-            return "A";
-        if (Game1.options.doesInputListContain(Game1.options.useToolButton, key))
-            return "X";
-        if (this.Lanes.Contains("B") && Game1.options.doesInputListContain(CancelButtons(), key))
-            return "B";
-        if (this.Lanes.Contains("Y") && Game1.options.doesInputListContain(Game1.options.menuButton, key))
-            return "Y";
-        return null;
-    }
+    /// <summary>Get the lane of a key, as the keys of the lanes are set.</summary>
+    private string? LaneForKey(Keys key) => this.Lanes.FirstOrDefault(name => this.Bindings.MatchesKey(name, key));
 
-    /// <summary>The keys the game has set for cancel and back. If the options don't have them, it is Escape.</summary>
-    private static InputButton[] CancelButtons()
-    {
-        var field = typeof(Options).GetField("cancelButton");
-        return field?.GetValue(Game1.options) as InputButton[] ?? new[] { new InputButton(Keys.Escape) };
-    }
+    /// <summary>Get the lane of a mouse button, if a lane has it.</summary>
+    private string? LaneForMouse(bool left) => this.Lanes.FirstOrDefault(name => this.Bindings.MatchesMouse(name, left));
 
     /// <summary>Describe the keys and mouse buttons of an action, as the game has them set.</summary>
     private static string DescribeInput(InputButton[] buttons)
@@ -392,7 +418,152 @@ public class MinigameMenu : IClickableMenu
         return string.Join(" / ", buttons.Select(button => button.mouseLeft ? "Left click" : button.mouseRight ? "Right click" : button.key.ToString()));
     }
 
-    private string KeysOf(string lane) => DescribeInput(lane == "A" ? Game1.options.actionButton : lane == "X" ? Game1.options.useToolButton : lane == "B" ? CancelButtons() : Game1.options.menuButton);
+    private string KeysOf(string lane) => this.Bindings.DescribeKeys(lane);
+
+    // ----- choosing the keys -----
+
+    private void OpenEditor()
+    {
+        this.Editing = true;
+        this.EditLane = 0;
+        this.Listening = false;
+        this.Notice = "";
+        Game1.playSound("bigSelect");
+    }
+
+    private void CloseEditor()
+    {
+        this.Editing = false;
+        this.Listening = false;
+        Game1.playSound("bigDeSelect");
+    }
+
+    private void ResetBindings()
+    {
+        this.Bindings.Reset();
+        this.Listening = false;
+        this.Notice = this.Translation.Get("minigame.keys-reset-done").ToString();
+        Game1.playSound("trashcan");
+    }
+
+    private void StartListening()
+    {
+        this.Listening = true;
+        this.Notice = "";
+        Game1.playSound("smallSelect");
+    }
+
+    /// <summary>Give the lane being changed a key or a mouse button.</summary>
+    private void AssignKey(string token)
+    {
+        string lane = this.Lanes[this.EditLane];
+        string? other = this.Bindings.AssignKey(lane, token, this.Lanes);
+        this.Listening = false;
+        this.Notice = other == null ? "" : this.Translation.Get("minigame.keys-swapped", new { a = lane, b = other }).ToString();
+        Game1.playSound("coin");
+    }
+
+    /// <summary>Give the lane being changed a pad button.</summary>
+    private void AssignPad(Buttons button)
+    {
+        string lane = this.Lanes[this.EditLane];
+        string? other = this.Bindings.AssignPad(lane, button, this.Lanes);
+        this.Listening = false;
+        this.Notice = other == null ? "" : this.Translation.Get("minigame.keys-swapped", new { a = lane, b = other }).ToString();
+        Game1.playSound("coin");
+    }
+
+    private void EditKeyPress(Keys key)
+    {
+        if (this.Listening)
+        {
+            if (key == Keys.Escape)
+                this.Listening = false;
+            else if (key != Keys.None)
+                this.AssignKey(key.ToString());
+            return;
+        }
+
+        if (key == Keys.Escape || Game1.options.doesInputListContain(Game1.options.menuButton, key))
+            this.CloseEditor();
+        else if (key == Keys.R)
+            this.ResetBindings();
+        else if (key == Keys.Enter || Game1.options.doesInputListContain(Game1.options.actionButton, key))
+            this.StartListening();
+        else if (key == Keys.Up || key == Keys.Left)
+            this.EditLane = (this.EditLane + this.Lanes.Length - 1) % this.Lanes.Length;
+        else if (key == Keys.Down || key == Keys.Right)
+            this.EditLane = (this.EditLane + 1) % this.Lanes.Length;
+    }
+
+    private void EditPad(Buttons button)
+    {
+        if (this.Listening)
+        {
+            if (button == Buttons.Start || button == Buttons.Back)
+                this.Listening = false;
+            else
+                this.AssignPad(button);
+            return;
+        }
+
+        switch (button)
+        {
+            case Buttons.DPadUp:
+            case Buttons.DPadLeft:
+                this.EditLane = (this.EditLane + this.Lanes.Length - 1) % this.Lanes.Length;
+                break;
+            case Buttons.DPadDown:
+            case Buttons.DPadRight:
+                this.EditLane = (this.EditLane + 1) % this.Lanes.Length;
+                break;
+            case Buttons.A:
+                this.StartListening();
+                break;
+            case Buttons.B:
+                this.CloseEditor();
+                break;
+            case Buttons.Y:
+                this.ResetBindings();
+                break;
+        }
+    }
+
+    private void EditClick(int x, int y, bool left)
+    {
+        // while it waits for a key, the box accepts the mouse buttons
+        if (this.Listening && this.MouseZone.Contains(x, y))
+        {
+            this.AssignKey(left ? "MouseLeft" : "MouseRight");
+            return;
+        }
+
+        if (!left)
+            return;
+
+        if (this.DoneButton.Contains(x, y))
+        {
+            this.CloseEditor();
+            return;
+        }
+
+        if (this.ResetButton.Contains(x, y))
+        {
+            this.ResetBindings();
+            return;
+        }
+
+        // one click on a lane chooses it, and then the next key or button pressed is its
+        for (int i = 0; i < this.LaneCards.Length; i++)
+        {
+            if (this.LaneCards[i].Contains(x, y))
+            {
+                this.EditLane = i;
+                this.StartListening();
+                return;
+            }
+        }
+    }
 
     // ----- layout and drawing -----
 
@@ -434,7 +605,7 @@ public class MinigameMenu : IClickableMenu
 
             // the line, and the two ways to press the lane: the pad button and the keys
             b.Draw(Game1.staminaRect, new Rectangle(left, this.LineY + NoteSize / 2 - 2, LaneWidth, 4), LaneColor(name));
-            string pad = this.Translation.Get("minigame.pad", new { button = name });
+            string pad = this.Translation.Get("minigame.pad", new { button = this.Bindings.DescribePad(name) });
             string keys = this.Translation.Get("minigame.key", new { keys = this.KeysOf(name) });
             int textY = this.LineY + NoteSize + 14;
             Utility.drawTextWithShadow(b, Game1.parseText(pad, Game1.smallFont, LaneWidth), Game1.smallFont, new Vector2(left, textY), Game1.textColor);
@@ -518,7 +689,7 @@ public class MinigameMenu : IClickableMenu
             Vector2 size = Game1.dialogueFont.MeasureString(lane);
             Utility.drawTextWithShadow(b, lane, Game1.dialogueFont, new Vector2(x + NoteSize / 2 - size.X / 2, rowY + NoteSize / 2 - size.Y / 2), Game1.textColor);
 
-            string pad = this.Translation.Get("minigame.pad", new { button = lane });
+            string pad = this.Translation.Get("minigame.pad", new { button = this.Bindings.DescribePad(lane) });
             string keys = Game1.parseText(this.Translation.Get("minigame.key", new { keys = this.KeysOf(lane) }), Game1.smallFont, columnWidth - NoteSize - 40);
             Utility.drawTextWithShadow(b, pad, Game1.smallFont, new Vector2(x + NoteSize + 20, rowY + 2), Game1.textColor);
             Utility.drawTextWithShadow(b, keys, Game1.smallFont, new Vector2(x + NoteSize + 20, rowY + 32), Game1.textColor);
@@ -532,6 +703,89 @@ public class MinigameMenu : IClickableMenu
 
         string start = Game1.parseText(this.Translation.Get("minigame.start", new { keys = DescribeInput(Game1.options.actionButton) }), Game1.smallFont, width);
         Utility.drawTextWithShadow(b, start, Game1.smallFont, new Vector2(left, y), Color.SaddleBrown);
+        y += (int)Game1.smallFont.MeasureString(start).Y + 16;
+
+        // the button which opens the screen to choose the keys
+        this.ChangeButton = new Rectangle(left, y, 260, 56);
+        IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), this.ChangeButton.X, this.ChangeButton.Y, this.ChangeButton.Width, this.ChangeButton.Height, Color.White, 1f, false);
+        string change = this.Translation.Get("minigame.change-keys");
+        Vector2 changeSize = Game1.smallFont.MeasureString(change);
+        Utility.drawTextWithShadow(b, change, Game1.smallFont, new Vector2(this.ChangeButton.Center.X - changeSize.X / 2f, this.ChangeButton.Center.Y - changeSize.Y / 2f), Game1.textColor);
+        Utility.drawTextWithShadow(b, this.Translation.Get("minigame.change-hint"), Game1.smallFont, new Vector2(this.ChangeButton.Right + 20, this.ChangeButton.Center.Y - changeSize.Y / 2f), Color.SaddleBrown);
+    }
+
+    /// <summary>The screen to choose the key and the pad button of each lane.</summary>
+    private void DrawEditor(SpriteBatch b)
+    {
+        this.ChangeButton = Rectangle.Empty;
+        int left = this.xPositionOnScreen + 56;
+        int width = this.width - 112;
+        int y = this.yPositionOnScreen + 110;
+
+        string how = Game1.parseText(this.Translation.Get("minigame.keys-how"), Game1.smallFont, width);
+        Utility.drawTextWithShadow(b, how, Game1.smallFont, new Vector2(left, y), Game1.textColor);
+        y += (int)Game1.smallFont.MeasureString(how).Y + 20;
+
+        // a card for each lane, two in a row
+        int columnWidth = width / 2;
+        int rowHeight = NoteSize + 40;
+        this.LaneCards = new Rectangle[this.Lanes.Length];
+        for (int i = 0; i < this.Lanes.Length; i++)
+        {
+            string lane = this.Lanes[i];
+            var card = new Rectangle(left + i % 2 * columnWidth, y + i / 2 * rowHeight, columnWidth - 16, rowHeight - 10);
+            this.LaneCards[i] = card;
+            bool selected = i == this.EditLane;
+            IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), card.X, card.Y, card.Width, card.Height, selected ? Color.Plum : Color.White, 1f, false);
+
+            int boxX = card.X + 16;
+            int boxY = card.Y + (card.Height - NoteSize) / 2;
+            IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), boxX, boxY, NoteSize, NoteSize, LaneColor(lane), 1f, false);
+            Vector2 size = Game1.dialogueFont.MeasureString(lane);
+            Utility.drawTextWithShadow(b, lane, Game1.dialogueFont, new Vector2(boxX + NoteSize / 2 - size.X / 2, boxY + NoteSize / 2 - size.Y / 2), Game1.textColor);
+
+            int textX = boxX + NoteSize + 20;
+            if (selected && this.Listening)
+            {
+                string waiting = Game1.parseText(this.Translation.Get("minigame.keys-listening"), Game1.smallFont, card.Right - textX - 12);
+                Utility.drawTextWithShadow(b, waiting, Game1.smallFont, new Vector2(textX, card.Y + 14), Color.DarkRed);
+            }
+            else
+            {
+                string pad = this.Translation.Get("minigame.pad", new { button = this.Bindings.DescribePad(lane) });
+                string keys = Game1.parseText(this.Translation.Get("minigame.key", new { keys = this.KeysOf(lane) }), Game1.smallFont, card.Right - textX - 12);
+                Utility.drawTextWithShadow(b, pad, Game1.smallFont, new Vector2(textX, card.Y + 10), Game1.textColor);
+                Utility.drawTextWithShadow(b, keys, Game1.smallFont, new Vector2(textX, card.Y + 38), Game1.textColor);
+            }
+        }
+        y += (this.Lanes.Length + 1) / 2 * rowHeight + 4;
+
+        // the box for the mouse buttons shows only while the screen waits for a key
+        this.MouseZone = Rectangle.Empty;
+        if (this.Listening)
+        {
+            this.MouseZone = new Rectangle(left, y, width - 16, 56);
+            IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), this.MouseZone.X, this.MouseZone.Y, this.MouseZone.Width, this.MouseZone.Height, Color.LightGray, 1f, false);
+            string mouse = this.Translation.Get("minigame.keys-mouse");
+            Vector2 mouseSize = Game1.smallFont.MeasureString(mouse);
+            Utility.drawTextWithShadow(b, mouse, Game1.smallFont, new Vector2(this.MouseZone.Center.X - mouseSize.X / 2f, this.MouseZone.Center.Y - mouseSize.Y / 2f), Game1.textColor);
+        }
+        else if (this.Notice.Length > 0)
+        {
+            Utility.drawTextWithShadow(b, this.Notice, Game1.smallFont, new Vector2(left, y + 14), Color.ForestGreen);
+        }
+
+        // Reset and Done, at the bottom
+        int buttonsY = this.yPositionOnScreen + this.height - 100;
+        this.ResetButton = new Rectangle(left, buttonsY, 160, 56);
+        this.DoneButton = new Rectangle(left + 180, buttonsY, 160, 56);
+        foreach ((Rectangle button, string label) in new[] { (this.ResetButton, this.Translation.Get("minigame.keys-reset").ToString()), (this.DoneButton, this.Translation.Get("minigame.keys-done").ToString()) })
+        {
+            IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), button.X, button.Y, button.Width, button.Height, Color.White, 1f, false);
+            Vector2 labelSize = Game1.smallFont.MeasureString(label);
+            Utility.drawTextWithShadow(b, label, Game1.smallFont, new Vector2(button.Center.X - labelSize.X / 2f, button.Center.Y - labelSize.Y / 2f), Game1.textColor);
+        }
+        Utility.drawTextWithShadow(b, this.Translation.Get("minigame.keys-help"), Game1.smallFont, new Vector2(this.DoneButton.Right + 24, buttonsY + 12), Color.SaddleBrown);
     }
 
     private void DrawResults(SpriteBatch b)
