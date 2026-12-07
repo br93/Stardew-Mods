@@ -106,6 +106,11 @@ public class MinigameMenu : IClickableMenu
     /// <summary>Whether the screen waits for the player to press the key or button of the lane being changed.</summary>
     private bool Listening;
 
+    /// <summary>When the screen started to wait for a key (the game's clock, in milliseconds). The press which started it, which a gamepad can send twice (as the A button and as a click), must not be taken as the key.</summary>
+    private long ListenStartedAt;
+
+    private bool JustStartedListening => Environment.TickCount64 - this.ListenStartedAt < 350;
+
     /// <summary>The line under the lanes of the screen to choose the keys, such as which lanes swapped.</summary>
     private string Notice = "";
 
@@ -486,7 +491,11 @@ public class MinigameMenu : IClickableMenu
 
     private void StartListening()
     {
+        if (this.Listening)
+            return;
+
         this.Listening = true;
+        this.ListenStartedAt = Environment.TickCount64;
         this.Notice = "";
         Game1.playSound("smallSelect");
     }
@@ -515,6 +524,8 @@ public class MinigameMenu : IClickableMenu
     {
         if (this.Listening)
         {
+            if (this.JustStartedListening)
+                return;
             if (key == Keys.Escape)
                 this.Listening = false;
             else if (key != Keys.None)
@@ -538,6 +549,8 @@ public class MinigameMenu : IClickableMenu
     {
         if (this.Listening)
         {
+            if (this.JustStartedListening)
+                return;
             if (button == Buttons.Start || button == Buttons.Back)
                 this.Listening = false;
             else
@@ -572,6 +585,8 @@ public class MinigameMenu : IClickableMenu
         // while it waits for a key, the box accepts the mouse buttons
         if (this.Listening && this.MouseZone.Contains(x, y))
         {
+            if (this.JustStartedListening)
+                return;
             this.AssignKey(left ? "MouseLeft" : "MouseRight");
             return;
         }
