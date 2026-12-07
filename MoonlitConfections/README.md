@@ -4,9 +4,8 @@ A Stardew Valley mod about chocolate: a mysterious ghost notices your Sweet Gem 
 them into extraordinary chocolates. Inspired by the upcoming game Haunted Chocolatier, with its own names, art
 and story.
 
-This is an early version. You can already go from the first harvest to making the four Tier I chocolates; the
-rest of the mod (recipe book, minigame, higher tiers and the later steps) is planned feature by feature and
-doesn't exist yet.
+This is an early version. You can already go from the first harvest to making the chocolates of Tier I and Tier II;
+the rest of the mod (the higher tiers and the later steps) is planned feature by feature and doesn't exist yet.
 
 ## Status
 
@@ -51,27 +50,29 @@ Back up your saves before installing.
     selected chocolate its description, ingredients and effect, and how many times you made it ("Made: N"). Ingredients
     show as what you carry over what is needed, in red when missing, and only the backpack counts (not chests). The
     four Tier I chocolates are listed under "Tier I", followed by "?" slots for the recipes of Tier II, Tier III and
-    Tier IV, which aren't discovered yet. It's meant to work with mouse, keyboard and gamepad (the gamepad is
+    Tier IV, which aren't discovered yet. The two Tier II chocolates take the place of their "?" slots once Tier II
+    unlocks (see Progression). It's meant to work with mouse, keyboard and gamepad (the gamepad is
     untested).
   - **Make.** The Make button opens the rhythm minigame of the chocolate. When the song ends, the ingredients are
-    taken from your backpack, 20 in-game minutes pass (the clock doesn't move during the song) and you get the
+    taken from your backpack, the time of the tier passes (20 in-game minutes in Tier I and 40 in Tier II; the clock doesn't move during the song) and you get the
     chocolate with the quality and quantity the result earned (Iridium gives two). Each chocolate counts in "Made: N",
     so an Iridium result counts twice. Nothing is spent if you leave before the song starts. It refuses, and spends
-    nothing, when something is missing or when the 20 minutes would reach 2 a.m. The floating truffle shows over the
+    nothing, when something is missing or when the time would reach 2 a.m. The floating truffle shows over the
     table when you close the results.
   - **Practice.** The Practice button plays the same song with no cost and no reward, and works without the
     ingredients. The results say that no chocolate was made.
   - **Quick Craft.** The button of the menu makes one chocolate at a time. It takes the ingredients from your
-    backpack and 20 in-game minutes, plays a reward sound and gives the chocolate (the game shows its usual "+1"
+    backpack and the time of the tier (20 in-game minutes in Tier I and 40 in Tier II), plays a reward sound and gives the chocolate (the game shows its usual "+1"
     item message). If your backpack is full, the chocolate drops at your feet. The table refuses, and spends
-    nothing, when something is missing or when the 20 minutes would reach 2 a.m. A floating chocolate truffle shows
+    nothing, when something is missing or when the time would reach 2 a.m. A floating chocolate truffle shows
     over the table for 8 seconds when a chocolate is done.
   - **Quality.** Quick Craft always gives one chocolate of normal quality, in every tier, and luck doesn't change
     that. Higher quality (Silver, Gold and Iridium) and two chocolates come only from the minigame.
   - **Progression.** Making chocolates unlocks the next tiers: Tier II needs 3 units of each Tier I recipe, Tier III
     needs 3 of each Tier II recipe and Tier IV needs 2 of each Tier III recipe. Both chocolates of an Iridium result
-    and Quick Craft count. For now the unlock is only kept in your save, with nothing shown on the screen, because the
-    recipes of Tier II and above don't exist yet. A tier can't unlock while the recipes of the tier below don't exist.
+    and Quick Craft count. When Tier II unlocks, its two recipes show in the table menu and in the recipe book in place
+    of the "?" slots. The unlock of the higher tiers is only kept in your save, with nothing shown on the screen,
+    because their recipes don't exist yet. A tier can't unlock while the recipes of the tier below don't exist.
   - **Counters.** The count of each recipe is kept in your save, starts at zero and only counts chocolates made at
     the table.
 - **Traveling Cart.** After you have read the third letter, the cart sells two things, at the top of its list: the
@@ -83,6 +84,15 @@ Back up your saves before installing.
   - **Phantom Truffle** (1 Gem Cocoa, 1 milk of any kind): +1 speed for 5 minutes and 30 energy. Sells for 813g.
   - **Honey Wisp** (1 Gem Cocoa, 1 honey of any kind): +2 luck for 6 minutes and 30 energy. Sells for 780g.
   - **Midnight Heart** (1 Gem Cocoa, 1 Sugar, 1 Earth Crystal): can't be eaten, it's meant as a gift. Sells for 780g.
+
+- **Tier II chocolates.** Two chocolates which show once Tier II unlocks. They need a Twilight Spark, which the gentle
+  ghosts of the Mines leave. They are Artisan Goods too, and they take 40 in-game minutes to make:
+  - **Autumn Ember** (2 Gem Cocoa, 1 Maple Syrup, 3 Hazelnut, 1 Twilight Spark): restores 200 energy and 90 health,
+    and gives +3 defense for 7 minutes. Sells for 1600g.
+  - **Dawn Mocha** (2 Gem Cocoa, 3 Coffee Bean, 1 Large Milk, 1 Twilight Spark): restores 50 energy and gives +2
+    speed and +1 farming for 7 minutes. Sells for 1800g.
+  - **Make and Practice.** They don't work for the Tier II chocolates yet, because their songs and the third button
+    of the minigame (B) come in the next step. Quick Craft works.
 
 - **Moonlit Recipe Book.** A purple book with a golden crescent moon and a star, in the ghost's handwriting. It
   can't be sold in the shipping bin, trashed, eaten or given as a gift.
@@ -101,8 +111,9 @@ Back up your saves before installing.
     change tab).
   - **Ghost's Notes.** The last tab has the ghost's notes, short thoughts in his own words, which he writes as you
     make progress. A small gold star shows on the tab when there is a new note you haven't read, and goes away when
-    you open the tab (there's no popup and no sound). Two notes exist so far: the first when you get the book, and
-    the second when you have made all four Tier I chocolates. A dim "..." after the last note shows the book isn't
+    you open the tab (there's no popup and no sound). Four notes exist so far: the first when you get the book,
+    the second when you have made all four Tier I chocolates, the third when you make your first Tier II chocolate
+    and the fourth when you have made both. A dim "..." after the last note shows the book isn't
     finished. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
 
 - **Hunt materials and the gentle ghost (in progress).** Three materials which the gentle ghosts of the Mines leave,

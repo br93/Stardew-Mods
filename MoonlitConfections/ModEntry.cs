@@ -46,6 +46,10 @@ internal sealed class ModEntry : Mod
     private string EclipseEssenceId = null!;
     private string MemoryEmberId = null!;
 
+    /// <summary>The item IDs of the Tier II chocolates.</summary>
+    private string AutumnEmberId = null!;
+    private string DawnMochaId = null!;
+
     /// <summary>The gentle ghost which floats in the current place, if there is one.</summary>
     private GentleGhost? Ghost;
     private Texture2D? GhostTexture;
@@ -94,11 +98,11 @@ internal sealed class ModEntry : Mod
     /// <summary>How close the player must be to a gentle ghost to touch it, in pixels (2.5 tiles).</summary>
     private const int GhostTouchDistance = 160;
 
-    /// <summary>How many in-game minutes a Quick Craft takes.</summary>
-    private const int QuickCraftMinutes = 20;
+    /// <summary>How many in-game minutes making a chocolate takes, by tier (Tier I is the first). Make and Quick Craft take the same time. With the minigame the clock only moves after the song.</summary>
+    private static readonly int[] MinutesByTier = { 0, 20, 40, 60, 120 };
 
-    /// <summary>How many in-game minutes making a Tier I chocolate with the minigame takes. The clock only moves after the song.</summary>
-    private const int MakeMinutes = 20;
+    /// <summary>How many in-game minutes making a chocolate of a recipe takes.</summary>
+    private static int MinutesFor(ChocolateEntry entry) => MinutesByTier[entry.Tier];
 
     /// <summary>The songs of the minigame, as the file name (without extension) and the name used in the audio cue ID.</summary>
     private static readonly (string File, string Name)[] Songs =
@@ -140,6 +144,8 @@ internal sealed class ModEntry : Mod
         this.TwilightSparkId = $"{modId}_TwilightSpark";
         this.EclipseEssenceId = $"{modId}_EclipseEssence";
         this.MemoryEmberId = $"{modId}_MemoryEmber";
+        this.AutumnEmberId = $"{modId}_AutumnEmber";
+        this.DawnMochaId = $"{modId}_DawnMocha";
         this.MachinesTextureAsset = $"Mods/{modId}/Machines";
         this.SpiritRoasterId = $"{modId}_SpiritRoaster";
         this.ChocolatierTableId = $"{modId}_ChocolatierTable";
@@ -226,6 +232,10 @@ internal sealed class ModEntry : Mod
                 objects[this.HoneyWispId] = this.CreateChocolateData(this.HoneyWispId, "honey-wisp", price: 780, spriteIndex: 3, edibility: 12,
                     buff: new BuffAttributesData { LuckLevel = 2 }, buffMinutes: 6);
                 objects[this.MidnightHeartId] = this.CreateChocolateData(this.MidnightHeartId, "midnight-heart", price: 780, spriteIndex: 4, edibility: -300);
+                objects[this.AutumnEmberId] = this.CreateChocolateData(this.AutumnEmberId, "autumn-ember", price: 1600, spriteIndex: 9, edibility: 80,
+                    buff: new BuffAttributesData { Defense = 3 }, buffMinutes: 7);
+                objects[this.DawnMochaId] = this.CreateChocolateData(this.DawnMochaId, "dawn-mocha", price: 1800, spriteIndex: 10, edibility: 20,
+                    buff: new BuffAttributesData { Speed = 2, FarmingLevel = 1 }, buffMinutes: 7);
                 objects[this.RecipeBookId] = this.CreateRecipeBookData();
                 objects[this.TwilightSparkId] = this.CreateMaterialData(this.TwilightSparkId, "twilight-spark", 6);
                 objects[this.EclipseEssenceId] = this.CreateMaterialData(this.EclipseEssenceId, "eclipse-essence", 7);
@@ -557,7 +567,7 @@ internal sealed class ModEntry : Mod
             return null;
         }
 
-        if (AddMinutes(Game1.timeOfDay, MakeMinutes) >= 2600)
+        if (AddMinutes(Game1.timeOfDay, MinutesFor(entry)) >= 2600)
         {
             Game1.playSound("cancel");
             Game1.showRedMessage(t.Get("craft.too-late"));
@@ -577,7 +587,7 @@ internal sealed class ModEntry : Mod
         foreach (ChocolateIngredient ingredient in entry.Ingredients)
             ChocolatierMenu.RemoveFromBackpack(ingredient);
 
-        this.PassTime(MakeMinutes);
+        this.PassTime(MinutesFor(entry));
         this.GiveChocolate(entry, result.Quality, result.Quantity);
 
         // the floating truffle shows when the player closes the results
@@ -905,13 +915,17 @@ internal sealed class ModEntry : Mod
     /// <summary>Whether the player reached a note of the ghost.</summary>
     private bool IsNoteUnlocked(int number)
     {
-        ChocolateEntry[] entries = this.CreateMenuEntries();
+        ChocolateEntry[] entries = this.CreateMenuEntries(revealLocked: true);
         switch (number)
         {
             case 1: // when the book is received
                 return Game1.player.modData.ContainsKey(this.BookReceivedKey);
             case 2: // the four Tier I chocolates made
                 return entries.Where(entry => entry.Tier == 1).All(entry => this.GetMadeCount(entry) > 0);
+            case 3: // the first Tier II chocolate made
+                return entries.Where(entry => entry.Tier == 2).Any(entry => this.GetMadeCount(entry) > 0);
+            case 4: // the two Tier II chocolates made
+                return entries.Where(entry => entry.Tier == 2).All(entry => this.GetMadeCount(entry) > 0);
             default:
                 return false;
         }
@@ -922,7 +936,7 @@ internal sealed class ModEntry : Mod
     {
         HashSet<int> seen = this.GetSeenNotes();
         var notes = new List<BookNote>();
-        foreach (int number in new[] { 1, 2 })
+        foreach (int number in new[] { 1, 2, 3, 4 })
         {
             bool unlocked = this.IsNoteUnlocked(number);
             notes.Add(new BookNote(number, this.Helper.Translation.Get($"note.{number}"), unlocked, unlocked && !seen.Contains(number)));
@@ -1116,7 +1130,7 @@ internal sealed class ModEntry : Mod
         };
     }
 
-    /// <summary>Quick Craft: make one chocolate of normal quality at the table. It takes the ingredients and 20 minutes.</summary>
+    /// <summary>Quick Craft: make one chocolate of normal quality at the table. It takes the ingredients and the time of its tier (20 minutes in Tier I, 40 in Tier II).</summary>
     /// <returns>Whether the chocolate was made.</returns>
     private bool TryQuickCraft(ChocolateEntry entry, StardewValley.Object table)
     {
@@ -1132,7 +1146,7 @@ internal sealed class ModEntry : Mod
         }
 
         // 2 a.m. is when the player collapses, so a chocolate which would reach it is refused before anything is spent
-        int endTime = AddMinutes(Game1.timeOfDay, QuickCraftMinutes);
+        int endTime = AddMinutes(Game1.timeOfDay, MinutesFor(entry));
         if (endTime >= 2600)
         {
             Game1.playSound("cancel");
@@ -1143,7 +1157,7 @@ internal sealed class ModEntry : Mod
         foreach (ChocolateIngredient ingredient in entry.Ingredients)
             ChocolatierMenu.RemoveFromBackpack(ingredient);
 
-        this.PassTime(QuickCraftMinutes);
+        this.PassTime(MinutesFor(entry));
 
         // Quick Craft is the fast way: always one chocolate, always normal quality
         this.GiveChocolate(entry, StardewValley.Object.lowQuality, 1);
@@ -1216,7 +1230,7 @@ internal sealed class ModEntry : Mod
     /// <summary>Unlock the next tiers whose condition is met: every recipe of the tier below made 3 times (2 times for Tier IV). A tier can't unlock while the recipes of the tier below don't exist yet.</summary>
     private void UpdateUnlocks()
     {
-        ChocolateEntry[] entries = this.CreateMenuEntries();
+        ChocolateEntry[] entries = this.CreateMenuEntries(revealLocked: true);
         for (int tier = 2; tier <= 4; tier++)
         {
             if (this.IsTierUnlocked(tier))
@@ -1240,7 +1254,7 @@ internal sealed class ModEntry : Mod
             return;
         }
 
-        ChocolateEntry[] entries = this.CreateMenuEntries();
+        ChocolateEntry[] entries = this.CreateMenuEntries(revealLocked: true);
         for (int tier = 2; tier <= 4; tier++)
         {
             ChocolateEntry[] below = entries.Where(entry => entry.Tier == tier - 1).ToArray();
@@ -1273,8 +1287,9 @@ internal sealed class ModEntry : Mod
         return total / 60 * 100 + total % 60;
     }
 
-    /// <summary>Get the slots of the Chocolatier Table menu: the four Tier I chocolates, then the "?" silhouettes of the future recipes.</summary>
-    private ChocolateEntry[] CreateMenuEntries()
+    /// <summary>Get the slots of the Chocolatier Table menu: the four Tier I chocolates, the two Tier II chocolates once Tier II unlocks, then the "?" silhouettes of the future recipes.</summary>
+    /// <param name="revealLocked">Whether the recipes of a tier the player didn't unlock yet show as they are, which the unlock and the notes need. The menus show them as "?" silhouettes.</param>
+    private ChocolateEntry[] CreateMenuEntries(bool revealLocked = false)
     {
         string cocoa = $"(O){this.GemCocoaId}";
         var milk = new[] { "(O)184", "(O)186", "(O)436", "(O)438" };
@@ -1292,8 +1307,23 @@ internal sealed class ModEntry : Mod
                 t.Get("menu.effect.midnight-heart"))
         };
 
-        // two recipes in Tier II, two in Tier III and four in Tier IV (the three fillings and the assembly of the Moonlit Crown), still unknown
-        foreach (int tier in new[] { 2, 2, 3, 3, 4, 4, 4, 4 })
+        // Tier II: Maple Syrup, Hazelnut, Coffee Bean and Large Milk, each with a Twilight Spark from the hunt. They show as "?" until the tier unlocks.
+        string spark = $"(O){this.TwilightSparkId}";
+        if (revealLocked || this.IsTierUnlocked(2))
+        {
+            entries.Add(new($"(O){this.AutumnEmberId}", 2, new[] { new ChocolateIngredient(new[] { cocoa }, 2), new ChocolateIngredient(new[] { "(O)724" }, 1), new ChocolateIngredient(new[] { "(O)408" }, 3), new ChocolateIngredient(new[] { spark }, 1) },
+                t.Get("menu.effect.autumn-ember")));
+            entries.Add(new($"(O){this.DawnMochaId}", 2, new[] { new ChocolateIngredient(new[] { cocoa }, 2), new ChocolateIngredient(new[] { "(O)433" }, 3), new ChocolateIngredient(new[] { "(O)186" }, 1), new ChocolateIngredient(new[] { spark }, 1) },
+                t.Get("menu.effect.dawn-mocha")));
+        }
+        else
+        {
+            entries.Add(new ChocolateEntry(null, 2, Array.Empty<ChocolateIngredient>(), ""));
+            entries.Add(new ChocolateEntry(null, 2, Array.Empty<ChocolateIngredient>(), ""));
+        }
+
+        // two recipes in Tier III and four in Tier IV (the three fillings and the assembly of the Moonlit Crown), still unknown
+        foreach (int tier in new[] { 3, 3, 4, 4, 4, 4 })
             entries.Add(new ChocolateEntry(null, tier, Array.Empty<ChocolateIngredient>(), ""));
 
         return entries.ToArray();

@@ -44,6 +44,7 @@ retesting after changes.
 | Gentle ghost (keyboard and mouse) | Passed |
 | Gentle ghost with a gamepad | Not tested |
 | Gentle ghost, one a day in each area | Passed |
+| Tier II chocolates (items, recipes, 40 minutes, notes 3 and 4) | Not tested |
 | Memory use | Not measured |
 
 Use a **new save or a copy of a save**. Never test on your only copy.
@@ -151,7 +152,7 @@ To get the four chocolates, use the SMAPI console commands for each one (see the
 
 | Step | Expected result |
 |---|---|
-| Check the four in the inventory | Moonlit Bar (a bar with a violet wrapper), Phantom Truffle (a truffle in a cup), Honey Wisp (a disc with golden honey) and Midnight Heart (a violet heart). Names and descriptions as in the design. |
+| Check the four in the inventory | Moonlit Bar (a bar of 3x3 squares with a moon engraved on one), Phantom Truffle (a plain round truffle with a little violet dust), Honey Wisp (a disc with golden honey) and Midnight Heart (a violet heart). Names and descriptions as in the design. |
 | Eat a Moonlit Bar | Restores 120 energy and 54 health, with no buff. Silver, gold and iridium restore more, as with the game's food. |
 | Eat a Phantom Truffle | Restores 30 energy and gives +1 speed. The buff tooltip shows about 5 minutes. |
 | Eat a Honey Wisp | Restores 30 energy and gives +2 luck. The buff tooltip shows about 6 minutes. |
@@ -283,6 +284,37 @@ Have a placed table and ingredients for several chocolates, for example
 | Set the time to 2500 and press it | It works, and the clock goes to 2520. |
 | Make one during the day, with other machines and NPCs around | Lighting, machines and NPCs keep up with the new time, with no errors in the SMAPI console. |
 | Sleep, quit and reload after making chocolates | The chocolates are still there and the table has no truffle floating. |
+
+## Tier II chocolates
+
+Place a table, run `moonlit_reset_book` first and carry ingredients for the four Tier I chocolates (see Quick Craft),
+plus `player_add (O)br93.MoonlitConfections_GemCocoa 20`, `player_add (O)br93.MoonlitConfections_TwilightSpark 5`,
+`player_add name "Maple Syrup" 3`, `player_add name "Hazelnut" 9`, `player_add name "Coffee Bean" 9` and
+`player_add name "Large Milk" 3`. `player_add (O)br93.MoonlitConfections_AutumnEmber` and `..._DawnMocha` give the chocolates.
+The six icons (four Tier I and two Tier II) are in a new sheet, so look at all of them.
+
+| Step | Expected result |
+|---|---|
+| Look at the Tier I icons in the menu, the book and the inventory | The Moonlit Bar is a bar of 3x3 squares with no wrapper and the Phantom Truffle is a round truffle with no cup. The Honey Wisp and the Midnight Heart are as before. |
+| Open the table menu before unlocking Tier II | Tier II shows its two "?" slots, as before. Run `moonlit_unlocks` to check: Tier II locked. |
+| Make 3 of each Tier I chocolate (Quick Craft), then open the menu | The two Tier II slots now show the icons of Autumn Ember (a dark leaf with glowing orange veins) and Dawn Mocha (a pale mocha bonbon with a coffee bean mark and a golden glow). |
+| Open the recipe book, Tier II tab | The same two recipes show, with "Discovered: 0 of 2" and, in each, the name, price, description, ingredients and effect. |
+| Select Autumn Ember | Ingredients: Gem Cocoa 2, Maple Syrup 1, Hazelnut 3, Twilight Spark 1. Effect: "Restores 200 energy and 90 health. +3 Defense for 7 minutes." Sells for 1600g. |
+| Select Dawn Mocha | Ingredients: Gem Cocoa 2, Coffee Bean 3, Large Milk 1, Twilight Spark 1. Effect: "Restores 50 energy. +2 Speed and +1 Farming for 7 minutes." Sells for 1800g. |
+| Check that a Goat Milk or a plain Milk doesn't work for Dawn Mocha | Only the Large Milk counts (a Large Goat Milk doesn't). |
+| Press Quick Craft for Autumn Ember | The ingredients are spent and the clock moves 40 minutes. You get 1 Autumn Ember of normal quality, and the menu shows "Made: 1". |
+| Press Quick Craft for a Tier I chocolate | It still takes 20 minutes. |
+| Set the time to 2520 (`world_settime 2520`) and press Quick Craft for a Tier II chocolate | The red message "The moon has set. Even ghosts rest. Try again tomorrow." shows, and nothing is spent, because 40 minutes would reach 2 a.m. |
+| Set the time to 2510 and press it | It works, and the clock goes to 2550. |
+| Eat an Autumn Ember | Restores 200 energy and 90 health, and the buff tooltip shows +3 defense for about 7 minutes. |
+| Eat a Dawn Mocha | Restores 50 energy, and the buff shows +2 speed and +1 farming for about 7 minutes. |
+| Look at their category and price in the shipping bin | Artisan Goods. They sell for 1600g and 1800g, and the Artisan profession raises them by 40%. |
+| Press Make or Practice on a Tier II chocolate | Nothing happens: their songs come in the next step. The table menu stays open. |
+| Make your first Tier II chocolate, then open the book | The star shows on the Ghost's Notes tab. After opening it, the third note shows: "There were lights on the water that night. I remember how they shone. I do not remember what I meant to say." |
+| Make the other Tier II chocolate, then open the book | The star shows again, and the fourth note shows: "I practiced the words while I stirred. They never came out the same way twice." |
+| Make 3 of each Tier II chocolate, then run `moonlit_unlocks` | Tier III is unlocked, and it shows the two Tier II chocolates at 3/3. Tier IV is locked. |
+| Run `moonlit_reset_book` and open the table menu | The Tier II slots go back to "?" and the notes are gone. |
+| Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
 
 ## Recipe counters
 
