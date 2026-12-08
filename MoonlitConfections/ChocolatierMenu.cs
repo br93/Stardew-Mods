@@ -16,14 +16,17 @@ namespace MoonlitConfections;
 /// <param name="QualifiedItemIds">The qualified item IDs which are accepted.</param>
 /// <param name="Count">How many are needed.</param>
 /// <param name="DisplayName">The name to show, or null to use the name of the first item.</param>
-public record ChocolateIngredient(string[] QualifiedItemIds, int Count, string? DisplayName = null);
+/// <param name="MinGold">Whether only Gold or Iridium quality items count.</param>
+/// <param name="Protected">Whether it is given back when a recipe of Tier IV fails.</param>
+public record ChocolateIngredient(string[] QualifiedItemIds, int Count, string? DisplayName = null, bool MinGold = false, bool Protected = false);
 
 /// <summary>One slot of the chocolate menu. A slot with no item is the "?" silhouette of a recipe not discovered yet.</summary>
 /// <param name="QualifiedItemId">The qualified item ID of the chocolate, or null for a silhouette.</param>
 /// <param name="Tier">The tier of the recipe, from 1 to 4.</param>
 /// <param name="Ingredients">The ingredients of the chocolate.</param>
 /// <param name="Effect">The effect and energy text of the chocolate.</param>
-public record ChocolateEntry(string? QualifiedItemId, int Tier, ChocolateIngredient[] Ingredients, string Effect);
+/// <param name="Crown">Whether it is a step of the Moonlit Crown (a Tier IV recipe): only the minigame makes it, and a score below the failure limit makes nothing and gives back the protected ingredients.</param>
+public record ChocolateEntry(string? QualifiedItemId, int Tier, ChocolateIngredient[] Ingredients, string Effect, bool Crown = false);
 
 /// <summary>The menu of the Chocolatier Table: a grid of chocolate icons and a panel with the details of the selected one.</summary>
 public class ChocolatierMenu : IClickableMenu
@@ -390,6 +393,8 @@ public class ChocolatierMenu : IClickableMenu
                 this.IngredientIcons[this.SelectedIndex][index]?.drawInMenu(sb, new Vector2(left, yy - 4), 0.75f, 1f, 0.9f, StackDrawType.Hide, Color.White, true);
 
                 string name = ingredient.DisplayName ?? ItemRegistry.GetDataOrErrorItem(ingredient.QualifiedItemIds[0]).DisplayName;
+                if (ingredient.MinGold)
+                    name += " (" + this.Translation.Get("menu.gold-or-better") + ")";
                 Utility.drawTextWithShadow(sb, name, Game1.smallFont, new Vector2(left + 56, yy + 6), Game1.textColor);
 
                 string amount = $"{Math.Min(have, 99)}/{ingredient.Count}";
@@ -405,7 +410,7 @@ public class ChocolatierMenu : IClickableMenu
         // Practice needs nothing.
         bool canCraft = entry.Ingredients.All(ingredient => CountInBackpack(ingredient) >= ingredient.Count);
         this.DrawButton(b, this.makeButton.bounds, this.Translation.Get("menu.make"), canCraft);
-        this.DrawButton(b, this.craftButton.bounds, this.Translation.Get("menu.quick-craft"), canCraft);
+        this.DrawButton(b, this.craftButton.bounds, this.Translation.Get("menu.quick-craft"), canCraft && !entry.Crown);
         this.DrawButton(b, this.practiceButton.bounds, this.Translation.Get("menu.practice"), true);
     }
 
@@ -423,28 +428,36 @@ public class ChocolatierMenu : IClickableMenu
         int total = 0;
         foreach (Item? item in Game1.player.Items)
         {
-            if (item != null && ingredient.QualifiedItemIds.Contains(item.QualifiedItemId))
+            if (item != null && ingredient.QualifiedItemIds.Contains(item.QualifiedItemId) && Accepts(ingredient, item))
                 total += item.Stack;
         }
         return total;
     }
 
-    /// <summary>Take the amount an ingredient needs from the backpack. The caller must have checked that the player carries enough.</summary>
+    /// <summary>Whether an item has the quality an ingredient asks for (Gold or Iridium when it must be at least Gold).</summary>
+    private static bool Accepts(ChocolateIngredient ingredient, Item item) => !ingredient.MinGold || item.Quality >= StardewValley.Object.highQuality;
+
+    /// <summary>Take the amount an ingredient needs from the backpack, Gold before Iridium when quality is required. The caller must have checked that the player carries enough.</summary>
     public static void RemoveFromBackpack(ChocolateIngredient ingredient)
     {
         int remaining = ingredient.Count;
         IList<Item> items = Game1.player.Items;
-        for (int i = 0; i < items.Count && remaining > 0; i++)
-        {
-            Item? item = items[i];
-            if (item == null || !ingredient.QualifiedItemIds.Contains(item.QualifiedItemId))
-                continue;
 
-            int taken = Math.Min(remaining, item.Stack);
-            item.Stack -= taken;
-            remaining -= taken;
-            if (item.Stack <= 0)
-                items[i] = null!;
+        // the lowest accepted quality goes first: Gold, then Iridium
+        for (int quality = ingredient.MinGold ? StardewValley.Object.highQuality : StardewValley.Object.lowQuality; quality <= StardewValley.Object.bestQuality && remaining > 0; quality++)
+        {
+            for (int i = 0; i < items.Count && remaining > 0; i++)
+            {
+                Item? item = items[i];
+                if (item == null || !ingredient.QualifiedItemIds.Contains(item.QualifiedItemId) || item.Quality != quality || !Accepts(ingredient, item))
+                    continue;
+
+                int taken = Math.Min(remaining, item.Stack);
+                item.Stack -= taken;
+                remaining -= taken;
+                if (item.Stack <= 0)
+                    items[i] = null!;
+            }
         }
     }
 }

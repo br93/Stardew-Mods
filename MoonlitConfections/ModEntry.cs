@@ -103,6 +103,9 @@ internal sealed class ModEntry : Mod
     private const int GhostTouchDistance = 160;
 
     /// <summary>How many in-game minutes making a chocolate takes, by tier (Tier I is the first). Make and Quick Craft take the same time. With the minigame the clock only moves after the song.</summary>
+    /// <summary>A Tier IV recipe with a score below this makes nothing (40%).</summary>
+    private const double CrownFailScore = 0.40;
+
     private static readonly int[] MinutesByTier = { 0, 20, 40, 60, 120 };
 
     /// <summary>How many in-game minutes making a chocolate of a recipe takes.</summary>
@@ -531,7 +534,8 @@ internal sealed class ModEntry : Mod
     /// <param name="file">The song file name, such as moonlit-bar.</param>
     /// <param name="practice">Whether it is practice, with no reward.</param>
     /// <param name="onFinished">Called once when the results show.</param>
-    private void OpenMinigame(string file, bool practice, Action<MinigameResult> onFinished)
+    /// <param name="failBelow">A score below this makes the results say that nothing was made (0 for none).</param>
+    private void OpenMinigame(string file, bool practice, Action<MinigameResult> onFinished, double failBelow = 0)
     {
         foreach ((string songFile, string name) in Songs)
         {
@@ -559,7 +563,7 @@ internal sealed class ModEntry : Mod
             };
             string title = ItemRegistry.GetDataOrErrorItem($"(O){chocolateId}").DisplayName;
             Game1.activeClickableMenu = new MinigameMenu(this.Helper.Translation, title, chart, this.SongCueId(name),
-                new MinigameSounds(this.SoundCues[0].Cue, this.SoundCues[1].Cue, this.SoundCues[2].Cue), onFinished, new LaneBindings(this.ModManifest.UniqueID), practice);
+                new MinigameSounds(this.SoundCues[0].Cue, this.SoundCues[1].Cue, this.SoundCues[2].Cue), onFinished, new LaneBindings(this.ModManifest.UniqueID), practice, failBelow);
             return;
         }
     }
@@ -596,7 +600,7 @@ internal sealed class ModEntry : Mod
             return null;
         }
 
-        return () => this.OpenMinigame(file, practice: false, result => this.FinishMake(entry, table, result));
+        return () => this.OpenMinigame(file, practice: false, result => this.FinishMake(entry, table, result), entry.Crown ? CrownFailScore : 0);
     }
 
     /// <summary>The song ended: take the ingredients, pass the time and give the chocolates the result earned.</summary>
@@ -606,10 +610,22 @@ internal sealed class ModEntry : Mod
         if (entry.Ingredients.Any(ingredient => ChocolatierMenu.CountInBackpack(ingredient) < ingredient.Count))
             return;
 
+        // a Tier IV recipe below the failure score makes nothing: the common ingredients are lost, the protected ones stay, and the time passes
+        bool failed = entry.Crown && result.Score < CrownFailScore;
         foreach (ChocolateIngredient ingredient in entry.Ingredients)
-            ChocolatierMenu.RemoveFromBackpack(ingredient);
+        {
+            if (!failed || !ingredient.Protected)
+                ChocolatierMenu.RemoveFromBackpack(ingredient);
+        }
 
         this.PassTime(MinutesFor(entry));
+        if (failed)
+        {
+            Game1.playSound("cancel");
+            Game1.addHUDMessage(new HUDMessage(this.Helper.Translation.Get("craft.crown-failed"), HUDMessage.error_type));
+            return;
+        }
+
         this.GiveChocolate(entry, result.Quality, result.Quantity);
 
         // the floating truffle shows when the player closes the results
@@ -1163,6 +1179,14 @@ internal sealed class ModEntry : Mod
         ITranslationHelper t = this.Helper.Translation;
         if (entry.QualifiedItemId is null)
             return false;
+
+        // the Tier IV recipes are made only by playing
+        if (entry.Crown)
+        {
+            Game1.playSound("cancel");
+            Game1.showRedMessage(t.Get("craft.crown-minigame-only"));
+            return false;
+        }
 
         if (entry.Ingredients.Any(ingredient => ChocolatierMenu.CountInBackpack(ingredient) < ingredient.Count))
         {

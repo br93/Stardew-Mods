@@ -8,7 +8,8 @@ retesting after changes.
 
 | Area | Result |
 |---|---|
-| Change keys of the minigame | Not tested |
+| Tier IV rules (quality, failure, no Quick Craft) | Not tested (tested with the fillings) |
+| Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
 | Build, install and loading in SMAPI | Passed (with warning `CS9057`) |
 | Letter stationery, text and title, delivered with the console command | Passed |
 | Letter after harvesting a Sweet Gem Berry | Passed |
@@ -611,6 +612,20 @@ Run `moonlit_minigame honey-wisp` (or any song) and look at the instructions scr
 | Start the song | The instructions and the labels under the lanes show the new keys, and the notes are hit with them. |
 | Save, exit, load, and open the minigame again | The keys chosen are still there. In another save they are the keys of the game. |
 | Play with a lane on a mouse button | Clicking hits the notes of that lane. |
+
+## Tier IV rules
+
+These rules are in the code since this step, but no Tier IV recipe exists yet to use them. They are tested together
+with the three fillings (the next step). The list says what to check then.
+
+| Step | Expected result |
+|---|---|
+| Quick Craft on a Tier IV recipe | The button is grey. Pressing it says "This one only comes from the song." and nothing is spent. |
+| Make a Tier IV recipe and score under 40% | The results say "It crumbled. Nothing was made." The common ingredients are gone, the protected ones are still in the backpack, no chocolate is given and the time passes (2 hours). |
+| Make it with 40% or more | The chocolate is given with the quality and quantity of the score, as in the other tiers. |
+| The Moonlit Crown assembly with a Silver or Normal ingredient | The ingredient shows red, "(Gold or Iridium)" beside the name, and Make stays grey. Gold or Iridium makes it count. |
+| Take the assembly with Gold and Iridium items | Gold is used first. |
+| The three fillings with Normal ingredients | They are accepted. |
 
 ## Make and Practice at the table
 

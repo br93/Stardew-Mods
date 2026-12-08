@@ -104,6 +104,16 @@ Back up your saves before installing.
   - **Make and Practice.** They open the minigame of each one, with a fourth button, Y (see Rhythm minigame). Make
     takes 1 in-game hour, and Quick Craft too.
 
+- **Tier IV rules (the recipes come next).** The four Tier IV recipes (the three fillings and the Moonlit Crown
+  assembly) follow rules of their own, which are in the code and have no recipe to use them yet.
+  - **Minigame only.** There is no Quick Craft for them: the button stays grey and says that this one only comes
+    from the song.
+  - **Failure.** A score below 40% makes nothing. The common ingredients are lost, the protected ones come back
+    (Prismatic Shard, Dragon Tooth, Memory Ember and the chocolates or fillings used as components), the time
+    passes, and the results say "It crumbled. Nothing was made."
+  - **Quality.** The Moonlit Crown assembly accepts only Gold or Iridium ingredients and components, shown as
+    "(Gold or Iridium)" beside the name. Gold is used before Iridium. The three fillings accept any quality.
+
 - **Moonlit Recipe Book.** A purple book with a golden crescent moon and a star, in the ghost's handwriting. It
   can't be sold in the shipping bin, trashed, eaten or given as a gift.
   - **How you get it.** The first time you make a chocolate at the table, a message tells you about a warm shiver
@@ -184,7 +194,7 @@ Back up your saves before installing.
   - **No pause.** After the start there is a 3 second countdown and the music begins. Once it plays there is no pause
     and no way out.
 
-Not in the mod yet: the rest of the ghost's notes, the chocolates of Tier III and Tier IV, gifts, secret recipes and the
+Not in the mod yet: the rest of the ghost's notes, the chocolates of Tier IV, gifts, secret recipes and the
 final event.
 
 ### Planned: the final event

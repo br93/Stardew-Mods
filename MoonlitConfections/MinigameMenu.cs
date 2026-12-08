@@ -84,6 +84,7 @@ public class MinigameMenu : IClickableMenu
     private readonly string Title;
     private readonly Action<MinigameResult> OnFinished;
     private readonly bool Practice;
+    private readonly double FailBelow;
     private readonly LaneBindings Bindings;
     private readonly Judgement[] Judged;
 
@@ -146,7 +147,7 @@ public class MinigameMenu : IClickableMenu
     /// <param name="onFinished">Called once, when the results show.</param>
     /// <param name="bindings">The keys and pad buttons of the lanes.</param>
     /// <param name="practice">Whether this is practice: the results say that no chocolate was made.</param>
-    public MinigameMenu(ITranslationHelper translation, string title, SongChart chart, string cueId, MinigameSounds sounds, Action<MinigameResult> onFinished, LaneBindings bindings, bool practice = false)
+    public MinigameMenu(ITranslationHelper translation, string title, SongChart chart, string cueId, MinigameSounds sounds, Action<MinigameResult> onFinished, LaneBindings bindings, bool practice = false, double failBelow = 0)
         : base(0, 0, 900, 640, showUpperRightCloseButton: false)
     {
         this.Translation = translation;
@@ -156,6 +157,7 @@ public class MinigameMenu : IClickableMenu
         this.Sounds = sounds;
         this.OnFinished = onFinished;
         this.Practice = practice;
+        this.FailBelow = failBelow;
         this.Bindings = bindings;
         this.Judged = new Judgement[chart.Notes.Count];
         this.Lanes = chart.Notes.Any(note => note.Button == "Y") ? new[] { "A", "X", "B", "Y" } : chart.Notes.Any(note => note.Button == "B") ? new[] { "A", "X", "B" } : new[] { "A", "X" };
@@ -952,7 +954,9 @@ public class MinigameMenu : IClickableMenu
         string quality = this.Translation.Get($"minigame.quality.{result.Quality}");
         string reward = this.Practice
             ? this.Translation.Get("minigame.practice-result").ToString()
-            : this.Translation.Get("minigame.reward", new { quality, count = result.Quantity });
+            : this.FailBelow > 0 && result.Score < this.FailBelow
+                ? this.Translation.Get("minigame.failed").ToString()
+                : this.Translation.Get("minigame.reward", new { quality, count = result.Quantity });
         Vector2 rewardSize = Game1.dialogueFont.MeasureString(reward);
         Utility.drawTextWithShadow(b, reward, Game1.dialogueFont, new Vector2(centerX - rewardSize.X / 2, y), Game1.textColor);
 
