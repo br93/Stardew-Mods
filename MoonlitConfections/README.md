@@ -104,8 +104,20 @@ Back up your saves before installing.
   - **Make and Practice.** They open the minigame of each one, with a fourth button, Y (see Rhythm minigame). Make
     takes 1 in-game hour, and Quick Craft too.
 
-- **Tier IV rules (the recipes come next).** The four Tier IV recipes (the three fillings and the Moonlit Crown
-  assembly) follow rules of their own, which are in the code and have no recipe to use them yet.
+- **Tier IV: the three fillings (the Moonlit Crown assembly comes next).** They unlock after 2 of each Tier III
+  recipe, and a fourth "?" slot is the assembly. Each filling takes 2 hours, and its song plays in 4 lanes (A, X, B and Y).
+  - **Memory of Beginnings** (3 Gem Cocoa, 5 Salmonberry, 3 Wild Horseradish, 1 Egg, 1 Honey Wisp): restores 250
+    energy and 112 health, and gives +3 luck and +2 foraging for 10 minutes. Sells for 5500g. Its 30 second song takes
+    up the themes of Tier I.
+  - **Heart of the Journey** (4 Gem Cocoa, 1 Wine, 1 Cheese, 1 Gold Bar, 1 Dawn Mocha): restores 500 energy and 225
+    health, and gives +4 defense and +20 maximum energy for 10 minutes. Sells for 6500g. Its 35 second song takes up
+    the themes of Tier II and Tier III.
+  - **Crown of Mastery** (5 Gem Cocoa, 1 Prismatic Shard, 3 Iridium Bar, 1 Dragon Tooth, 1 Starlit Praline): restores
+    375 energy and 168 health, and gives +1 farming, fishing, mining, foraging and luck for 10 minutes. Sells for
+    8000g. Its 39 second song opens and closes with a new fanfare, and takes up a theme of each earlier tier between them.
+  - **Protected ingredients.** On a failure, Honey Wisp, Dawn Mocha, Prismatic Shard, Dragon Tooth and Starlit Praline
+    come back (see below). The notes 7 and 8 of the ghost come with the first filling and with the three of them.
+  - **Rules.**
   - **Minigame only.** There is no Quick Craft for them: the button stays grey and says that this one only comes
     from the song.
   - **Failure.** A score below 40% makes nothing. The common ingredients are lost, the protected ones come back
@@ -194,7 +206,7 @@ Back up your saves before installing.
   - **No pause.** After the start there is a 3 second countdown and the music begins. Once it plays there is no pause
     and no way out.
 
-Not in the mod yet: the rest of the ghost's notes, the chocolates of Tier IV, gifts, secret recipes and the
+Not in the mod yet: the rest of the ghost's notes, the Moonlit Crown assembly, gifts, secret recipes and the
 final event.
 
 ### Planned: the final event

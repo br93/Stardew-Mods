@@ -1,0 +1,510 @@
+{
+ "song": "crown-of-mastery",
+ "length": 38.276,
+ "notes": [
+  {
+   "time": 0.0,
+   "button": "A"
+  },
+  {
+   "time": 0.259,
+   "button": "A"
+  },
+  {
+   "time": 0.517,
+   "button": "X"
+  },
+  {
+   "time": 0.776,
+   "button": "B"
+  },
+  {
+   "time": 1.034,
+   "button": "X"
+  },
+  {
+   "time": 1.293,
+   "button": "A"
+  },
+  {
+   "time": 1.552,
+   "button": "A"
+  },
+  {
+   "time": 1.81,
+   "button": "A"
+  },
+  {
+   "time": 2.069,
+   "button": "X"
+  },
+  {
+   "time": 2.328,
+   "button": "A"
+  },
+  {
+   "time": 2.586,
+   "button": "X"
+  },
+  {
+   "time": 2.845,
+   "button": "Y"
+  },
+  {
+   "time": 3.103,
+   "button": "Y"
+  },
+  {
+   "time": 3.362,
+   "button": "Y"
+  },
+  {
+   "time": 3.621,
+   "button": "B"
+  },
+  {
+   "time": 3.879,
+   "button": "X"
+  },
+  {
+   "time": 4.138,
+   "button": "B"
+  },
+  {
+   "time": 4.655,
+   "button": "X"
+  },
+  {
+   "time": 4.914,
+   "button": "X"
+  },
+  {
+   "time": 5.172,
+   "button": "A"
+  },
+  {
+   "time": 5.69,
+   "button": "X"
+  },
+  {
+   "time": 6.207,
+   "button": "A"
+  },
+  {
+   "time": 6.983,
+   "button": "X"
+  },
+  {
+   "time": 7.241,
+   "button": "B"
+  },
+  {
+   "time": 7.759,
+   "button": "A"
+  },
+  {
+   "time": 8.276,
+   "button": "B"
+  },
+  {
+   "time": 8.534,
+   "button": "B"
+  },
+  {
+   "time": 8.793,
+   "button": "B"
+  },
+  {
+   "time": 9.052,
+   "button": "Y"
+  },
+  {
+   "time": 9.31,
+   "button": "Y"
+  },
+  {
+   "time": 9.828,
+   "button": "Y"
+  },
+  {
+   "time": 10.086,
+   "button": "B"
+  },
+  {
+   "time": 10.345,
+   "button": "Y"
+  },
+  {
+   "time": 10.603,
+   "button": "B"
+  },
+  {
+   "time": 10.862,
+   "button": "B"
+  },
+  {
+   "time": 11.121,
+   "button": "B"
+  },
+  {
+   "time": 11.379,
+   "button": "X"
+  },
+  {
+   "time": 11.638,
+   "button": "B"
+  },
+  {
+   "time": 11.897,
+   "button": "Y"
+  },
+  {
+   "time": 12.155,
+   "button": "B"
+  },
+  {
+   "time": 12.414,
+   "button": "X"
+  },
+  {
+   "time": 12.931,
+   "button": "A"
+  },
+  {
+   "time": 13.19,
+   "button": "X"
+  },
+  {
+   "time": 13.448,
+   "button": "X"
+  },
+  {
+   "time": 13.966,
+   "button": "B"
+  },
+  {
+   "time": 14.483,
+   "button": "B"
+  },
+  {
+   "time": 14.741,
+   "button": "B"
+  },
+  {
+   "time": 15.0,
+   "button": "X"
+  },
+  {
+   "time": 15.259,
+   "button": "X"
+  },
+  {
+   "time": 15.517,
+   "button": "A"
+  },
+  {
+   "time": 16.034,
+   "button": "A"
+  },
+  {
+   "time": 16.552,
+   "button": "X"
+  },
+  {
+   "time": 16.81,
+   "button": "B"
+  },
+  {
+   "time": 17.069,
+   "button": "B"
+  },
+  {
+   "time": 17.586,
+   "button": "B"
+  },
+  {
+   "time": 17.845,
+   "button": "X"
+  },
+  {
+   "time": 18.103,
+   "button": "A"
+  },
+  {
+   "time": 18.621,
+   "button": "A"
+  },
+  {
+   "time": 18.879,
+   "button": "X"
+  },
+  {
+   "time": 19.138,
+   "button": "B"
+  },
+  {
+   "time": 19.655,
+   "button": "B"
+  },
+  {
+   "time": 19.914,
+   "button": "X"
+  },
+  {
+   "time": 20.172,
+   "button": "B"
+  },
+  {
+   "time": 20.69,
+   "button": "Y"
+  },
+  {
+   "time": 20.948,
+   "button": "Y"
+  },
+  {
+   "time": 21.207,
+   "button": "Y"
+  },
+  {
+   "time": 21.466,
+   "button": "B"
+  },
+  {
+   "time": 21.724,
+   "button": "Y"
+  },
+  {
+   "time": 21.983,
+   "button": "Y"
+  },
+  {
+   "time": 22.241,
+   "button": "B"
+  },
+  {
+   "time": 22.759,
+   "button": "B"
+  },
+  {
+   "time": 23.017,
+   "button": "Y"
+  },
+  {
+   "time": 23.276,
+   "button": "Y"
+  },
+  {
+   "time": 23.534,
+   "button": "Y"
+  },
+  {
+   "time": 23.793,
+   "button": "B"
+  },
+  {
+   "time": 24.052,
+   "button": "Y"
+  },
+  {
+   "time": 24.31,
+   "button": "B"
+  },
+  {
+   "time": 24.828,
+   "button": "B"
+  },
+  {
+   "time": 25.086,
+   "button": "A"
+  },
+  {
+   "time": 25.345,
+   "button": "A"
+  },
+  {
+   "time": 25.603,
+   "button": "A"
+  },
+  {
+   "time": 25.862,
+   "button": "B"
+  },
+  {
+   "time": 26.121,
+   "button": "A"
+  },
+  {
+   "time": 26.379,
+   "button": "A"
+  },
+  {
+   "time": 26.638,
+   "button": "A"
+  },
+  {
+   "time": 26.897,
+   "button": "X"
+  },
+  {
+   "time": 27.155,
+   "button": "A"
+  },
+  {
+   "time": 27.414,
+   "button": "A"
+  },
+  {
+   "time": 27.672,
+   "button": "A"
+  },
+  {
+   "time": 27.931,
+   "button": "X"
+  },
+  {
+   "time": 28.19,
+   "button": "A"
+  },
+  {
+   "time": 28.448,
+   "button": "A"
+  },
+  {
+   "time": 28.707,
+   "button": "A"
+  },
+  {
+   "time": 28.966,
+   "button": "X"
+  },
+  {
+   "time": 29.224,
+   "button": "B"
+  },
+  {
+   "time": 29.483,
+   "button": "Y"
+  },
+  {
+   "time": 29.741,
+   "button": "Y"
+  },
+  {
+   "time": 30.0,
+   "button": "Y"
+  },
+  {
+   "time": 30.259,
+   "button": "B"
+  },
+  {
+   "time": 30.517,
+   "button": "Y"
+  },
+  {
+   "time": 30.776,
+   "button": "B"
+  },
+  {
+   "time": 31.034,
+   "button": "A"
+  },
+  {
+   "time": 31.293,
+   "button": "A"
+  },
+  {
+   "time": 31.552,
+   "button": "X"
+  },
+  {
+   "time": 31.81,
+   "button": "Y"
+  },
+  {
+   "time": 32.069,
+   "button": "Y"
+  },
+  {
+   "time": 32.328,
+   "button": "Y"
+  },
+  {
+   "time": 32.586,
+   "button": "B"
+  },
+  {
+   "time": 32.845,
+   "button": "X"
+  },
+  {
+   "time": 33.103,
+   "button": "B"
+  },
+  {
+   "time": 33.362,
+   "button": "Y"
+  },
+  {
+   "time": 33.621,
+   "button": "Y"
+  },
+  {
+   "time": 33.879,
+   "button": "Y"
+  },
+  {
+   "time": 34.138,
+   "button": "B"
+  },
+  {
+   "time": 34.397,
+   "button": "Y"
+  },
+  {
+   "time": 34.655,
+   "button": "Y"
+  },
+  {
+   "time": 34.914,
+   "button": "Y"
+  },
+  {
+   "time": 35.172,
+   "button": "A"
+  },
+  {
+   "time": 35.431,
+   "button": "B"
+  },
+  {
+   "time": 35.69,
+   "button": "A"
+  },
+  {
+   "time": 35.948,
+   "button": "B"
+  },
+  {
+   "time": 36.207,
+   "button": "X"
+  },
+  {
+   "time": 36.466,
+   "button": "B"
+  },
+  {
+   "time": 36.724,
+   "button": "B"
+  },
+  {
+   "time": 36.983,
+   "button": "Y"
+  },
+  {
+   "time": 37.241,
+   "button": "X"
+  }
+ ]
+}

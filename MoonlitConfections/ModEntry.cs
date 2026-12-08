@@ -54,6 +54,11 @@ internal sealed class ModEntry : Mod
     private string StarlitPralineId = null!;
     private string AncientReverieId = null!;
 
+    /// <summary>The item IDs of the Tier IV fillings of the Moonlit Crown.</summary>
+    private string MemoryBeginningsId = null!;
+    private string HeartJourneyId = null!;
+    private string CrownMasteryId = null!;
+
     /// <summary>The gentle ghost which floats in the current place, if there is one.</summary>
     private GentleGhost? Ghost;
     private Texture2D? GhostTexture;
@@ -121,7 +126,10 @@ internal sealed class ModEntry : Mod
         ("autumn-ember", "AutumnEmber"),
         ("dawn-mocha", "DawnMocha"),
         ("starlit-praline", "StarlitPraline"),
-        ("ancient-reverie", "AncientReverie")
+        ("ancient-reverie", "AncientReverie"),
+        ("memory-of-beginnings", "MemoryOfBeginnings"),
+        ("heart-of-the-journey", "HeartOfTheJourney"),
+        ("crown-of-mastery", "CrownOfMastery")
     };
 
     /// <summary>The audio cue IDs of the soft sounds of the minigame, and the file of each.</summary>
@@ -159,6 +167,9 @@ internal sealed class ModEntry : Mod
         this.DawnMochaId = $"{modId}_DawnMocha";
         this.StarlitPralineId = $"{modId}_StarlitPraline";
         this.AncientReverieId = $"{modId}_AncientReverie";
+        this.MemoryBeginningsId = $"{modId}_MemoryOfBeginnings";
+        this.HeartJourneyId = $"{modId}_HeartOfTheJourney";
+        this.CrownMasteryId = $"{modId}_CrownOfMastery";
         this.MachinesTextureAsset = $"Mods/{modId}/Machines";
         this.SpiritRoasterId = $"{modId}_SpiritRoaster";
         this.ChocolatierTableId = $"{modId}_ChocolatierTable";
@@ -176,8 +187,8 @@ internal sealed class ModEntry : Mod
         helper.ConsoleCommands.Add("moonlit_ghost", "Makes a gentle ghost appear two tiles in front of you. Optionally say which material it leaves: twilight, eclipse or memory. Without it, the material of the Mines floor you are on.", this.OnGhostCommand);
         helper.ConsoleCommands.Add("moonlit_ghost_floors", "Shows the Mines floor of the gentle ghost of each area today, whether you reached the area and whether the ghost was collected or lost. Say 'reset' to make today's ghosts wait again.", this.OnGhostFloorsCommand);
         helper.ConsoleCommands.Add("moonlit_unlocks", "Shows which tiers of chocolates are unlocked and how many units of each recipe are still missing for the next one.", this.OnUnlocksCommand);
-        helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline or ancient-reverie.", this.OnMinigameCommand);
-        helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline or ancient-reverie.", this.OnSongCommand);
+        helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline, ancient-reverie, memory-of-beginnings, heart-of-the-journey or crown-of-mastery.", this.OnMinigameCommand);
+        helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline, ancient-reverie, memory-of-beginnings, heart-of-the-journey or crown-of-mastery.", this.OnSongCommand);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -253,6 +264,12 @@ internal sealed class ModEntry : Mod
                     buff: new BuffAttributesData { LuckLevel = 2 }, buffMinutes: 10);
                 objects[this.AncientReverieId] = this.CreateChocolateData(this.AncientReverieId, "ancient-reverie", price: 3600, spriteIndex: 12, edibility: 40,
                     buff: new BuffAttributesData { MiningLevel = 1, ForagingLevel = 1 }, buffMinutes: 10);
+                objects[this.MemoryBeginningsId] = this.CreateChocolateData(this.MemoryBeginningsId, "memory-of-beginnings", price: 5500, spriteIndex: 13, edibility: 100,
+                    buff: new BuffAttributesData { LuckLevel = 3, ForagingLevel = 2 }, buffMinutes: 10);
+                objects[this.HeartJourneyId] = this.CreateChocolateData(this.HeartJourneyId, "heart-of-the-journey", price: 6500, spriteIndex: 14, edibility: 200,
+                    buff: new BuffAttributesData { Defense = 4, MaxStamina = 20 }, buffMinutes: 10);
+                objects[this.CrownMasteryId] = this.CreateChocolateData(this.CrownMasteryId, "crown-of-mastery", price: 8000, spriteIndex: 15, edibility: 150,
+                    buff: new BuffAttributesData { FarmingLevel = 1, FishingLevel = 1, MiningLevel = 1, ForagingLevel = 1, LuckLevel = 1 }, buffMinutes: 10);
                 objects[this.RecipeBookId] = this.CreateRecipeBookData();
                 objects[this.TwilightSparkId] = this.CreateMaterialData(this.TwilightSparkId, "twilight-spark", 6);
                 objects[this.EclipseEssenceId] = this.CreateMaterialData(this.EclipseEssenceId, "eclipse-essence", 7);
@@ -525,7 +542,10 @@ internal sealed class ModEntry : Mod
             [$"(O){this.AutumnEmberId}"] = "autumn-ember",
             [$"(O){this.DawnMochaId}"] = "dawn-mocha",
             [$"(O){this.StarlitPralineId}"] = "starlit-praline",
-            [$"(O){this.AncientReverieId}"] = "ancient-reverie"
+            [$"(O){this.AncientReverieId}"] = "ancient-reverie",
+            [$"(O){this.MemoryBeginningsId}"] = "memory-of-beginnings",
+            [$"(O){this.HeartJourneyId}"] = "heart-of-the-journey",
+            [$"(O){this.CrownMasteryId}"] = "crown-of-mastery"
         };
         return entry.QualifiedItemId != null && chocolates.TryGetValue(entry.QualifiedItemId, out string? file) ? file : null;
     }
@@ -559,6 +579,9 @@ internal sealed class ModEntry : Mod
                 "dawn-mocha" => this.DawnMochaId,
                 "starlit-praline" => this.StarlitPralineId,
                 "ancient-reverie" => this.AncientReverieId,
+                "memory-of-beginnings" => this.MemoryBeginningsId,
+                "heart-of-the-journey" => this.HeartJourneyId,
+                "crown-of-mastery" => this.CrownMasteryId,
                 _ => this.MidnightHeartId
             };
             string title = ItemRegistry.GetDataOrErrorItem($"(O){chocolateId}").DisplayName;
@@ -968,6 +991,10 @@ internal sealed class ModEntry : Mod
                 return entries.Where(entry => entry.Tier == 3).Any(entry => this.GetMadeCount(entry) > 0);
             case 6: // the two Tier III chocolates made
                 return entries.Where(entry => entry.Tier == 3).All(entry => this.GetMadeCount(entry) > 0);
+            case 7: // the first Tier IV filling made
+                return entries.Where(entry => entry.Tier == 4 && entry.QualifiedItemId != null).Any(entry => this.GetMadeCount(entry) > 0);
+            case 8: // the three Tier IV fillings made
+                return entries.Where(entry => entry.Tier == 4 && entry.QualifiedItemId != null).All(entry => this.GetMadeCount(entry) > 0);
             default:
                 return false;
         }
@@ -978,7 +1005,7 @@ internal sealed class ModEntry : Mod
     {
         HashSet<int> seen = this.GetSeenNotes();
         var notes = new List<BookNote>();
-        foreach (int number in new[] { 1, 2, 3, 4, 5, 6 })
+        foreach (int number in new[] { 1, 2, 3, 4, 5, 6, 7, 8 })
         {
             bool unlocked = this.IsNoteUnlocked(number);
             notes.Add(new BookNote(number, this.Helper.Translation.Get($"note.{number}"), unlocked, unlocked && !seen.Contains(number)));
@@ -1387,9 +1414,25 @@ internal sealed class ModEntry : Mod
             entries.Add(new ChocolateEntry(null, 3, Array.Empty<ChocolateIngredient>(), ""));
         }
 
-        // four recipes in Tier IV (the three fillings and the assembly of the Moonlit Crown), still unknown
-        foreach (int tier in new[] { 4, 4, 4, 4 })
-            entries.Add(new ChocolateEntry(null, tier, Array.Empty<ChocolateIngredient>(), ""));
+        // Tier IV: the three fillings of the Moonlit Crown, with the chocolates of the tiers below as protected components. They show as "?" until the tier unlocks.
+        var egg = new[] { "(O)176", "(O)180" };
+        if (revealLocked || this.IsTierUnlocked(4))
+        {
+            entries.Add(new($"(O){this.MemoryBeginningsId}", 4, new[] { new ChocolateIngredient(new[] { cocoa }, 3), new ChocolateIngredient(new[] { "(O)296" }, 5), new ChocolateIngredient(new[] { "(O)16" }, 3), new ChocolateIngredient(egg, 1, t.Get("menu.any-egg")), new ChocolateIngredient(new[] { $"(O){this.HoneyWispId}" }, 1, Protected: true) },
+                t.Get("menu.effect.memory-of-beginnings"), true));
+            entries.Add(new($"(O){this.HeartJourneyId}", 4, new[] { new ChocolateIngredient(new[] { cocoa }, 4), new ChocolateIngredient(new[] { "(O)348" }, 1), new ChocolateIngredient(new[] { "(O)424" }, 1), new ChocolateIngredient(new[] { "(O)336" }, 1), new ChocolateIngredient(new[] { $"(O){this.DawnMochaId}" }, 1, Protected: true) },
+                t.Get("menu.effect.heart-of-the-journey"), true));
+            entries.Add(new($"(O){this.CrownMasteryId}", 4, new[] { new ChocolateIngredient(new[] { cocoa }, 5), new ChocolateIngredient(new[] { "(O)74" }, 1, Protected: true), new ChocolateIngredient(new[] { "(O)337" }, 3), new ChocolateIngredient(new[] { "(O)852" }, 1, Protected: true), new ChocolateIngredient(new[] { $"(O){this.StarlitPralineId}" }, 1, Protected: true) },
+                t.Get("menu.effect.crown-of-mastery"), true));
+        }
+        else
+        {
+            for (int i = 0; i < 3; i++)
+                entries.Add(new ChocolateEntry(null, 4, Array.Empty<ChocolateIngredient>(), "", true));
+        }
+
+        // the assembly of the Moonlit Crown comes in a later step, still unknown
+        entries.Add(new ChocolateEntry(null, 4, Array.Empty<ChocolateIngredient>(), "", true));
 
         return entries.ToArray();
     }

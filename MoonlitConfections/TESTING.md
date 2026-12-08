@@ -8,7 +8,9 @@ retesting after changes.
 
 | Area | Result |
 |---|---|
-| Tier IV rules (quality, failure, no Quick Craft) | Not tested (tested with the fillings) |
+| Tier IV rules (failure, no Quick Craft; the quality rule comes with the assembly) | Not tested |
+| Tier IV fillings (items, icons, recipes, notes 7 and 8) | Not tested |
+| Minigame songs of Tier IV | Not tested |
 | Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
 | Build, install and loading in SMAPI | Passed (with warning `CS9057`) |
 | Letter stationery, text and title, delivered with the console command | Passed |
@@ -357,7 +359,7 @@ is `player_add (O)438 3`), and `player_add name "Void Essence" 9`. The chocolate
 | Press Make or Practice on a Tier III chocolate | Nothing happens: their songs come in the next step. The table menu stays open. |
 | Make your first Tier III chocolate, then open the book | The star shows on the Ghost's Notes tab. After opening it, the fifth note shows: "The rare seeds came from a cart, and the pig always knew what I was going to ask for." |
 | Make the other Tier III chocolate, then open the book | The star shows again, and the sixth note shows: "The whole town dressed as spirits that night. I was already dressed for it." |
-| Make 2 of each Tier III chocolate, then run `moonlit_unlocks` | Tier IV is unlocked (it needs 2 of each Tier III recipe). Nothing shows on the screen: the Tier IV slots are still "?". |
+| Make 2 of each Tier III chocolate, then run `moonlit_unlocks` | Tier IV is unlocked (it needs 2 of each Tier III recipe). The three Tier IV fillings show in the menu, and the fourth slot is still "?". |
 | Run `moonlit_reset_book` and open the table menu | The Tier II and Tier III slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
 
@@ -615,17 +617,60 @@ Run `moonlit_minigame honey-wisp` (or any song) and look at the instructions scr
 
 ## Tier IV rules
 
-These rules are in the code since this step, but no Tier IV recipe exists yet to use them. They are tested together
-with the three fillings (the next step). The list says what to check then.
+These rules apply to the three Tier IV fillings (see the next sections for how to get the ingredients). The
+Moonlit Crown assembly, which has the quality rule, comes in a later step.
 
 | Step | Expected result |
 |---|---|
 | Quick Craft on a Tier IV recipe | The button is grey. Pressing it says "This one only comes from the song." and nothing is spent. |
 | Make a Tier IV recipe and score under 40% | The results say "It crumbled. Nothing was made." The common ingredients are gone, the protected ones are still in the backpack, no chocolate is given and the time passes (2 hours). |
 | Make it with 40% or more | The chocolate is given with the quality and quantity of the score, as in the other tiers. |
-| The Moonlit Crown assembly with a Silver or Normal ingredient | The ingredient shows red, "(Gold or Iridium)" beside the name, and Make stays grey. Gold or Iridium makes it count. |
-| Take the assembly with Gold and Iridium items | Gold is used first. |
-| The three fillings with Normal ingredients | They are accepted. |
+| The three fillings with Normal ingredients | They are accepted (the quality rule applies only to the Moonlit Crown assembly, in a later step). |
+
+## Tier IV fillings
+
+Place a table, run `moonlit_reset_book` first and unlock Tier IV: make 3 of each Tier I and Tier II chocolate and 2 of each
+Tier III chocolate with Quick Craft (`moonlit_unlocks` shows the progress). For the ingredients:
+`player_add (O)br93.MoonlitConfections_GemCocoa 40`, `player_add name "Salmonberry" 10`,
+`player_add name "Wild Horseradish" 6`, `player_add name "Egg" 2`, `player_add name "Wine" 2`, `player_add name "Cheese" 2`,
+`player_add name "Gold Bar" 2`, `player_add name "Iridium Bar" 6`, `player_add name "Prismatic Shard" 2`,
+`player_add name "Dragon Tooth" 2`, and the chocolates `player_add (O)br93.MoonlitConfections_HoneyWisp 3`,
+`..._DawnMocha 3` and `..._StarlitPraline 3`. The fillings are `..._MemoryOfBeginnings`, `..._HeartOfTheJourney` and
+`..._CrownOfMastery`.
+
+| Step | Expected result |
+|---|---|
+| Look at the three icons | Memory of Beginnings: a violet truffle with a rose ring, a small ember and a spark floating beside it. Heart of the Journey: a wine-red medallion with a gold compass star. Crown of Mastery: a dark violet dome with a gold crown (four points, centered) and a pink, blue and violet gem. |
+| Open the table menu before Tier IV is unlocked | Tier IV shows four "?" slots. |
+| Unlock Tier IV (2 of each Tier III), then open the menu | The first three Tier IV slots show the new icons, and the fourth is still "?". |
+| Select Memory of Beginnings in the table menu | Description "A truffle that tastes like the first night. It remembers things you have not seen yet." and the ingredients Gem Cocoa 3, Salmonberry 5, Wild Horseradish 3, Egg 1, Honey Wisp 1, with no overlap. |
+| Select Heart of the Journey | Ingredients: Gem Cocoa 4, Wine 1, Cheese 1, Gold Bar 1, Dawn Mocha 1. |
+| Select Crown of Mastery | Ingredients: Gem Cocoa 5, Prismatic Shard 1, Iridium Bar 3, Dragon Tooth 1, Starlit Praline 1. |
+| Look at the effects in the book | Memory: "Restores 250 energy and 112 health. +3 Luck and +2 Foraging for 10 minutes." and 5500g. Heart: "Restores 500 energy and 225 health. +4 Defense and +20 Maximum Energy for 10 minutes." and 6500g. Crown of Mastery: "Restores 375 energy and 168 health. +1 Farming, Fishing, Mining, Foraging and Luck for 10 minutes." and 8000g. |
+| Check Egg | A white egg and a brown egg both count. |
+| Press Quick Craft on a filling | The button is grey, and pressing it says "This one only comes from the song." Nothing is spent. |
+| Press Practice on a filling | The minigame opens in 4 lanes, with no cost and no reward. |
+| Press Make on Memory of Beginnings and play it well (80% or more) | After the song, the ingredients are spent, 2 hours pass and you get the chocolate (Gold from 80%, Iridium x2 only with every note Perfect). |
+| Make a filling with a score under 40% (let the notes pass) | The results say "It crumbled. Nothing was made." Gem Cocoa and the common ingredients are gone, but Honey Wisp (Memory), Dawn Mocha (Heart), and Prismatic Shard, Dragon Tooth and Starlit Praline (Crown of Mastery) are still in the backpack. The clock moves 2 hours. |
+| Set the time to 2400 and press Make on a filling | The red message "The moon has set. Even ghosts rest. Try again tomorrow." shows (2 hours would pass 2 a.m.), and the minigame doesn't open. |
+| Eat the three fillings | The energy, health and buffs match the table above, for about 10 minutes. |
+| Make your first Tier IV filling, then open the book | The star shows on the Ghost's Notes tab, and the seventh note shows: "Three small sweets, and a fourth to hold them. I think I know now what they were all practice for." |
+| Make the other two fillings, then open the book | The eighth note shows: "I made them in the order I lived them. I hope whoever eats them forgives how long it took." |
+| Run `moonlit_reset_book` | The Tier IV slots go back to "?" and the notes are gone. |
+| Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
+
+## Minigame songs of Tier IV
+
+Run `moonlit_minigame memory-of-beginnings` (and `heart-of-the-journey`, `crown-of-mastery`), or press Practice at the table.
+
+| Step | Expected result |
+|---|---|
+| Listen to Memory of Beginnings (30 s) | A music box that remembers the themes of Tier I in order: Moonlit Bar, Phantom Truffle, Honey Wisp, the start of Midnight Heart, and the lullaby of Moonlit Bar again at the end. Long notes get a bright echo an octave higher. 105 notes. |
+| Listen to Heart of the Journey (35 s) | The themes of Tier II and III in order: Autumn Ember (G minor), Dawn Mocha (D major), Starlit Praline (B minor) and Ancient Reverie (E minor). 112 notes. |
+| Listen to Crown of Mastery (39 s) | A new fanfare in C, then a short part of each theme of Tiers I, II and III, then another, longer fanfare and a closing note. 126 notes. |
+| Check the notes | Four lanes (A, X, B, Y, or the buttons you chose). Every note you hear is a note to hit. The same lane can repeat up to 3 times in a row. |
+| Compare the difficulty | Memory of Beginnings is the easiest, then Heart of the Journey, and Crown of Mastery is the hardest. |
+| Play each one to the end | The results show with the score, Perfect, Good and Miss, and the quality or, under 40% in Make, "It crumbled. Nothing was made." |
 
 ## Make and Practice at the table
 
