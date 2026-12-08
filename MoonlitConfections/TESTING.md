@@ -38,6 +38,7 @@ retesting after changes.
 | Recipe book pages with a gamepad | Passed |
 | Book button in the table menu | Passed |
 | Ghost's Notes in the book | Passed |
+| Ghost's Notes tab scrolling with a gamepad (right stick and D-pad) | Passed |
 | Recipe book delivery | Passed |
 | Minigame songs of Tier I | Passed |
 | Minigame screen (keyboard and mouse) | Passed |
