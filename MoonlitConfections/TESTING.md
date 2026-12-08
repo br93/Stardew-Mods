@@ -315,6 +315,7 @@ The six icons (four Tier I and two Tier II) are in a new sheet, so look at all o
 | Select another recipe, or change tab | The page goes back to the top. |
 | Make the window smaller so the table menu details don't fit above the buttons | The description and ingredients scroll with the wheel and the arrows, and never go over the Make, Quick Craft and Practice buttons. |
 | Gamepad: push the right stick up and down in the table menu and in the book | The details scroll. |
+| Gamepad: on the Ghost's Notes tab, push the right stick or press the D-pad up and down with more notes than fit the page (7 and 8 do that) | The page of notes moves, with the same "shwip" as the arrows. |
 | Check that a Goat Milk or a plain Milk doesn't work for Dawn Mocha | Only the Large Milk counts (a Large Goat Milk doesn't). |
 | Press Quick Craft for Autumn Ember | The ingredients are spent and the clock moves 40 minutes. You get 1 Autumn Ember of normal quality, and the menu shows "Made: 1". |
 | Press Quick Craft for a Tier I chocolate | It still takes 20 minutes. |

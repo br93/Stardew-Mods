@@ -163,10 +163,22 @@ public class RecipeBookMenu : IClickableMenu
             return;
         }
 
+        this.ScrollNotes(direction);
+    }
+
+    /// <summary>Move the page of notes: a positive direction goes up (to earlier notes) and a negative one goes down.</summary>
+    private void ScrollNotes(int direction)
+    {
         if (direction > 0 && this.NotesFirst > 0)
+        {
             this.NotesFirst--;
+            Game1.playSound("shwip");
+        }
         else if (direction < 0 && this.NotesFirst < this.UnlockedNotes().Length - 1 && !this.AllNotesFit(this.NotesFirst))
+        {
             this.NotesFirst++;
+            Game1.playSound("shwip");
+        }
     }
 
     public override void receiveKeyPress(Keys key)
@@ -187,6 +199,8 @@ public class RecipeBookMenu : IClickableMenu
             this.SelectTab(this.SelectedTab + 1, true);
         else if (b == Buttons.LeftShoulder && this.SelectedTab > 0)
             this.SelectTab(this.SelectedTab - 1, true);
+        else if (this.SelectedTab == NotesTab && (b == Buttons.DPadUp || b == Buttons.DPadDown))
+            this.ScrollNotes(b == Buttons.DPadUp ? 1 : -1);
         else
             base.receiveGamePadButton(b);
     }
@@ -197,8 +211,13 @@ public class RecipeBookMenu : IClickableMenu
 
         // the right stick of the gamepad scrolls the details
         float stick = Game1.input.GetGamePadState().ThumbSticks.Right.Y;
-        if (this.SelectedTab != NotesTab && Math.Abs(stick) > 0.5f && Game1.ticks % 8 == 0)
-            this.Details.Scroll(stick > 0 ? 1 : -1);
+        if (Math.Abs(stick) > 0.5f && Game1.ticks % 8 == 0)
+        {
+            if (this.SelectedTab != NotesTab)
+                this.Details.Scroll(stick > 0 ? 1 : -1);
+            else
+                this.ScrollNotes(stick > 0 ? 1 : -1);
+        }
     }
 
     public override void draw(SpriteBatch b)
