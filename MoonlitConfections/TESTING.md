@@ -10,7 +10,7 @@ retesting after changes.
 |---|---|
 | Tier IV rules (failure, no Quick Craft; the quality rule comes with the assembly) | Passed |
 | Tier IV fillings (items, icons, recipes) | Passed |
-| Ghost's notes 6, 7 and 8 with the new texts (9 and 10 are in the mod but not shown yet) | Not tested |
+| Ghost's notes 4 to 8 in the new order and with the new texts (9 and 10 are in the mod but not shown yet) | Not tested |
 | Minigame songs of Tier IV | Passed |
 | Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
 | Build, install and loading in SMAPI | Passed (with warning `CS9057`) |
@@ -328,7 +328,7 @@ The six icons (four Tier I and two Tier II) are in a new sheet, so look at all o
 | Look at their category and price in the shipping bin | Artisan Goods. They sell for 1600g and 1800g, and the Artisan profession raises them by 40%. |
 | Press Make or Practice on a Tier II chocolate | Nothing happens: their songs come in the next step. The table menu stays open. |
 | Make your first Tier II chocolate, then open the book | The star shows on the Ghost's Notes tab. After opening it, the third note shows: "There were lights on the water that night. I remember how they shone. I do not remember what I meant to say." |
-| Make the other Tier II chocolate, then open the book | The star shows again, and the fourth note shows: "I practiced the words while I stirred. They never came out the same way twice." |
+| Make the other Tier II chocolate, then open the book | The star shows again, and the fourth note shows: "A cart came by with strange seeds. I bought them all, and for once I knew exactly who I was buying for." |
 | Make 3 of each Tier II chocolate, then run `moonlit_unlocks` | Tier III is unlocked, and it shows the two Tier II chocolates at 3/3. Tier IV is locked. |
 | Run `moonlit_reset_book` and open the table menu | The Tier II slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
@@ -360,8 +360,8 @@ is `player_add (O)438 3`), and `player_add name "Void Essence" 9`. The chocolate
 | Eat an Ancient Reverie | Restores 100 energy, and the buff shows +1 mining and +1 foraging for about 10 minutes. |
 | Look at their category and price | Artisan Goods. They sell for 3200g and 3600g, and the Artisan profession raises them by 40%. |
 | Press Make or Practice on a Tier III chocolate | Nothing happens: their songs come in the next step. The table menu stays open. |
-| Make your first Tier III chocolate, then open the book | The star shows on the Ghost's Notes tab. After opening it, the fifth note shows: "A cart came by with strange seeds. I bought them all, and for once I knew exactly who I was buying for." |
-| Make the other Tier III chocolate, then open the book | The star shows again, and the sixth note shows: "I reached the door with the words ready. Out loud, they sounded so small that I stood there until the light changed, and went home." |
+| Make your first Tier III chocolate, then open the book | The star shows on the Ghost's Notes tab. After opening it, the fifth note shows: "I practiced the words while I stirred. They never came out the same way twice." |
+| Make the other Tier III chocolate, then open the book | The star shows again, and the sixth note shows: "I reached the door with everything I had gathered to say. Out loud, it all grew so small that I stood there until the light changed, and went home." |
 | Make 2 of each Tier III chocolate, then run `moonlit_unlocks` | Tier IV is unlocked (it needs 2 of each Tier III recipe). The three Tier IV fillings show in the menu, and the fourth slot is still "?". |
 | Run `moonlit_reset_book` and open the table menu | The Tier II and Tier III slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
@@ -658,7 +658,7 @@ Tier III chocolate with Quick Craft (`moonlit_unlocks` shows the progress). For 
 | Set the time to 2400 and press Make on a filling | The red message "The moon has set. Even ghosts rest. Try again tomorrow." shows (2 hours would pass 2 a.m.), and the minigame doesn't open. |
 | Eat the three fillings | The energy, health and buffs match the table above, for about 10 minutes. |
 | Make your first Tier IV filling, then open the book | The star shows on the Ghost's Notes tab, and the seventh note shows: "I told myself I would try again tomorrow. Then there was another tomorrow, and the words got a little smaller each time." |
-| Make the other two fillings, then open the book | The eighth note shows: "There were lights on the water the night I finally set out to say it. The sea had other plans, and the lights grew smaller, and then they were gone." It echoes the third note. |
+| Make the other two fillings, then open the book | The eighth note shows: "There were lights on the water the night I finally set out to say it. The sea had other plans, and the lights drifted away, and then they were gone." It echoes the third note. |
 | Run `moonlit_reset_book` | The Tier IV slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
 
