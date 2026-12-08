@@ -144,10 +144,10 @@ Back up your saves before installing.
     change tab).
   - **Ghost's Notes.** The last tab has the ghost's notes, short thoughts in his own words, which he writes as you
     make progress. A small gold star shows on the tab when there is a new note you haven't read, and goes away when
-    you open the tab (there's no popup and no sound). Six notes exist so far: the first when you get the book,
+    you open the tab (there's no popup and no sound). Eight notes show so far (the texts of the ninth and the tenth are already in the mod, but nothing shows them yet): the first when you get the book,
     the second when you have made all four Tier I chocolates, the third when you make your first Tier II chocolate,
-    the fourth when you have made both, the fifth when you make your first Tier III chocolate and the sixth when you
-    have made both. A dim "..." after the last note shows the book isn't
+    the fourth when you have made both, the fifth when you make your first Tier III chocolate, the sixth when you
+    have made both, the seventh with your first Tier IV filling and the eighth when you have made the three. A dim "..." after the last note shows the book isn't
     finished. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
 
 - **Hunt materials and the gentle ghost (in progress).** Three materials which the gentle ghosts of the Mines leave,
@@ -206,8 +206,26 @@ Back up your saves before installing.
   - **No pause.** After the start there is a 3 second countdown and the music begins. Once it plays there is no pause
     and no way out.
 
-Not in the mod yet: the rest of the ghost's notes, the Moonlit Crown assembly, gifts, secret recipes and the
+Not in the mod yet: the ninth and tenth notes showing (their texts are in, their triggers come with the assembly), the Moonlit Crown assembly, the letter and friendship bonus of the Dance of the Moonlight Jellies, gifts, secret recipes and the
 final event.
+
+### Planned: the Dance of the Moonlight Jellies
+
+This is a plan, not a feature yet. It is approved and waiting its turn in the list of features.
+
+- **A letter.** On the morning of the 28th of summer, once per save and only if you already have the recipe book, a
+  letter from the ghost arrives in the mailbox. It asks you to bring a Midnight Heart to the lights on the beach, and
+  not to keep it for later.
+- **A Midnight Heart spent.** When you enter the festival (the Dance of the Moonlight Jellies, from 10 pm on the
+  beach) with a Midnight Heart in your backpack, of any quality, one is spent and a message says: "You spent a
+  Midnight Heart. Tonight, every conversation brings you closer." Without a Midnight Heart, the festival stays as it
+  is in the game.
+- **More friendship.** During that festival, each villager you talk to gives 40 more friendship points, once per
+  villager, on top of what the game gives. It counts even if you had already talked to that villager earlier that day.
+  Gifts are not part of it, because the game doesn't allow gifts at festivals. The bonus only works during the
+  festival, not in the rest of the 28th.
+- **Testing.** A console command, `moonlit_festival`, will put the letter in the mailbox and turn the bonus on
+  anywhere, to test without waiting for the day.
 
 ### Planned: the final event
 

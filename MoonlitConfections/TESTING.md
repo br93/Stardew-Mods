@@ -8,9 +8,10 @@ retesting after changes.
 
 | Area | Result |
 |---|---|
-| Tier IV rules (failure, no Quick Craft; the quality rule comes with the assembly) | Not tested |
-| Tier IV fillings (items, icons, recipes, notes 7 and 8) | Not tested |
-| Minigame songs of Tier IV | Not tested |
+| Tier IV rules (failure, no Quick Craft; the quality rule comes with the assembly) | Passed |
+| Tier IV fillings (items, icons, recipes) | Passed |
+| Ghost's notes 6, 7 and 8 with the new texts (9 and 10 are in the mod but not shown yet) | Not tested |
+| Minigame songs of Tier IV | Passed |
 | Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
 | Build, install and loading in SMAPI | Passed (with warning `CS9057`) |
 | Letter stationery, text and title, delivered with the console command | Passed |
@@ -358,8 +359,8 @@ is `player_add (O)438 3`), and `player_add name "Void Essence" 9`. The chocolate
 | Eat an Ancient Reverie | Restores 100 energy, and the buff shows +1 mining and +1 foraging for about 10 minutes. |
 | Look at their category and price | Artisan Goods. They sell for 3200g and 3600g, and the Artisan profession raises them by 40%. |
 | Press Make or Practice on a Tier III chocolate | Nothing happens: their songs come in the next step. The table menu stays open. |
-| Make your first Tier III chocolate, then open the book | The star shows on the Ghost's Notes tab. After opening it, the fifth note shows: "The rare seeds came from a cart, and the pig always knew what I was going to ask for." |
-| Make the other Tier III chocolate, then open the book | The star shows again, and the sixth note shows: "The whole town dressed as spirits that night. I was already dressed for it." |
+| Make your first Tier III chocolate, then open the book | The star shows on the Ghost's Notes tab. After opening it, the fifth note shows: "A cart came by with strange seeds. I bought them all, and for once I knew exactly who I was buying for." |
+| Make the other Tier III chocolate, then open the book | The star shows again, and the sixth note shows: "I reached the door with the words ready. Out loud, they sounded so small that I stood there until the light changed, and went home." |
 | Make 2 of each Tier III chocolate, then run `moonlit_unlocks` | Tier IV is unlocked (it needs 2 of each Tier III recipe). The three Tier IV fillings show in the menu, and the fourth slot is still "?". |
 | Run `moonlit_reset_book` and open the table menu | The Tier II and Tier III slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
@@ -655,8 +656,8 @@ Tier III chocolate with Quick Craft (`moonlit_unlocks` shows the progress). For 
 | Make a filling with a score under 40% (let the notes pass) | The results say "It crumbled. Nothing was made." Gem Cocoa and the common ingredients are gone, but Honey Wisp (Memory), Dawn Mocha (Heart), and Prismatic Shard, Dragon Tooth and Starlit Praline (Crown of Mastery) are still in the backpack. The clock moves 2 hours. |
 | Set the time to 2400 and press Make on a filling | The red message "The moon has set. Even ghosts rest. Try again tomorrow." shows (2 hours would pass 2 a.m.), and the minigame doesn't open. |
 | Eat the three fillings | The energy, health and buffs match the table above, for about 10 minutes. |
-| Make your first Tier IV filling, then open the book | The star shows on the Ghost's Notes tab, and the seventh note shows: "Three small sweets, and a fourth to hold them. I think I know now what they were all practice for." |
-| Make the other two fillings, then open the book | The eighth note shows: "I made them in the order I lived them. I hope whoever eats them forgives how long it took." |
+| Make your first Tier IV filling, then open the book | The star shows on the Ghost's Notes tab, and the seventh note shows: "I told myself I would try again tomorrow. Then there was another tomorrow, and the words got a little smaller each time." |
+| Make the other two fillings, then open the book | The eighth note shows: "There were lights on the water the night I finally set out to say it. The sea had other plans, and the lights grew smaller, and then they were gone." It echoes the third note. |
 | Run `moonlit_reset_book` | The Tier IV slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
 
