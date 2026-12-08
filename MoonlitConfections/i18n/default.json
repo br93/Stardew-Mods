@@ -1,5 +1,5 @@
 {
-  "mail.invitation.text": "Dear @,^^Forgive the intrusion. It has been a long while since anything woke me.^^Then I caught that scent: deep, sweet, and freshly harvested. You have grown something rather extraordinary.^^Most would admire it, sell it, or give it away. I suspect it is capable of far more.^^If you are curious, keep your evenings open and your spoons clean. Especially the spoons.^^We have something wonderful to make.^^— A friend who still remembers the taste",
+  "mail.invitation.text": "Dear @,^^Forgive the intrusion. It has been a long while since anything woke me, and longer still since I had someone to cook for.^^Then I caught that scent: deep, sweet, and freshly harvested. You have grown something rather extraordinary.^^Most would admire it, sell it, or give it away. I suspect it is capable of far more.^^If you are curious, I will teach you everything I still remember.^^We have something wonderful to make.^^— A friend who still remembers the taste",
   "mail.invitation.title": "A Sweet Invitation",
   "item.gem-cocoa.name": "Gem Cocoa",
   "item.gem-cocoa.description": "Roasted Sweet Gem Berry, warm and fragrant, striped with a violet glimmer. It is the heart of every moonlit chocolate.",
@@ -35,9 +35,9 @@
   "menu.any-egg": "Egg",
   "menu.effect.ancient-reverie": "Restores 100 energy. +1 Mining and +1 Foraging for 10 minutes.",
   "menu.effect.midnight-heart": "Not edible. Made to be given to someone special.",
-  "mail.roaster.text": "Dear @,^^Thank you for keeping your evenings open.^^Before anything can be made, the berry must be woken properly. Slowly. With patience, a little fire, and a cauldron that knows what it is doing.^^I have taken the liberty of enclosing the particulars. Do not ask how I know what you keep in your toolbox.^^Give it a berry and two nights. You may be surprised how much sweetness hides inside.^^— A friend who still remembers the taste",
+  "mail.roaster.text": "Dear @,^^Thank you for being curious.^^Before anything can be made, the berry must be woken properly. Slowly. With patience, a little fire, and a cauldron that knows what it is doing.^^I have taken the liberty of enclosing the particulars. Do not ask how I know what you keep in your toolbox.^^Some things cannot be hurried, and I learned that the hard way. Give it a berry and two nights. You may be surprised how much sweetness hides inside.^^— A friend who still remembers the taste",
   "mail.roaster.title": "A Question of Warmth",
-  "mail.workshop.text": "Dear @,^^The cauldron has done its work. I could smell it from here.^^But cocoa alone is only a beginning. What comes next asks for cool stone, a good spoon, and a little moonlight.^^Seek the pig in the fez and spectacles. He travels light, and yet he always seems to carry exactly what is missing.^^— A friend who still remembers the taste",
+  "mail.workshop.text": "Dear @,^^The cauldron has done its work. I could smell it from here.^^But cocoa alone is only a beginning. What comes next asks for cool stone, a good spoon, and a little moonlight.^^Seek the pig in the fez and spectacles. He travels light, and yet he always seems to carry exactly what is missing. He still owes me a spoon, but I would not mention it.^^— A friend who still remembers the taste",
   "mail.workshop.title": "A Proper Workshop",
   "item.moonlit-bar.name": "Moonlit Bar",
   "item.moonlit-bar.description": "A bar with a faint glow. It tastes like a quiet night.",
