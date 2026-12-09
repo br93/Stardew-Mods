@@ -118,10 +118,11 @@ Back up your saves before installing.
   - **Moonlit Crown** (the assembly, the fourth slot of Tier IV): it shows in place of the "?" once you made the
     three fillings once each. It takes 5 Gem Cocoa, the three fillings and 2 Memory Embers, and
     the three fillings have to be Gold or Iridium quality (the Gold ones are used first).
-    It takes 2 hours, has no Quick Craft, and its 40 second song (139 notes, four lanes) opens with a short fanfare, quotes the
-    three fillings one after the other and ends on a bigger fanfare. A score under 40% makes nothing: the Gem Cocoa and the 2 Memory Embers are lost, and only the
+    It takes 2 hours, has no Quick Craft, and its 40 second song (176 judgements, four lanes, faster than the others)
+    opens soft and slow, like lights floating on the water, quotes the three fillings one after the other, grows into a new
+    fast theme and ends on a fanfare. It is the only song with chords (two notes at the same moment) and long notes (see Judging). A score under 40% makes nothing: the Gem Cocoa and the 2 Memory Embers are lost, and only the
     three fillings come back. It always gives 1 crown, even with an Iridium result, and its quality
-    is the one of the score. It can't be eaten: it is a gift, and sells for 12000g. (Its harder Perfect window is the next step.)
+    is the one of the score. It can't be eaten: it is a gift, and sells for 12000g. A smaller Perfect window is still to be decided after testing this song.
   - **Protected ingredients.** On a failure, Honey Wisp, Dawn Mocha, Prismatic Shard, Dragon Tooth and Starlit Praline
     come back (see below). The notes 7 and 8 of the ghost come with the first filling and with the three of them.
   - **Rules.**
@@ -155,7 +156,8 @@ Back up your saves before installing.
     the second when you have made all four Tier I chocolates, the third when you make your first Tier II chocolate,
     the fourth when you have made both, the fifth when you make your first Tier III chocolate, the sixth when you
     have made both, the seventh with your first Tier IV filling the eighth when you have made the three, the ninth when you have, together in the backpack, everything the Moonlit Crown needs (it is remembered, so spending it later doesn't take the note back) and the tenth when you make the Moonlit Crown. A dim "..." after the last note shows the book isn't
-    finished. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
+    finished, and a message in the corner (one of four lines, chosen at random, such as "The Moonlit Recipe Book feels a little heavier.") tells you when a new note is written (the first note comes with the book, which has its own
+    message), and once every note of the mod is there (the ten: the last one is the note 10), it says "The pages end here." instead. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
 
 - **Hunt materials and the gentle ghost (in progress).** Three materials which the gentle ghosts of the Mines leave,
   for the chocolates of the higher tiers: Twilight Spark (a violet and gold four-pointed spark), Eclipse Essence (a
@@ -201,6 +203,10 @@ Back up your saves before installing.
     both: the pad button and the keys of the keyboard.
   - **Judging.** A press within 0.075 seconds of a note is a Perfect (100%), within 0.15 seconds is a Good (70%), and
     a note nobody hit is a Miss (0%). A press with no note near it costs nothing. The score is the average.
+    Only the Moonlit Crown song has two more kinds of note. A **chord** is two notes at the same moment in two lanes: press
+    both, each is judged on its own. A **long note** has a tail and is one judgement: press it at any moment while it lasts (the
+    timing of the press doesn't matter) and hold until the end for a Perfect, or let go before the end for a Good. It is a
+    Miss only if you never press it. No note starts while a long note is held.
   - **Result.** Iridium and 2 chocolates only when every note is a Perfect (100%); 80% to less than 100% gives Gold; 65%
     to less than 80% gives Silver; less than that is Normal, and these give 1. For now the result is only shown, and
     the chocolate isn't given yet.

@@ -19,6 +19,9 @@ public class ChartNote
 
     /// <summary>The button of the note: "A" (the action button), "X" (the use tool button) or "B" (the cancel button, Tier II and above) or "Y" (the open menu button, Tier III and above).</summary>
     public string Button { get; set; } = "A";
+
+    /// <summary>How long the button must be held, in seconds. 0 is a normal note. A long note is judged twice: when the button goes down and when it is let go, at the end.</summary>
+    public double Hold { get; set; }
 }
 
 /// <summary>The notes of a song, read from <c>assets/charts</c>.</summary>
@@ -64,6 +67,9 @@ public class MinigameMenu : IClickableMenu
     private const double PerfectWindow = 0.075;
     private const double GoodWindow = 0.15;
 
+    /// <summary>A long note can still be started until this many seconds before its end.</summary>
+    private const double LongNoteLastStart = 0.1;
+
     private const double CountdownSeconds = 3.0;
 
     /// <summary>How long after the last note the results appear, in seconds.</summary>
@@ -87,6 +93,13 @@ public class MinigameMenu : IClickableMenu
     private readonly double FailBelow;
     private readonly LaneBindings Bindings;
     private readonly Judgement[] Judged;
+
+    /// <summary>Whether the button of each long note is down: the note started and is being held.</summary>
+    private readonly bool[] Holding;
+
+    /// <summary>For each note, the index of the other note of its chord (two notes at the same moment in two lanes), or -1.</summary>
+    private readonly int[] ChordPartner;
+    private MouseState PreviousMouse = Mouse.GetState();
 
     /// <summary>The time of the current phase. In the playing phase the music starts when it reaches the travel time.</summary>
     private readonly Stopwatch Clock = new();
@@ -160,6 +173,10 @@ public class MinigameMenu : IClickableMenu
         this.FailBelow = failBelow;
         this.Bindings = bindings;
         this.Judged = new Judgement[chart.Notes.Count];
+        this.Holding = new bool[chart.Notes.Count];
+        this.ChordPartner = Enumerable.Range(0, chart.Notes.Count)
+            .Select(i => chart.Notes.FindIndex(other => other != chart.Notes[i] && Math.Abs(other.Time - chart.Notes[i].Time) < 0.001 && other.Button != chart.Notes[i].Button))
+            .ToArray();
         this.Lanes = chart.Notes.Any(note => note.Button == "Y") ? new[] { "A", "X", "B", "Y" } : chart.Notes.Any(note => note.Button == "B") ? new[] { "A", "X", "B" } : new[] { "A", "X" };
         this.LastJudgement = new (Judgement, double)[this.Lanes.Length];
         this.Layout();
@@ -195,7 +212,25 @@ public class MinigameMenu : IClickableMenu
     {
         KeyboardState keysNow = Game1.input.GetKeyboardState();
         Keys[] newKeys = keysNow.GetPressedKeys().Where(key => !this.PreviousKeys.IsKeyDown(key)).ToArray();
+        Keys[] releasedKeys = this.PreviousKeys.GetPressedKeys().Where(key => !keysNow.IsKeyDown(key)).ToArray();
         this.PreviousKeys = keysNow;
+        if (this.CurrentPhase == Phase.Playing)
+        {
+            // the ends of the long notes: a key, a pad button or a mouse button let go
+            foreach (Keys key in releasedKeys)
+            {
+                string? lane = this.LaneForKey(key);
+                if (lane != null)
+                    this.Release(lane);
+            }
+
+            MouseState mouse = Mouse.GetState();
+            if (this.PreviousMouse.LeftButton == ButtonState.Pressed && mouse.LeftButton == ButtonState.Released && this.LaneForMouse(left: true) is string leftLane)
+                this.Release(leftLane);
+            if (this.PreviousMouse.RightButton == ButtonState.Pressed && mouse.RightButton == ButtonState.Released && this.LaneForMouse(left: false) is string rightLane)
+                this.Release(rightLane);
+            this.PreviousMouse = mouse;
+        }
         if (this.CurrentPhase == Phase.Instructions && this.Editing && this.Listening && !this.JustStartedListening && newKeys.Length > 0 && newKeys[0] != Keys.Escape)
         {
             this.AssignKey(newKeys[0].ToString());
@@ -208,6 +243,16 @@ public class MinigameMenu : IClickableMenu
 
         if (this.AwaitRelease && !this.EditLocked && !AllPadButtons.Any(button => now.IsButtonDown(button)))
             this.AwaitRelease = false;
+
+        if (this.CurrentPhase == Phase.Playing)
+        {
+            foreach (string lane in this.Lanes)
+            {
+                Buttons padButton = this.Bindings.Pad(lane);
+                if (before.IsButtonDown(padButton) && now.IsButtonUp(padButton))
+                    this.Release(lane);
+            }
+        }
 
         var pressed = AllPadButtons.Where(button => now.IsButtonDown(button) && before.IsButtonUp(button)).ToList();
         if (pressed.Count == 0)
@@ -254,8 +299,27 @@ public class MinigameMenu : IClickableMenu
         // a note nobody hit is a Miss once it is too late for a Good
         for (int i = 0; i < this.Judged.Length; i++)
         {
-            if (this.Judged[i] == Judgement.Pending && songTime > this.Chart.Notes[i].Time + GoodWindow)
+            ChartNote note = this.Chart.Notes[i];
+            if (this.Judged[i] != Judgement.Pending)
+                continue;
+
+            if (note.Hold > 0)
+            {
+                // a long note held until its end is a Perfect, with no need to let go; one nobody started is a Miss
+                if (this.Holding[i] && songTime >= note.Time + note.Hold)
+                {
+                    this.Holding[i] = false;
+                    this.SetJudgement(i, Judgement.Perfect, songTime);
+                }
+                else if (!this.Holding[i] && songTime > note.Time + note.Hold - LongNoteLastStart)
+                {
+                    this.SetJudgement(i, Judgement.Miss, songTime);
+                }
+            }
+            else if (songTime > note.Time + GoodWindow)
+            {
                 this.SetJudgement(i, Judgement.Miss, songTime);
+            }
         }
 
         if (songTime > this.Chart.Length + EndPadding)
@@ -429,7 +493,7 @@ public class MinigameMenu : IClickableMenu
         this.OnFinished(this.Result);
     }
 
-    /// <summary>Judge the press of a lane button: the closest note of that lane which hasn't been judged and is near enough.</summary>
+    /// <summary>Judge the press of a lane button: the closest note of that lane which hasn't been judged and is near enough. A long note can be started at any moment while it lasts, so the timing of the press doesn't matter for it.</summary>
     private void Hit(string button)
     {
         double songTime = this.SongTime();
@@ -437,10 +501,14 @@ public class MinigameMenu : IClickableMenu
         double bestDistance = double.MaxValue;
         for (int i = 0; i < this.Judged.Length; i++)
         {
-            if (this.Judged[i] != Judgement.Pending || this.Chart.Notes[i].Button != button)
+            ChartNote note = this.Chart.Notes[i];
+            if (this.Judged[i] != Judgement.Pending || this.Holding[i] || note.Button != button)
                 continue;
 
-            double distance = Math.Abs(this.Chart.Notes[i].Time - songTime);
+            double distance = Math.Abs(note.Time - songTime);
+            if (note.Hold > 0 && songTime >= note.Time && songTime <= note.Time + note.Hold - LongNoteLastStart)
+                distance = 0;
+
             if (distance < bestDistance)
             {
                 bestDistance = distance;
@@ -452,12 +520,36 @@ public class MinigameMenu : IClickableMenu
         if (best < 0 || bestDistance > GoodWindow)
             return;
 
-        this.SetJudgement(best, bestDistance <= PerfectWindow ? Judgement.Perfect : Judgement.Good, songTime);
+        // a long note is judged at its end; a normal note, now
+        if (this.Chart.Notes[best].Hold > 0)
+            this.Holding[best] = true;
+        else
+            this.SetJudgement(best, bestDistance <= PerfectWindow ? Judgement.Perfect : Judgement.Good, songTime);
+    }
+
+    /// <summary>A button let go: the long note held in that lane is a Perfect if it was held until the end (or nearly), and a Good if it was let go before.</summary>
+    private void Release(string button)
+    {
+        double songTime = this.SongTime();
+        for (int i = 0; i < this.Judged.Length; i++)
+        {
+            ChartNote note = this.Chart.Notes[i];
+            if (!this.Holding[i] || note.Button != button)
+                continue;
+
+            this.Holding[i] = false;
+            this.SetJudgement(i, songTime >= note.Time + note.Hold - GoodWindow ? Judgement.Perfect : Judgement.Good, songTime);
+        }
     }
 
     private void SetJudgement(int index, Judgement judgement, double songTime)
     {
         this.Judged[index] = judgement;
+        this.Count(index, judgement, songTime);
+    }
+
+    private void Count(int index, Judgement judgement, double songTime)
+    {
         switch (judgement)
         {
             case Judgement.Perfect: this.PerfectCount++; break;
@@ -751,17 +843,47 @@ public class MinigameMenu : IClickableMenu
 
         for (int i = 0; i < this.Chart.Notes.Count; i++)
         {
-            if (this.Judged[i] != Judgement.Pending)
-                continue;
-
             ChartNote note = this.Chart.Notes[i];
-            double progress = 1 - (note.Time - songTime) / TravelSeconds;
-            if (progress < 0 || progress > 1.15)
-                continue;
-
             int lane = Math.Max(0, Array.IndexOf(this.Lanes, note.Button));
             int x = this.LaneLeft(lane) + LaneWidth / 2 - NoteSize / 2;
-            int y = this.TopY + (int)((this.LineY - this.TopY) * progress);
+            double progress = 1 - (note.Time - songTime) / TravelSeconds;
+            bool headPending = this.Judged[i] == Judgement.Pending;
+            bool held = this.Holding[i];
+
+            // the body of a long note: from its start (or the line, once it is held) up to its end
+            if (note.Hold > 0 && headPending)
+            {
+                double tailProgress = 1 - (note.Time + note.Hold - songTime) / TravelSeconds;
+                int tailY = this.TopY + (int)((this.LineY - this.TopY) * tailProgress);
+                int headY = held || progress > 1 ? this.LineY : this.TopY + (int)((this.LineY - this.TopY) * progress);
+                int top = Math.Max(this.TopY, tailY) + NoteSize / 2;
+                int bottom = Math.Min(this.LineY + NoteSize / 2, headY + NoteSize / 2);
+                if (bottom > top)
+                    b.Draw(Game1.staminaRect, new Rectangle(x + NoteSize / 4, top, NoteSize / 2, bottom - top), LaneColor(note.Button) * (held ? 0.9f : 0.6f));
+                if (tailProgress >= 0 && tailProgress <= 1.15)
+                    b.Draw(Game1.staminaRect, new Rectangle(x + NoteSize / 8, tailY + NoteSize / 2 - 4, NoteSize * 3 / 4, 8), Color.White * 0.9f);
+            }
+
+            if (!headPending || (!held && (progress < 0 || progress > 1.15)))
+                continue;
+
+            int y = held ? this.LineY : this.TopY + (int)((this.LineY - this.TopY) * Math.Min(progress, 1.15));
+
+            // a chord: a white bar joins its two notes and each has a white frame, so it is clear that both go down together
+            int partner = this.ChordPartner[i];
+            if (partner >= 0)
+            {
+                if (partner > i && this.Judged[partner] == Judgement.Pending)
+                {
+                    int partnerX = this.LaneLeft(Math.Max(0, Array.IndexOf(this.Lanes, this.Chart.Notes[partner].Button))) + LaneWidth / 2;
+                    int fromX = Math.Min(x + NoteSize / 2, partnerX);
+                    int toX = Math.Max(x + NoteSize / 2, partnerX);
+                    b.Draw(Game1.staminaRect, new Rectangle(fromX, y + NoteSize / 2 - 6, toX - fromX, 12), Color.White * 0.95f);
+                }
+
+                IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), x - 6, y - 6, NoteSize + 12, NoteSize + 12, Color.White, 1f, false);
+            }
+
             IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), x, y, NoteSize, NoteSize, LaneColor(note.Button), 1f, false);
             this.DrawSymbol(b, note.Button, x + NoteSize / 2, y + NoteSize / 2);
         }
@@ -769,18 +891,28 @@ public class MinigameMenu : IClickableMenu
 
     private void DrawStats(SpriteBatch b)
     {
-        int left = this.xPositionOnScreen + 56;
-        int top = this.TopY;
-        Utility.drawTextWithShadow(b, this.Translation.Get("minigame.perfect") + ": " + this.PerfectCount, Game1.smallFont, new Vector2(left, top), Color.Goldenrod);
-        Utility.drawTextWithShadow(b, this.Translation.Get("minigame.good") + ": " + this.GoodCount, Game1.smallFont, new Vector2(left, top + 36), Color.ForestGreen);
-        Utility.drawTextWithShadow(b, this.Translation.Get("minigame.miss") + ": " + this.MissCount, Game1.smallFont, new Vector2(left, top + 72), Color.IndianRed);
+        // the counters in one row over the lanes, and under them how far the song is, so nothing covers the lanes or their keys
+        int laneArea = this.Lanes.Length * this.LaneWidth + (this.Lanes.Length - 1) * this.LaneGap;
+        int left = this.LaneLeft(0);
+        int rowY = this.yPositionOnScreen + 84;
+        (string key, int count, Color color)[] stats =
+        {
+            ("minigame.perfect", this.PerfectCount, Color.Goldenrod),
+            ("minigame.good", this.GoodCount, Color.ForestGreen),
+            ("minigame.miss", this.MissCount, Color.IndianRed)
+        };
+        for (int i = 0; i < stats.Length; i++)
+        {
+            string text = this.Translation.Get(stats[i].key) + ": " + stats[i].count;
+            Vector2 size = Game1.smallFont.MeasureString(text);
+            int center = left + laneArea * (2 * i + 1) / (2 * stats.Length);
+            Utility.drawTextWithShadow(b, text, Game1.smallFont, new Vector2(center - size.X / 2, rowY), stats[i].color);
+        }
 
-        // how far the song is
-        int barWidth = this.width - 112;
         double progress = Math.Clamp(this.SongTime() / (this.Chart.Length + EndPadding), 0, 1);
-        int barY = this.yPositionOnScreen + this.height - 56;
-        b.Draw(Game1.staminaRect, new Rectangle(this.xPositionOnScreen + 56, barY, barWidth, 8), Color.Black * 0.4f);
-        b.Draw(Game1.staminaRect, new Rectangle(this.xPositionOnScreen + 56, barY, (int)(barWidth * progress), 8), new Color(150, 100, 220));
+        int barY = this.yPositionOnScreen + 118;
+        b.Draw(Game1.staminaRect, new Rectangle(left, barY, laneArea, 8), Color.Black * 0.4f);
+        b.Draw(Game1.staminaRect, new Rectangle(left, barY, (int)(laneArea * progress), 8), new Color(150, 100, 220));
     }
 
     private void DrawCountdown(SpriteBatch b)
@@ -821,7 +953,9 @@ public class MinigameMenu : IClickableMenu
         y += (this.Lanes.Length + perRow - 1) / perRow * rowHeight + 10;
 
         y += 6;
-        string rules = Game1.parseText(this.Translation.Get("minigame.rules"), Game1.smallFont, width);
+        // a song with long notes has a shorter text of its own, so the buttons still fit under it
+        string rulesText = this.Translation.Get(this.Chart.Notes.Any(note => note.Hold > 0) ? "minigame.rules-hold" : "minigame.rules");
+        string rules = Game1.parseText(rulesText, Game1.smallFont, width);
         Utility.drawTextWithShadow(b, rules, Game1.smallFont, new Vector2(left, y), Game1.textColor);
         y += (int)Game1.smallFont.MeasureString(rules).Y + 24;
 

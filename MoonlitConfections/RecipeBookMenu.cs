@@ -576,9 +576,12 @@ public class RecipeBookMenu : IClickableMenu
             last = i;
         }
 
-        // a dim line shows that the book isn't finished, after the newest note
+        // a dim line after the newest note: dots when more notes will come, or the end of the book when every note is there
         if (last == notes.Length - 1 && y + 40 <= bottom)
-            Utility.drawTextWithShadow(b, this.Translation.Get("book.notes.next"), Game1.smallFont, new Vector2(left, y), Color.Gray * 0.7f);
+        {
+            bool allNotes = notes.Length == this.Notes.Length;
+            Utility.drawTextWithShadow(b, this.Translation.Get(allNotes ? "book.notes.end" : "book.notes.next"), Game1.smallFont, new Vector2(left, y), Color.Gray * 0.7f);
+        }
 
         // arrows when the notes don't all fit
         int arrowX = this.xPositionOnScreen + this.width - 56 - 44;

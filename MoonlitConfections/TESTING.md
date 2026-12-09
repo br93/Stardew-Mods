@@ -9,7 +9,7 @@ retesting after changes.
 | Area | Result |
 |---|---|
 | Tier IV rules (failure, no Quick Craft) | Passed |
-| Moonlit Crown (item, icon, recipe with the Gold rule, slot, song, notes 9 and 10) | Not tested |
+| Moonlit Crown (item, icon, recipe with the Gold rule, slot, song, notes 9 and 10, the give commands) | Passed |
 | Tier IV fillings (items, icons, recipes) | Passed |
 | Ghost's notes 4 to 8 in the new order and with the new texts | Not tested |
 | Minigame songs of Tier IV | Passed |
@@ -682,12 +682,31 @@ Place a table. Use `moonlit_reset_book`, unlock Tier IV and make each filling on
 | Select it | Name "Moonlit Crown", the ingredients: 5 Gem Cocoa, the three fillings (Gold quality or better) and 2 Memory Embers, and "Not edible. A gift for someone who means a great deal to you." |
 | Have the fillings in normal or silver quality only | The ingredients show as missing and Make is grey. With Gold or Iridium ones it is not grey. |
 | Press Quick Craft | The button is grey: "This one only comes from the song." |
-| Press Practice | The song plays with 4 lanes, 40 seconds, a fanfare, the three fillings quoted, a bigger fanfare. Nothing is spent. |
+| Press Practice | The song plays with 4 lanes, 40 seconds: a soft, slow opening with long notes, the three fillings quoted, a fast new theme with chords, and a fanfare. Nothing is spent. |
 | Press Make and play badly (under 40%) | "It crumbled. Nothing was made." The Gem Cocoa and the 2 Memory Embers are gone, and the three fillings are in the backpack. 2 hours pass. |
 | Press Make and play well | One Moonlit Crown, with the quality of the score (also one with Iridium). The ingredients are taken, 2 hours pass. The note 10 shows in the book: "It is finished. I cannot carry it to anyone, so I am asking you. ..." |
+| Reach a new note (for instance, make the second Tier I chocolate, or a Tier II one) | A message in the corner says one of four lines, chosen at random: "The Moonlit Recipe Book feels a little heavier.", "The Moonlit Recipe Book hums, just once.", "Something shifted between the pages of the Moonlit Recipe Book." or "The Moonlit Recipe Book feels warm in your pack." One message, even if two notes come at once. It shows a couple of seconds after the note appears, while you can move. |
+| Reach the notes 9 (everything the Crown needs together) and 10 (Crown made) | Each shows one of the four messages. Over several notes all four show up, in no fixed order. |
+| Load a save which already had notes before this version | No message for the notes already there. Only the next new one gives it. |
+| Get the book (the first note) | Only the message of the book itself shows, not this one. |
+| Use `moonlit_reset_book` and go through the notes again | The messages come again. |
+| Open the book on the Ghost's Notes tab with the 10 notes there | After the note 10, a dim "The pages end here." shows instead of "...". With fewer than 10 notes the dim "..." still shows. |
 | Look at the item | Name "Moonlit Crown", the crown icon, description "A crown of dark chocolate with a gem for what was remembered, what was felt and what was learned. A gift that will mean a great deal to whoever receives it.", it sells for 12000g. |
 | Try to eat it | It can't be eaten. |
 | `moonlit_minigame moonlit-crown` and `moonlit_song moonlit-crown` | The minigame and the song play. |
+| The instructions of the Crown | A shorter text of two lines says to hold long notes and let go at the end, and that notes side by side come together. Start and Change keys show fully inside the window, with the hint at their right. The other songs keep their text. |
+| Watch a long note come down | A bar in the lane colour follows the note, with a white mark at its end. |
+| Press a long note on time and hold it until the end (letting go is not needed) | The note stays at the line, the bar shortens, and a Perfect shows when the end arrives. |
+| Press it late, in the middle of the bar, and hold until the end | Still a Perfect: the timing of the press doesn't matter. |
+| Press it and let go well before the end | A Good, when you let go. |
+| Let go within a split second of the end | A Perfect. |
+| Don't press a long note at all | One Miss, when it is too late to start it. |
+| Look at the counters while playing (also with 4 lanes and a key such as Right click on a lane) | Perfect, Good and Miss are in one row over the lanes, each in its colour, not over any lane. The song progress bar is a thin line under that row, and nothing covers the keys written under the lanes. |
+| Look at a chord coming down | The two notes have a white frame and a white bar joins them, so it is clear that they go together. Normal notes have no frame. |
+| Chords | Two notes in two lanes at the same moment: press both (two keys, or a key and a pad button). Each is judged by itself. |
+| Test long notes with a pad button and with a mouse button | The release is judged the same way. |
+| Count in the results | The total counts every note of a chord, and a long note counts once (176). |
+| Play the other songs (for instance Crown of Mastery) | Nothing changed: no long notes, no chords, and no line about long notes in the instructions. |
 
 ## Minigame songs of Tier IV
 

@@ -415,6 +415,35 @@ internal sealed class ModEntry : Mod
         // the book arrives on the next day, once nothing else is on the screen (the game's morning messages come first)
         if (e.IsMultipleOf(30))
             this.TryDeliverBook();
+
+        // a new note in the book is announced with a message
+        if (e.IsMultipleOf(120))
+            this.CheckNewNotes();
+    }
+
+    /// <summary>The key in the player's save with the numbers of the notes the player was told about, like <c>1,2</c>.</summary>
+    private string NotesNotifiedKey => $"{this.ModManifest.UniqueID}/NotesNotified";
+
+    /// <summary>Tell the player, with a message, when a note they weren't told about shows in the book. The first time it only remembers the notes already there, so a save which already has notes doesn't get a message for each. The first note comes with the book, which has its own message.</summary>
+    private void CheckNewNotes()
+    {
+        if (!Game1.player.modData.ContainsKey(this.BookReceivedKey))
+            return;
+
+        HashSet<int> unlocked = this.GetBookNotes().Where(note => note.Unlocked).Select(note => note.Number).ToHashSet();
+        var told = new HashSet<int>();
+        bool first = !Game1.player.modData.TryGetValue(this.NotesNotifiedKey, out string? value);
+        foreach (string part in (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (int.TryParse(part, out int number))
+                told.Add(number);
+        }
+
+        if (!first && unlocked.Any(number => !told.Contains(number)))
+            Game1.addHUDMessage(new HUDMessage(this.Helper.Translation.Get($"book.notes.notice.{Game1.random.Next(1, 5)}"), HUDMessage.newQuest_type));
+
+        if (first || unlocked.Any(number => !told.Contains(number)))
+            Game1.player.modData[this.NotesNotifiedKey] = string.Join(",", told.Union(unlocked).OrderBy(number => number));
     }
 
     /// <summary>The key in the player's save with the day the first chocolate was made, while the book is on its way.</summary>
@@ -496,7 +525,7 @@ internal sealed class ModEntry : Mod
         string madePrefix = $"{this.ModManifest.UniqueID}/Made/";
         string unlockedPrefix = $"{this.ModManifest.UniqueID}/Unlocked/";
         int cleared = 0;
-        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix) || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey || k == $"{this.ModManifest.UniqueID}/CrownReady").ToList())
+        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix) || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey || k == this.NotesNotifiedKey || k == $"{this.ModManifest.UniqueID}/CrownReady").ToList())
         {
             Game1.player.modData.Remove(key);
             cleared++;

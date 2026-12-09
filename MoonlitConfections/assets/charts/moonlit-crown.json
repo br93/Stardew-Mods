@@ -4,262 +4,317 @@
  "notes": [
   {
    "time": 0.0,
+   "button": "A",
+   "hold": 0.417
+  },
+  {
+   "time": 0.625,
    "button": "A"
   },
   {
-   "time": 0.5,
-   "button": "A"
-  },
-  {
-   "time": 0.75,
+   "time": 0.833,
    "button": "X"
   },
   {
-   "time": 1.0,
+   "time": 1.25,
    "button": "X"
   },
   {
-   "time": 1.5,
-   "button": "X"
-  },
-  {
-   "time": 2.0,
-   "button": "B"
+   "time": 1.667,
+   "button": "X",
+   "hold": 0.625
   },
   {
    "time": 2.5,
-   "button": "X"
-  },
-  {
-   "time": 2.75,
-   "button": "X"
-  },
-  {
-   "time": 3.0,
-   "button": "X"
-  },
-  {
-   "time": 3.5,
-   "button": "A"
-  },
-  {
-   "time": 4.0,
-   "button": "X"
-  },
-  {
-   "time": 4.25,
-   "button": "X"
-  },
-  {
-   "time": 4.5,
    "button": "B"
   },
   {
-   "time": 4.75,
+   "time": 2.708,
    "button": "X"
+  },
+  {
+   "time": 2.917,
+   "button": "A"
+  },
+  {
+   "time": 3.125,
+   "button": "X"
+  },
+  {
+   "time": 3.333,
+   "button": "A"
+  },
+  {
+   "time": 3.333,
+   "button": "X"
+  },
+  {
+   "time": 3.75,
+   "button": "X"
+  },
+  {
+   "time": 3.958,
+   "button": "X"
+  },
+  {
+   "time": 4.167,
+   "button": "X"
+  },
+  {
+   "time": 4.375,
+   "button": "B"
+  },
+  {
+   "time": 4.583,
+   "button": "B"
+  },
+  {
+   "time": 4.792,
+   "button": "B"
   },
   {
    "time": 5.0,
-   "button": "B"
+   "button": "X",
+   "hold": 0.417
   },
   {
-   "time": 5.5,
-   "button": "B"
-  },
-  {
-   "time": 5.75,
+   "time": 5.625,
    "button": "X"
   },
   {
-   "time": 6.0,
-   "button": "X"
-  },
-  {
-   "time": 6.25,
-   "button": "X"
-  },
-  {
-   "time": 6.5,
-   "button": "X"
-  },
-  {
-   "time": 7.0,
+   "time": 5.833,
    "button": "A"
   },
   {
-   "time": 7.25,
+   "time": 6.042,
+   "button": "A"
+  },
+  {
+   "time": 6.667,
    "button": "X"
+  },
+  {
+   "time": 6.875,
+   "button": "B"
+  },
+  {
+   "time": 7.083,
+   "button": "A"
+  },
+  {
+   "time": 7.292,
+   "button": "A"
   },
   {
    "time": 7.5,
    "button": "A"
   },
   {
-   "time": 8.0,
+   "time": 7.708,
    "button": "X"
   },
   {
-   "time": 8.25,
-   "button": "Y"
+   "time": 7.917,
+   "button": "A"
   },
   {
-   "time": 8.5,
+   "time": 8.125,
+   "button": "B"
+  },
+  {
+   "time": 8.333,
+   "button": "A"
+  },
+  {
+   "time": 8.542,
    "button": "X"
   },
   {
-   "time": 8.75,
+   "time": 8.958,
    "button": "A"
   },
   {
-   "time": 9.0,
-   "button": "A"
+   "time": 9.167,
+   "button": "X"
   },
   {
-   "time": 9.25,
+   "time": 9.375,
    "button": "B"
   },
   {
-   "time": 9.5,
+   "time": 9.583,
    "button": "A"
   },
   {
-   "time": 9.75,
-   "button": "B"
+   "time": 9.583,
+   "button": "X"
   },
   {
    "time": 10.0,
    "button": "A"
   },
   {
-   "time": 10.25,
+   "time": 10.208,
    "button": "B"
   },
   {
-   "time": 10.75,
+   "time": 10.417,
    "button": "A"
   },
   {
-   "time": 11.0,
-   "button": "X"
+   "time": 10.625,
+   "button": "A"
+  },
+  {
+   "time": 10.833,
+   "button": "A"
+  },
+  {
+   "time": 11.042,
+   "button": "B"
   },
   {
    "time": 11.25,
-   "button": "Y"
-  },
-  {
-   "time": 11.5,
-   "button": "A"
-  },
-  {
-   "time": 11.75,
-   "button": "B"
-  },
-  {
-   "time": 12.0,
    "button": "X"
   },
   {
-   "time": 12.25,
+   "time": 11.458,
    "button": "Y"
+  },
+  {
+   "time": 11.667,
+   "button": "X"
+  },
+  {
+   "time": 11.875,
+   "button": "X"
+  },
+  {
+   "time": 12.083,
+   "button": "A"
+  },
+  {
+   "time": 12.292,
+   "button": "A"
   },
   {
    "time": 12.5,
    "button": "A"
   },
   {
-   "time": 12.75,
+   "time": 12.708,
+   "button": "X"
+  },
+  {
+   "time": 12.917,
    "button": "A"
   },
   {
-   "time": 13.0,
+   "time": 12.917,
    "button": "X"
   },
   {
-   "time": 13.25,
-   "button": "Y"
+   "time": 13.333,
+   "button": "A"
   },
   {
-   "time": 13.5,
-   "button": "X"
+   "time": 13.542,
+   "button": "A"
   },
   {
    "time": 13.75,
-   "button": "Y"
-  },
-  {
-   "time": 14.0,
-   "button": "X"
-  },
-  {
-   "time": 14.25,
-   "button": "X"
-  },
-  {
-   "time": 14.5,
-   "button": "X"
-  },
-  {
-   "time": 14.75,
    "button": "A"
+  },
+  {
+   "time": 13.958,
+   "button": "X"
+  },
+  {
+   "time": 14.167,
+   "button": "A"
+  },
+  {
+   "time": 14.375,
+   "button": "A"
+  },
+  {
+   "time": 14.583,
+   "button": "A"
+  },
+  {
+   "time": 14.792,
+   "button": "X"
   },
   {
    "time": 15.0,
    "button": "A"
   },
   {
-   "time": 15.25,
-   "button": "B"
-  },
-  {
-   "time": 15.5,
+   "time": 15.208,
    "button": "A"
   },
   {
-   "time": 15.75,
+   "time": 15.417,
+   "button": "A"
+  },
+  {
+   "time": 15.625,
+   "button": "X"
+  },
+  {
+   "time": 15.833,
    "button": "B"
   },
   {
-   "time": 16.0,
-   "button": "A"
+   "time": 16.042,
+   "button": "X"
   },
   {
    "time": 16.25,
    "button": "A"
   },
   {
-   "time": 16.5,
-   "button": "A"
-  },
-  {
-   "time": 16.75,
+   "time": 16.25,
    "button": "X"
   },
   {
-   "time": 17.0,
+   "time": 16.667,
    "button": "A"
   },
   {
-   "time": 17.25,
-   "button": "A"
+   "time": 16.875,
+   "button": "X"
+  },
+  {
+   "time": 17.083,
+   "button": "X"
+  },
+  {
+   "time": 17.292,
+   "button": "B"
   },
   {
    "time": 17.5,
-   "button": "A"
+   "button": "B"
   },
   {
-   "time": 17.75,
-   "button": "A"
+   "time": 17.708,
+   "button": "B"
   },
   {
-   "time": 18.0,
+   "time": 17.917,
+   "button": "Y"
+  },
+  {
+   "time": 18.125,
    "button": "X"
   },
   {
-   "time": 18.25,
-   "button": "A"
+   "time": 18.333,
+   "button": "X"
   },
   {
-   "time": 18.5,
+   "time": 18.542,
    "button": "X"
   },
   {
@@ -267,296 +322,396 @@
    "button": "B"
   },
   {
-   "time": 19.0,
+   "time": 18.958,
+   "button": "X"
+  },
+  {
+   "time": 19.167,
+   "button": "X"
+  },
+  {
+   "time": 19.375,
+   "button": "B"
+  },
+  {
+   "time": 19.583,
+   "button": "B",
+   "hold": 0.417
+  },
+  {
+   "time": 20.208,
+   "button": "X"
+  },
+  {
+   "time": 20.208,
+   "button": "B"
+  },
+  {
+   "time": 20.417,
+   "button": "B"
+  },
+  {
+   "time": 20.625,
+   "button": "B"
+  },
+  {
+   "time": 20.833,
+   "button": "B"
+  },
+  {
+   "time": 21.042,
+   "button": "X"
+  },
+  {
+   "time": 21.25,
+   "button": "X"
+  },
+  {
+   "time": 21.458,
+   "button": "X"
+  },
+  {
+   "time": 21.667,
+   "button": "B"
+  },
+  {
+   "time": 21.875,
+   "button": "B"
+  },
+  {
+   "time": 22.083,
+   "button": "B"
+  },
+  {
+   "time": 22.292,
    "button": "Y"
-  },
-  {
-   "time": 19.25,
-   "button": "B"
-  },
-  {
-   "time": 19.5,
-   "button": "X"
-  },
-  {
-   "time": 19.75,
-   "button": "X"
-  },
-  {
-   "time": 20.0,
-   "button": "A"
-  },
-  {
-   "time": 20.25,
-   "button": "X"
-  },
-  {
-   "time": 20.5,
-   "button": "X"
-  },
-  {
-   "time": 20.75,
-   "button": "B"
-  },
-  {
-   "time": 21.0,
-   "button": "Y"
-  },
-  {
-   "time": 21.5,
-   "button": "Y"
-  },
-  {
-   "time": 21.75,
-   "button": "B"
-  },
-  {
-   "time": 22.0,
-   "button": "B"
-  },
-  {
-   "time": 22.25,
-   "button": "X"
   },
   {
    "time": 22.5,
+   "button": "Y"
+  },
+  {
+   "time": 22.708,
+   "button": "Y"
+  },
+  {
+   "time": 22.917,
    "button": "X"
   },
   {
-   "time": 22.75,
+   "time": 22.917,
+   "button": "B"
+  },
+  {
+   "time": 23.333,
+   "button": "A"
+  },
+  {
+   "time": 23.542,
+   "button": "Y"
+  },
+  {
+   "time": 23.75,
    "button": "X"
   },
   {
-   "time": 23.0,
-   "button": "B"
-  },
-  {
-   "time": 23.25,
-   "button": "B"
-  },
-  {
-   "time": 23.5,
+   "time": 23.958,
    "button": "Y"
   },
   {
-   "time": 24.0,
+   "time": 24.167,
+   "button": "X"
+  },
+  {
+   "time": 24.375,
    "button": "Y"
   },
   {
-   "time": 24.25,
-   "button": "Y"
-  },
-  {
-   "time": 24.5,
+   "time": 24.583,
    "button": "B"
   },
   {
-   "time": 24.75,
-   "button": "B"
+   "time": 24.792,
+   "button": "A"
   },
   {
    "time": 25.0,
-   "button": "X"
-  },
-  {
-   "time": 25.25,
-   "button": "B"
-  },
-  {
-   "time": 25.5,
-   "button": "B"
-  },
-  {
-   "time": 25.75,
    "button": "Y"
   },
   {
-   "time": 26.0,
+   "time": 25.208,
+   "button": "B"
+  },
+  {
+   "time": 25.417,
+   "button": "B"
+  },
+  {
+   "time": 25.625,
+   "button": "B"
+  },
+  {
+   "time": 25.833,
+   "button": "Y"
+  },
+  {
+   "time": 26.042,
    "button": "Y"
   },
   {
    "time": 26.25,
+   "button": "Y"
+  },
+  {
+   "time": 26.458,
    "button": "B"
   },
   {
-   "time": 26.5,
-   "button": "B"
+   "time": 26.667,
+   "button": "Y",
+   "hold": 0.417
   },
   {
-   "time": 26.75,
-   "button": "X"
-  },
-  {
-   "time": 27.0,
-   "button": "X"
-  },
-  {
-   "time": 27.25,
-   "button": "X"
+   "time": 27.292,
+   "button": "Y"
   },
   {
    "time": 27.5,
    "button": "B"
   },
   {
-   "time": 27.75,
-   "button": "B"
-  },
-  {
-   "time": 28.0,
-   "button": "B"
-  },
-  {
-   "time": 28.25,
+   "time": 27.708,
    "button": "Y"
   },
   {
-   "time": 28.5,
+   "time": 27.917,
    "button": "Y"
+  },
+  {
+   "time": 28.333,
+   "button": "X"
+  },
+  {
+   "time": 28.333,
+   "button": "B"
+  },
+  {
+   "time": 28.542,
+   "button": "B"
+  },
+  {
+   "time": 28.542,
+   "button": "Y"
+  },
+  {
+   "time": 28.75,
+   "button": "B"
   },
   {
    "time": 28.75,
    "button": "Y"
   },
   {
-   "time": 29.0,
+   "time": 29.167,
+   "button": "Y"
+  },
+  {
+   "time": 29.375,
+   "button": "Y"
+  },
+  {
+   "time": 29.583,
    "button": "B"
   },
   {
-   "time": 29.25,
-   "button": "Y"
-  },
-  {
-   "time": 29.5,
-   "button": "Y"
-  },
-  {
-   "time": 29.75,
-   "button": "Y"
+   "time": 29.792,
+   "button": "B"
   },
   {
    "time": 30.0,
-   "button": "Y"
-  },
-  {
-   "time": 30.25,
    "button": "B"
   },
   {
-   "time": 30.5,
+   "time": 30.208,
    "button": "Y"
   },
   {
-   "time": 30.75,
+   "time": 30.417,
    "button": "Y"
   },
   {
-   "time": 31.0,
+   "time": 30.625,
+   "button": "Y"
+  },
+  {
+   "time": 30.833,
+   "button": "B"
+  },
+  {
+   "time": 31.042,
    "button": "Y"
   },
   {
    "time": 31.25,
-   "button": "Y"
-  },
-  {
-   "time": 31.5,
    "button": "B"
   },
   {
-   "time": 31.75,
+   "time": 31.458,
    "button": "Y"
   },
   {
-   "time": 32.0,
+   "time": 31.667,
+   "button": "B"
+  },
+  {
+   "time": 31.667,
    "button": "Y"
   },
   {
-   "time": 32.25,
+   "time": 31.875,
    "button": "Y"
+  },
+  {
+   "time": 32.083,
+   "button": "B"
+  },
+  {
+   "time": 32.083,
+   "button": "Y"
+  },
+  {
+   "time": 32.292,
+   "button": "B"
   },
   {
    "time": 32.5,
-   "button": "Y"
+   "button": "X"
   },
   {
-   "time": 32.75,
+   "time": 32.5,
    "button": "B"
   },
   {
-   "time": 33.0,
+   "time": 32.708,
+   "button": "B"
+  },
+  {
+   "time": 32.917,
+   "button": "B"
+  },
+  {
+   "time": 33.125,
    "button": "Y"
   },
   {
-   "time": 33.25,
-   "button": "Y"
+   "time": 33.333,
+   "button": "X"
   },
   {
-   "time": 33.5,
-   "button": "Y"
+   "time": 33.333,
+   "button": "B"
+  },
+  {
+   "time": 33.542,
+   "button": "B"
   },
   {
    "time": 33.75,
    "button": "Y"
   },
   {
-   "time": 34.0,
+   "time": 33.958,
    "button": "B"
   },
   {
-   "time": 34.25,
+   "time": 34.167,
+   "button": "B"
+  },
+  {
+   "time": 34.167,
    "button": "Y"
   },
   {
-   "time": 34.5,
-   "button": "Y"
+   "time": 34.583,
+   "button": "B"
   },
   {
-   "time": 34.75,
-   "button": "Y"
+   "time": 34.792,
+   "button": "B"
   },
   {
    "time": 35.0,
    "button": "Y"
   },
   {
-   "time": 35.25,
-   "button": "B"
-  },
-  {
-   "time": 35.5,
+   "time": 35.208,
    "button": "Y"
   },
   {
-   "time": 35.75,
+   "time": 35.417,
    "button": "B"
   },
   {
-   "time": 36.0,
-   "button": "X"
+   "time": 35.625,
+   "button": "Y"
   },
   {
-   "time": 36.5,
-   "button": "X"
+   "time": 35.833,
+   "button": "Y"
   },
   {
-   "time": 36.75,
-   "button": "X"
+   "time": 36.042,
+   "button": "Y"
   },
   {
-   "time": 37.0,
-   "button": "A"
+   "time": 36.25,
+   "button": "B"
+  },
+  {
+   "time": 36.458,
+   "button": "B"
+  },
+  {
+   "time": 36.458,
+   "button": "Y"
+  },
+  {
+   "time": 36.667,
+   "button": "Y",
+   "hold": 0.625
   },
   {
    "time": 37.5,
+   "button": "Y"
+  },
+  {
+   "time": 37.708,
+   "button": "B"
+  },
+  {
+   "time": 37.917,
+   "button": "Y"
+  },
+  {
+   "time": 38.333,
    "button": "A"
   },
   {
-   "time": 37.75,
-   "button": "A"
+   "time": 38.333,
+   "button": "X"
   },
   {
-   "time": 38.0,
-   "button": "A"
+   "time": 38.75,
+   "button": "X"
+  },
+  {
+   "time": 38.75,
+   "button": "B"
+  },
+  {
+   "time": 39.167,
+   "button": "A",
+   "hold": 0.625
   }
  ]
 }
