@@ -122,7 +122,7 @@ Back up your saves before installing.
     opens soft and slow, like lights floating on the water, quotes the three fillings one after the other, grows into a new
     fast theme and ends on a fanfare. It is the only song with chords (two notes at the same moment) and long notes (see Judging). A score under 40% makes nothing: the Gem Cocoa and the 2 Memory Embers are lost, and only the
     three fillings come back. It always gives 1 crown, even with an Iridium result, and its quality
-    is the one of the score. It can't be eaten: it is a gift, and sells for 12000g. A smaller Perfect window is still to be decided after testing this song.
+    is the one of the score. It can't be eaten: it is a gift, and sells for 12000g. Its Perfect window is the same as the other songs'.
   - **Protected ingredients.** On a failure, Honey Wisp, Dawn Mocha, Prismatic Shard, Dragon Tooth and Starlit Praline
     come back (see below). The notes 7 and 8 of the ghost come with the first filling and with the three of them.
   - **Rules.**
@@ -219,7 +219,7 @@ Back up your saves before installing.
   - **No pause.** After the start there is a 3 second countdown and the music begins. Once it plays there is no pause
     and no way out.
 
-Not in the mod yet: the smaller Perfect window of the Crown, the letter and friendship bonus of the Dance of the Moonlight Jellies, gifts, secret recipes and the
+Not in the mod yet: the letter and friendship bonus of the Dance of the Moonlight Jellies, gifts, secret recipes and the
 final event.
 
 ### Planned: the Dance of the Moonlight Jellies

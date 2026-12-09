@@ -11,6 +11,8 @@ retesting after changes.
 | Tier IV rules (failure, no Quick Craft) | Passed |
 | Moonlit Crown (item, icon, recipe with the Gold rule, slot, song, notes 9 and 10, the give commands) | Passed |
 | Tier IV fillings (items, icons, recipes) | Passed |
+| Moonlit Crown song (chords, long notes, counters row, instructions) | Passed |
+| Message of a new note in the book (four random lines) and "The pages end here." | Passed |
 | Ghost's notes 4 to 8 in the new order and with the new texts | Not tested |
 | Minigame songs of Tier IV | Passed |
 | Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
