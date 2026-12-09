@@ -104,7 +104,7 @@ Back up your saves before installing.
   - **Make and Practice.** They open the minigame of each one, with a fourth button, Y (see Rhythm minigame). Make
     takes 1 in-game hour, and Quick Craft too.
 
-- **Tier IV: the three fillings (the Moonlit Crown assembly comes next).** They unlock after 2 of each Tier III
+- **Tier IV: the three fillings and the Moonlit Crown.** They unlock after 2 of each Tier III
   recipe, and a fourth "?" slot is the assembly. Each filling takes 2 hours, and its song plays in 4 lanes (A, X, B and Y).
   - **Memory of Beginnings** (3 Gem Cocoa, 5 Salmonberry, 3 Wild Horseradish, 1 Egg, 1 Honey Wisp): restores 250
     energy and 112 health, and gives +3 luck and +2 foraging for 10 minutes. Sells for 5500g. Its 30 second song takes
@@ -115,16 +115,23 @@ Back up your saves before installing.
   - **Crown of Mastery** (5 Gem Cocoa, 1 Prismatic Shard, 3 Iridium Bar, 1 Dragon Tooth, 1 Starlit Praline): restores
     375 energy and 168 health, and gives +1 farming, fishing, mining, foraging and luck for 10 minutes. Sells for
     8000g. Its 39 second song opens and closes with a new fanfare, and takes up a theme of each earlier tier between them.
+  - **Moonlit Crown** (the assembly, the fourth slot of Tier IV): it shows in place of the "?" once you made the
+    three fillings once each. It takes 5 Gem Cocoa, the three fillings and 2 Memory Embers, and
+    the three fillings have to be Gold or Iridium quality (the Gold ones are used first).
+    It takes 2 hours, has no Quick Craft, and its 40 second song (139 notes, four lanes) opens with a short fanfare, quotes the
+    three fillings one after the other and ends on a bigger fanfare. A score under 40% makes nothing: the Gem Cocoa and the 2 Memory Embers are lost, and only the
+    three fillings come back. It always gives 1 crown, even with an Iridium result, and its quality
+    is the one of the score. It can't be eaten: it is a gift, and sells for 12000g. (Its harder Perfect window is the next step.)
   - **Protected ingredients.** On a failure, Honey Wisp, Dawn Mocha, Prismatic Shard, Dragon Tooth and Starlit Praline
     come back (see below). The notes 7 and 8 of the ghost come with the first filling and with the three of them.
   - **Rules.**
   - **Minigame only.** There is no Quick Craft for them: the button stays grey and says that this one only comes
     from the song.
   - **Failure.** A score below 40% makes nothing. The common ingredients are lost, the protected ones come back
-    (Prismatic Shard, Dragon Tooth, Memory Ember and the chocolates or fillings used as components), the time
+    (Prismatic Shard, Dragon Tooth and the chocolates or fillings used as components), the time
     passes, and the results say "It crumbled. Nothing was made."
   - **Quality.** The Moonlit Crown assembly accepts only Gold or Iridium ingredients and components, shown as
-    "(Gold or Iridium)" beside the name. Gold is used before Iridium. The three fillings accept any quality.
+    a gold star and an iridium star beside the name. Gold is used before Iridium. The three fillings accept any quality.
 
 - **Moonlit Recipe Book.** A purple book with a golden crescent moon and a star, in the ghost's handwriting. It
   can't be sold in the shipping bin, trashed, eaten or given as a gift.
@@ -144,10 +151,10 @@ Back up your saves before installing.
     change tab).
   - **Ghost's Notes.** The last tab has the ghost's notes, short thoughts in his own words, which he writes as you
     make progress. A small gold star shows on the tab when there is a new note you haven't read, and goes away when
-    you open the tab (there's no popup and no sound). Eight notes show so far (the texts of the ninth and the tenth are already in the mod, but nothing shows them yet): the first when you get the book,
+    you open the tab (there's no popup and no sound). Ten notes show so far: the first when you get the book,
     the second when you have made all four Tier I chocolates, the third when you make your first Tier II chocolate,
     the fourth when you have made both, the fifth when you make your first Tier III chocolate, the sixth when you
-    have made both, the seventh with your first Tier IV filling and the eighth when you have made the three. A dim "..." after the last note shows the book isn't
+    have made both, the seventh with your first Tier IV filling the eighth when you have made the three, the ninth when you have, together in the backpack, everything the Moonlit Crown needs (it is remembered, so spending it later doesn't take the note back) and the tenth when you make the Moonlit Crown. A dim "..." after the last note shows the book isn't
     finished. If the notes don't fit, arrows and the mouse wheel move the page. Reached notes are kept in your save.
 
 - **Hunt materials and the gentle ghost (in progress).** Three materials which the gentle ghosts of the Mines leave,
@@ -206,7 +213,7 @@ Back up your saves before installing.
   - **No pause.** After the start there is a 3 second countdown and the music begins. Once it plays there is no pause
     and no way out.
 
-Not in the mod yet: the ninth and tenth notes showing (their texts are in, their triggers come with the assembly), the Moonlit Crown assembly, the letter and friendship bonus of the Dance of the Moonlight Jellies, gifts, secret recipes and the
+Not in the mod yet: the smaller Perfect window of the Crown, the letter and friendship bonus of the Dance of the Moonlight Jellies, gifts, secret recipes and the
 final event.
 
 ### Planned: the Dance of the Moonlight Jellies
@@ -237,12 +244,13 @@ game.
 
 ### Test commands
 
-The mod has eight console commands for testing. They stay in the mod, in the final versions too, because they will
+The mod has thirteen console commands for testing. They stay in the mod, in the final versions too, because they will
 help to test future updates: `moonlit_shop` opens the Traveling Cart shop, `moonlit_reset_shop` makes you forget the
 table recipe so the cart offers it again, `moonlit_reset_book` takes the recipe book away and clears its progress,
 `moonlit_unlocks` shows which tiers are unlocked, `moonlit_ghost` makes a gentle ghost appear, `moonlit_ghost_floors`
 shows where the day's ghosts are, `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a
-song. The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
+song, `moonlit_give_tier1` to `moonlit_give_tier4` add to the backpack the ingredients of every recipe of a tier, and
+`moonlit_give_crown` adds those of the Moonlit Crown. The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
 
 ## Requirements
 

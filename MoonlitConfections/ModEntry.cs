@@ -58,6 +58,7 @@ internal sealed class ModEntry : Mod
     private string MemoryBeginningsId = null!;
     private string HeartJourneyId = null!;
     private string CrownMasteryId = null!;
+    private string MoonlitCrownId = null!;
 
     /// <summary>The gentle ghost which floats in the current place, if there is one.</summary>
     private GentleGhost? Ghost;
@@ -129,7 +130,8 @@ internal sealed class ModEntry : Mod
         ("ancient-reverie", "AncientReverie"),
         ("memory-of-beginnings", "MemoryOfBeginnings"),
         ("heart-of-the-journey", "HeartOfTheJourney"),
-        ("crown-of-mastery", "CrownOfMastery")
+        ("crown-of-mastery", "CrownOfMastery"),
+        ("moonlit-crown", "MoonlitCrown")
     };
 
     /// <summary>The audio cue IDs of the soft sounds of the minigame, and the file of each.</summary>
@@ -170,6 +172,7 @@ internal sealed class ModEntry : Mod
         this.MemoryBeginningsId = $"{modId}_MemoryOfBeginnings";
         this.HeartJourneyId = $"{modId}_HeartOfTheJourney";
         this.CrownMasteryId = $"{modId}_CrownOfMastery";
+        this.MoonlitCrownId = $"{modId}_MoonlitCrown";
         this.MachinesTextureAsset = $"Mods/{modId}/Machines";
         this.SpiritRoasterId = $"{modId}_SpiritRoaster";
         this.ChocolatierTableId = $"{modId}_ChocolatierTable";
@@ -187,8 +190,14 @@ internal sealed class ModEntry : Mod
         helper.ConsoleCommands.Add("moonlit_ghost", "Makes a gentle ghost appear two tiles in front of you. Optionally say which material it leaves: twilight, eclipse or memory. Without it, the material of the Mines floor you are on.", this.OnGhostCommand);
         helper.ConsoleCommands.Add("moonlit_ghost_floors", "Shows the Mines floor of the gentle ghost of each area today, whether you reached the area and whether the ghost was collected or lost. Say 'reset' to make today's ghosts wait again.", this.OnGhostFloorsCommand);
         helper.ConsoleCommands.Add("moonlit_unlocks", "Shows which tiers of chocolates are unlocked and how many units of each recipe are still missing for the next one.", this.OnUnlocksCommand);
-        helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline, ancient-reverie, memory-of-beginnings, heart-of-the-journey or crown-of-mastery.", this.OnMinigameCommand);
-        helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline, ancient-reverie, memory-of-beginnings, heart-of-the-journey or crown-of-mastery.", this.OnSongCommand);
+        helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline, ancient-reverie, memory-of-beginnings, heart-of-the-journey, crown-of-mastery or moonlit-crown.", this.OnMinigameCommand);
+        helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline, ancient-reverie, memory-of-beginnings, heart-of-the-journey, crown-of-mastery or moonlit-crown.", this.OnSongCommand);
+        for (int tier = 1; tier <= 4; tier++)
+        {
+            int giveTier = tier;
+            helper.ConsoleCommands.Add($"moonlit_give_tier{tier}", $"Adds to your backpack every ingredient to make each recipe of Tier {tier} once{(tier == 4 ? " (not the Moonlit Crown, see moonlit_give_crown)" : "")}. It's the mod's own test command.", (command, args) => this.OnGiveCommand(giveTier));
+        }
+        helper.ConsoleCommands.Add("moonlit_give_crown", "Adds to your backpack every ingredient to make the Moonlit Crown once, with the fillings in Gold quality. It's the mod's own test command.", (command, args) => this.OnGiveCommand(0));
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -270,6 +279,8 @@ internal sealed class ModEntry : Mod
                     buff: new BuffAttributesData { Defense = 4, MaxStamina = 20 }, buffMinutes: 10);
                 objects[this.CrownMasteryId] = this.CreateChocolateData(this.CrownMasteryId, "crown-of-mastery", price: 8000, spriteIndex: 15, edibility: 150,
                     buff: new BuffAttributesData { FarmingLevel = 1, FishingLevel = 1, MiningLevel = 1, ForagingLevel = 1, LuckLevel = 1 }, buffMinutes: 10);
+                // the Moonlit Crown is only a gift: nobody can eat it (edibility -300), and it is the most valuable thing of the mod
+                objects[this.MoonlitCrownId] = this.CreateChocolateData(this.MoonlitCrownId, "moonlit-crown", price: 12000, spriteIndex: 16, edibility: -300);
                 objects[this.RecipeBookId] = this.CreateRecipeBookData();
                 objects[this.TwilightSparkId] = this.CreateMaterialData(this.TwilightSparkId, "twilight-spark", 6);
                 objects[this.EclipseEssenceId] = this.CreateMaterialData(this.EclipseEssenceId, "eclipse-essence", 7);
@@ -485,7 +496,7 @@ internal sealed class ModEntry : Mod
         string madePrefix = $"{this.ModManifest.UniqueID}/Made/";
         string unlockedPrefix = $"{this.ModManifest.UniqueID}/Unlocked/";
         int cleared = 0;
-        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix) || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey).ToList())
+        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix) || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey || k == $"{this.ModManifest.UniqueID}/CrownReady").ToList())
         {
             Game1.player.modData.Remove(key);
             cleared++;
@@ -545,7 +556,8 @@ internal sealed class ModEntry : Mod
             [$"(O){this.AncientReverieId}"] = "ancient-reverie",
             [$"(O){this.MemoryBeginningsId}"] = "memory-of-beginnings",
             [$"(O){this.HeartJourneyId}"] = "heart-of-the-journey",
-            [$"(O){this.CrownMasteryId}"] = "crown-of-mastery"
+            [$"(O){this.CrownMasteryId}"] = "crown-of-mastery",
+            [$"(O){this.MoonlitCrownId}"] = "moonlit-crown"
         };
         return entry.QualifiedItemId != null && chocolates.TryGetValue(entry.QualifiedItemId, out string? file) ? file : null;
     }
@@ -582,6 +594,7 @@ internal sealed class ModEntry : Mod
                 "memory-of-beginnings" => this.MemoryBeginningsId,
                 "heart-of-the-journey" => this.HeartJourneyId,
                 "crown-of-mastery" => this.CrownMasteryId,
+                "moonlit-crown" => this.MoonlitCrownId,
                 _ => this.MidnightHeartId
             };
             string title = ItemRegistry.GetDataOrErrorItem($"(O){chocolateId}").DisplayName;
@@ -649,7 +662,9 @@ internal sealed class ModEntry : Mod
             return;
         }
 
-        this.GiveChocolate(entry, result.Quality, result.Quantity);
+        // the Moonlit Crown is always one, even from an Iridium result
+        int quantity = entry.QualifiedItemId == $"(O){this.MoonlitCrownId}" ? 1 : result.Quantity;
+        this.GiveChocolate(entry, result.Quality, quantity);
 
         // the floating truffle shows when the player closes the results
         this.OrbPending = table;
@@ -676,6 +691,36 @@ internal sealed class ModEntry : Mod
         }
 
         this.Monitor.Log($"Use one of: {string.Join(", ", Songs.Select(song => song.File))}.", LogLevel.Warn);
+    }
+
+    /// <summary>The console commands which add the ingredients of a tier (1 to 4, without the Moonlit Crown) or of the Moonlit Crown (0) to the backpack.</summary>
+    private void OnGiveCommand(int tier)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        ChocolateEntry[] recipes = tier == 0
+            ? new[] { this.CreateCrownEntry() }
+            : this.CreateMenuEntries(revealLocked: true).Where(entry => entry.Tier == tier && entry.QualifiedItemId != null && entry.QualifiedItemId != $"(O){this.MoonlitCrownId}").ToArray();
+
+        // the sum of every ingredient, with Gold quality where the recipe asks for it
+        var totals = new Dictionary<(string Id, int Quality), int>();
+        foreach (ChocolateIngredient ingredient in recipes.SelectMany(recipe => recipe.Ingredients))
+        {
+            var key = (ingredient.QualifiedItemIds[0], ingredient.MinGold ? StardewValley.Object.highQuality : StardewValley.Object.lowQuality);
+            totals[key] = totals.GetValueOrDefault(key) + ingredient.Count;
+        }
+
+        foreach (((string id, int quality), int count) in totals)
+        {
+            Item item = ItemRegistry.Create(id, count, quality);
+            if (!Game1.player.addItemToInventoryBool(item))
+                Game1.createItemDebris(item, Game1.player.getStandingPosition(), Game1.player.FacingDirection);
+            this.Monitor.Log($"Added {count} {item.DisplayName}{(quality > 0 ? " (Gold)" : "")}.", LogLevel.Info);
+        }
     }
 
     /// <summary>The console command which opens the Traveling Cart shop.</summary>
@@ -974,6 +1019,27 @@ internal sealed class ModEntry : Mod
     }
 
     /// <summary>Whether the player reached a note of the ghost.</summary>
+    private IEnumerable<ChocolateEntry> FillingEntries(ChocolateEntry[] entries) =>
+        entries.Where(entry => entry.Tier == 4 && entry.QualifiedItemId != null && entry.QualifiedItemId != $"(O){this.MoonlitCrownId}");
+
+    private bool IsCrownMade(ChocolateEntry[] entries) =>
+        entries.Any(entry => entry.QualifiedItemId == $"(O){this.MoonlitCrownId}" && this.GetMadeCount(entry) > 0);
+
+    /// <summary>Whether the player once had every ingredient of the Moonlit Crown together in the backpack (or made it). It is remembered, so spending the ingredients doesn't take it back.</summary>
+    private bool IsCrownReady(ChocolateEntry[] entries)
+    {
+        string key = $"{this.ModManifest.UniqueID}/CrownReady";
+        if (Game1.player.modData.ContainsKey(key))
+            return true;
+
+        ChocolateEntry? crown = entries.FirstOrDefault(entry => entry.QualifiedItemId == $"(O){this.MoonlitCrownId}");
+        if (crown is null || !crown.Ingredients.All(ingredient => ChocolatierMenu.CountInBackpack(ingredient) >= ingredient.Count))
+            return this.IsCrownMade(entries);
+
+        Game1.player.modData[key] = "1";
+        return true;
+    }
+
     private bool IsNoteUnlocked(int number)
     {
         ChocolateEntry[] entries = this.CreateMenuEntries(revealLocked: true);
@@ -992,9 +1058,13 @@ internal sealed class ModEntry : Mod
             case 6: // the two Tier III chocolates made
                 return entries.Where(entry => entry.Tier == 3).All(entry => this.GetMadeCount(entry) > 0);
             case 7: // the first Tier IV filling made
-                return entries.Where(entry => entry.Tier == 4 && entry.QualifiedItemId != null).Any(entry => this.GetMadeCount(entry) > 0);
+                return this.FillingEntries(entries).Any(entry => this.GetMadeCount(entry) > 0);
             case 8: // the three Tier IV fillings made
-                return entries.Where(entry => entry.Tier == 4 && entry.QualifiedItemId != null).All(entry => this.GetMadeCount(entry) > 0);
+                return this.FillingEntries(entries).All(entry => this.GetMadeCount(entry) > 0);
+            case 9: // everything the Moonlit Crown needs in the backpack at once, kept in the save from then on
+                return this.IsCrownReady(entries);
+            case 10: // the Moonlit Crown made
+                return this.IsCrownMade(entries);
             default:
                 return false;
         }
@@ -1005,7 +1075,7 @@ internal sealed class ModEntry : Mod
     {
         HashSet<int> seen = this.GetSeenNotes();
         var notes = new List<BookNote>();
-        foreach (int number in new[] { 1, 2, 3, 4, 5, 6, 7, 8 })
+        foreach (int number in new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 })
         {
             bool unlocked = this.IsNoteUnlocked(number);
             notes.Add(new BookNote(number, this.Helper.Translation.Get($"note.{number}"), unlocked, unlocked && !seen.Contains(number)));
@@ -1033,6 +1103,10 @@ internal sealed class ModEntry : Mod
         {
             Game1.player.modData[this.TableBoughtKey] = "1";
         }
+
+        // the ninth note shows as soon as everything the Moonlit Crown needs is in the backpack
+        if (Context.IsWorldReady && this.IsTierUnlocked(4) && !Game1.player.modData.ContainsKey($"{this.ModManifest.UniqueID}/CrownReady"))
+            this.IsNoteUnlocked(9);
 
         // the first Gem Cocoa in the backpack brings the third letter tomorrow
         string cocoaId = $"(O){this.GemCocoaId}";
@@ -1364,6 +1438,18 @@ internal sealed class ModEntry : Mod
         return total / 60 * 100 + total % 60;
     }
 
+    /// <summary>The assembly of the Moonlit Crown. The three fillings must be Gold or better and are given back when it fails; the Gem Cocoa and the two Memory Embers are lost.</summary>
+    private ChocolateEntry CreateCrownEntry()
+    {
+        ChocolateIngredient Gold(string id) => new(new[] { $"(O){id}" }, 1, MinGold: true, Protected: true);
+        return new ChocolateEntry($"(O){this.MoonlitCrownId}", 4, new[]
+        {
+            Gold(this.MemoryBeginningsId), Gold(this.HeartJourneyId), Gold(this.CrownMasteryId),
+            new ChocolateIngredient(new[] { $"(O){this.GemCocoaId}" }, 5),
+            new ChocolateIngredient(new[] { $"(O){this.MemoryEmberId}" }, 2)
+        }, this.Helper.Translation.Get("menu.effect.moonlit-crown"), true);
+    }
+
     /// <summary>Get the slots of the Chocolatier Table menu: the four Tier I chocolates, the two Tier II chocolates once Tier II unlocks, the two Tier III chocolates once Tier III unlocks, then the "?" silhouettes of the future recipes.</summary>
     /// <param name="revealLocked">Whether the recipes of a tier the player didn't unlock yet show as they are, which the unlock and the notes need. The menus show them as "?" silhouettes.</param>
     private ChocolateEntry[] CreateMenuEntries(bool revealLocked = false)
@@ -1431,8 +1517,16 @@ internal sealed class ModEntry : Mod
                 entries.Add(new ChocolateEntry(null, 4, Array.Empty<ChocolateIngredient>(), "", true));
         }
 
-        // the assembly of the Moonlit Crown comes in a later step, still unknown
-        entries.Add(new ChocolateEntry(null, 4, Array.Empty<ChocolateIngredient>(), "", true));
+        // the assembly of the Moonlit Crown: it shows once the three fillings were made, and until then it stays a "?"
+        bool fillingsMade = this.IsTierUnlocked(4) && entries.Where(entry => entry.Tier == 4 && entry.QualifiedItemId != null).All(entry => this.GetMadeCount(entry) > 0);
+        if (fillingsMade)
+        {
+            entries.Add(this.CreateCrownEntry());
+        }
+        else
+        {
+            entries.Add(new ChocolateEntry(null, 4, Array.Empty<ChocolateIngredient>(), "", true));
+        }
 
         return entries.ToArray();
     }

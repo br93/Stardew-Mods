@@ -1,0 +1,562 @@
+{
+ "song": "moonlit-crown",
+ "length": 40.0,
+ "notes": [
+  {
+   "time": 0.0,
+   "button": "A"
+  },
+  {
+   "time": 0.5,
+   "button": "A"
+  },
+  {
+   "time": 0.75,
+   "button": "X"
+  },
+  {
+   "time": 1.0,
+   "button": "X"
+  },
+  {
+   "time": 1.5,
+   "button": "X"
+  },
+  {
+   "time": 2.0,
+   "button": "B"
+  },
+  {
+   "time": 2.5,
+   "button": "X"
+  },
+  {
+   "time": 2.75,
+   "button": "X"
+  },
+  {
+   "time": 3.0,
+   "button": "X"
+  },
+  {
+   "time": 3.5,
+   "button": "A"
+  },
+  {
+   "time": 4.0,
+   "button": "X"
+  },
+  {
+   "time": 4.25,
+   "button": "X"
+  },
+  {
+   "time": 4.5,
+   "button": "B"
+  },
+  {
+   "time": 4.75,
+   "button": "X"
+  },
+  {
+   "time": 5.0,
+   "button": "B"
+  },
+  {
+   "time": 5.5,
+   "button": "B"
+  },
+  {
+   "time": 5.75,
+   "button": "X"
+  },
+  {
+   "time": 6.0,
+   "button": "X"
+  },
+  {
+   "time": 6.25,
+   "button": "X"
+  },
+  {
+   "time": 6.5,
+   "button": "X"
+  },
+  {
+   "time": 7.0,
+   "button": "A"
+  },
+  {
+   "time": 7.25,
+   "button": "X"
+  },
+  {
+   "time": 7.5,
+   "button": "A"
+  },
+  {
+   "time": 8.0,
+   "button": "X"
+  },
+  {
+   "time": 8.25,
+   "button": "Y"
+  },
+  {
+   "time": 8.5,
+   "button": "X"
+  },
+  {
+   "time": 8.75,
+   "button": "A"
+  },
+  {
+   "time": 9.0,
+   "button": "A"
+  },
+  {
+   "time": 9.25,
+   "button": "B"
+  },
+  {
+   "time": 9.5,
+   "button": "A"
+  },
+  {
+   "time": 9.75,
+   "button": "B"
+  },
+  {
+   "time": 10.0,
+   "button": "A"
+  },
+  {
+   "time": 10.25,
+   "button": "B"
+  },
+  {
+   "time": 10.75,
+   "button": "A"
+  },
+  {
+   "time": 11.0,
+   "button": "X"
+  },
+  {
+   "time": 11.25,
+   "button": "Y"
+  },
+  {
+   "time": 11.5,
+   "button": "A"
+  },
+  {
+   "time": 11.75,
+   "button": "B"
+  },
+  {
+   "time": 12.0,
+   "button": "X"
+  },
+  {
+   "time": 12.25,
+   "button": "Y"
+  },
+  {
+   "time": 12.5,
+   "button": "A"
+  },
+  {
+   "time": 12.75,
+   "button": "A"
+  },
+  {
+   "time": 13.0,
+   "button": "X"
+  },
+  {
+   "time": 13.25,
+   "button": "Y"
+  },
+  {
+   "time": 13.5,
+   "button": "X"
+  },
+  {
+   "time": 13.75,
+   "button": "Y"
+  },
+  {
+   "time": 14.0,
+   "button": "X"
+  },
+  {
+   "time": 14.25,
+   "button": "X"
+  },
+  {
+   "time": 14.5,
+   "button": "X"
+  },
+  {
+   "time": 14.75,
+   "button": "A"
+  },
+  {
+   "time": 15.0,
+   "button": "A"
+  },
+  {
+   "time": 15.25,
+   "button": "B"
+  },
+  {
+   "time": 15.5,
+   "button": "A"
+  },
+  {
+   "time": 15.75,
+   "button": "B"
+  },
+  {
+   "time": 16.0,
+   "button": "A"
+  },
+  {
+   "time": 16.25,
+   "button": "A"
+  },
+  {
+   "time": 16.5,
+   "button": "A"
+  },
+  {
+   "time": 16.75,
+   "button": "X"
+  },
+  {
+   "time": 17.0,
+   "button": "A"
+  },
+  {
+   "time": 17.25,
+   "button": "A"
+  },
+  {
+   "time": 17.5,
+   "button": "A"
+  },
+  {
+   "time": 17.75,
+   "button": "A"
+  },
+  {
+   "time": 18.0,
+   "button": "X"
+  },
+  {
+   "time": 18.25,
+   "button": "A"
+  },
+  {
+   "time": 18.5,
+   "button": "X"
+  },
+  {
+   "time": 18.75,
+   "button": "B"
+  },
+  {
+   "time": 19.0,
+   "button": "Y"
+  },
+  {
+   "time": 19.25,
+   "button": "B"
+  },
+  {
+   "time": 19.5,
+   "button": "X"
+  },
+  {
+   "time": 19.75,
+   "button": "X"
+  },
+  {
+   "time": 20.0,
+   "button": "A"
+  },
+  {
+   "time": 20.25,
+   "button": "X"
+  },
+  {
+   "time": 20.5,
+   "button": "X"
+  },
+  {
+   "time": 20.75,
+   "button": "B"
+  },
+  {
+   "time": 21.0,
+   "button": "Y"
+  },
+  {
+   "time": 21.5,
+   "button": "Y"
+  },
+  {
+   "time": 21.75,
+   "button": "B"
+  },
+  {
+   "time": 22.0,
+   "button": "B"
+  },
+  {
+   "time": 22.25,
+   "button": "X"
+  },
+  {
+   "time": 22.5,
+   "button": "X"
+  },
+  {
+   "time": 22.75,
+   "button": "X"
+  },
+  {
+   "time": 23.0,
+   "button": "B"
+  },
+  {
+   "time": 23.25,
+   "button": "B"
+  },
+  {
+   "time": 23.5,
+   "button": "Y"
+  },
+  {
+   "time": 24.0,
+   "button": "Y"
+  },
+  {
+   "time": 24.25,
+   "button": "Y"
+  },
+  {
+   "time": 24.5,
+   "button": "B"
+  },
+  {
+   "time": 24.75,
+   "button": "B"
+  },
+  {
+   "time": 25.0,
+   "button": "X"
+  },
+  {
+   "time": 25.25,
+   "button": "B"
+  },
+  {
+   "time": 25.5,
+   "button": "B"
+  },
+  {
+   "time": 25.75,
+   "button": "Y"
+  },
+  {
+   "time": 26.0,
+   "button": "Y"
+  },
+  {
+   "time": 26.25,
+   "button": "B"
+  },
+  {
+   "time": 26.5,
+   "button": "B"
+  },
+  {
+   "time": 26.75,
+   "button": "X"
+  },
+  {
+   "time": 27.0,
+   "button": "X"
+  },
+  {
+   "time": 27.25,
+   "button": "X"
+  },
+  {
+   "time": 27.5,
+   "button": "B"
+  },
+  {
+   "time": 27.75,
+   "button": "B"
+  },
+  {
+   "time": 28.0,
+   "button": "B"
+  },
+  {
+   "time": 28.25,
+   "button": "Y"
+  },
+  {
+   "time": 28.5,
+   "button": "Y"
+  },
+  {
+   "time": 28.75,
+   "button": "Y"
+  },
+  {
+   "time": 29.0,
+   "button": "B"
+  },
+  {
+   "time": 29.25,
+   "button": "Y"
+  },
+  {
+   "time": 29.5,
+   "button": "Y"
+  },
+  {
+   "time": 29.75,
+   "button": "Y"
+  },
+  {
+   "time": 30.0,
+   "button": "Y"
+  },
+  {
+   "time": 30.25,
+   "button": "B"
+  },
+  {
+   "time": 30.5,
+   "button": "Y"
+  },
+  {
+   "time": 30.75,
+   "button": "Y"
+  },
+  {
+   "time": 31.0,
+   "button": "Y"
+  },
+  {
+   "time": 31.25,
+   "button": "Y"
+  },
+  {
+   "time": 31.5,
+   "button": "B"
+  },
+  {
+   "time": 31.75,
+   "button": "Y"
+  },
+  {
+   "time": 32.0,
+   "button": "Y"
+  },
+  {
+   "time": 32.25,
+   "button": "Y"
+  },
+  {
+   "time": 32.5,
+   "button": "Y"
+  },
+  {
+   "time": 32.75,
+   "button": "B"
+  },
+  {
+   "time": 33.0,
+   "button": "Y"
+  },
+  {
+   "time": 33.25,
+   "button": "Y"
+  },
+  {
+   "time": 33.5,
+   "button": "Y"
+  },
+  {
+   "time": 33.75,
+   "button": "Y"
+  },
+  {
+   "time": 34.0,
+   "button": "B"
+  },
+  {
+   "time": 34.25,
+   "button": "Y"
+  },
+  {
+   "time": 34.5,
+   "button": "Y"
+  },
+  {
+   "time": 34.75,
+   "button": "Y"
+  },
+  {
+   "time": 35.0,
+   "button": "Y"
+  },
+  {
+   "time": 35.25,
+   "button": "B"
+  },
+  {
+   "time": 35.5,
+   "button": "Y"
+  },
+  {
+   "time": 35.75,
+   "button": "B"
+  },
+  {
+   "time": 36.0,
+   "button": "X"
+  },
+  {
+   "time": 36.5,
+   "button": "X"
+  },
+  {
+   "time": 36.75,
+   "button": "X"
+  },
+  {
+   "time": 37.0,
+   "button": "A"
+  },
+  {
+   "time": 37.5,
+   "button": "A"
+  },
+  {
+   "time": 37.75,
+   "button": "A"
+  },
+  {
+   "time": 38.0,
+   "button": "A"
+  }
+ ]
+}

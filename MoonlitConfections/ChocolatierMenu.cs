@@ -371,7 +371,16 @@ public class ChocolatierMenu : IClickableMenu
         // how many times the recipe was made, at the right end of the name line
         string made = this.Translation.Get("menu.made", new { count = this.MadeCount(entry) });
         Vector2 madeSize = Game1.smallFont.MeasureString(made);
-        Utility.drawTextWithShadow(b, made, Game1.smallFont, new Vector2(left + fullWidth - madeSize.X, y + 14), Color.SaddleBrown);
+        if (Game1.dialogueFont.MeasureString(data.DisplayName).X + madeSize.X + 16 <= fullWidth)
+        {
+            Utility.drawTextWithShadow(b, made, Game1.smallFont, new Vector2(left + fullWidth - madeSize.X, y + 14), Color.SaddleBrown);
+        }
+        else
+        {
+            // a long name leaves no room at its right: the count goes on the line below
+            Utility.drawTextWithShadow(b, made, Game1.smallFont, new Vector2(left, y + 50), Color.SaddleBrown);
+            y += 30;
+        }
         y += 56;
 
         // the description and the ingredients scroll between the name and the buttons (the effect is only in the book)
@@ -393,9 +402,15 @@ public class ChocolatierMenu : IClickableMenu
                 this.IngredientIcons[this.SelectedIndex][index]?.drawInMenu(sb, new Vector2(left, yy - 4), 0.75f, 1f, 0.9f, StackDrawType.Hide, Color.White, true);
 
                 string name = ingredient.DisplayName ?? ItemRegistry.GetDataOrErrorItem(ingredient.QualifiedItemIds[0]).DisplayName;
-                if (ingredient.MinGold)
-                    name += " (" + this.Translation.Get("menu.gold-or-better") + ")";
                 Utility.drawTextWithShadow(sb, name, Game1.smallFont, new Vector2(left + 56, yy + 6), Game1.textColor);
+
+                // Gold or Iridium only: the two quality stars of the game after the name
+                if (ingredient.MinGold)
+                {
+                    float starX = left + 56 + Game1.smallFont.MeasureString(name).X + 8;
+                    sb.Draw(Game1.mouseCursors, new Vector2(starX, yy + 8), new Rectangle(346, 400, 8, 8), Color.White, 0f, Vector2.Zero, 2.5f, SpriteEffects.None, 0.9f);
+                    sb.Draw(Game1.mouseCursors, new Vector2(starX + 22, yy + 8), new Rectangle(346, 392, 8, 8), Color.White, 0f, Vector2.Zero, 2.5f, SpriteEffects.None, 0.9f);
+                }
 
                 string amount = $"{Math.Min(have, 99)}/{ingredient.Count}";
                 Vector2 amountSize = Game1.smallFont.MeasureString(amount);

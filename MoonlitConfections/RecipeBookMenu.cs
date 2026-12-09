@@ -419,7 +419,17 @@ public class RecipeBookMenu : IClickableMenu
         {
             string sells = this.Translation.Get("book.price", new { price });
             Vector2 sellsSize = Game1.smallFont.MeasureString(sells);
-            Utility.drawTextWithShadow(b, sells, Game1.smallFont, new Vector2(left + fullWidth - sellsSize.X, y + 14), Color.SaddleBrown);
+            float nameWidth = Game1.dialogueFont.MeasureString(data.DisplayName).X;
+            if (nameWidth + sellsSize.X + 16 <= fullWidth)
+            {
+                Utility.drawTextWithShadow(b, sells, Game1.smallFont, new Vector2(left + fullWidth - sellsSize.X, y + 14), Color.SaddleBrown);
+            }
+            else
+            {
+                // a long name leaves no room at its right: the price goes on the line below
+                Utility.drawTextWithShadow(b, sells, Game1.smallFont, new Vector2(left, y + 50), Color.SaddleBrown);
+                y += 30;
+            }
         }
         y += 56;
 
@@ -440,6 +450,14 @@ public class RecipeBookMenu : IClickableMenu
 
                 string name = ingredient.DisplayName ?? ItemRegistry.GetDataOrErrorItem(ingredient.QualifiedItemIds[0]).DisplayName;
                 Utility.drawTextWithShadow(sb, name, Game1.smallFont, new Vector2(left + 56, yy + 6), Game1.textColor);
+
+                // Gold or Iridium only: the two quality stars of the game after the name
+                if (ingredient.MinGold)
+                {
+                    float starX = left + 56 + Game1.smallFont.MeasureString(name).X + 8;
+                    sb.Draw(Game1.mouseCursors, new Vector2(starX, yy + 8), new Rectangle(346, 400, 8, 8), Color.White, 0f, Vector2.Zero, 2.5f, SpriteEffects.None, 0.9f);
+                    sb.Draw(Game1.mouseCursors, new Vector2(starX + 22, yy + 8), new Rectangle(346, 392, 8, 8), Color.White, 0f, Vector2.Zero, 2.5f, SpriteEffects.None, 0.9f);
+                }
 
                 // how many the recipe needs (the book doesn't show what the player carries, the table does)
                 string amount = $"x{ingredient.Count}";

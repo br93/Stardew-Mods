@@ -8,9 +8,10 @@ retesting after changes.
 
 | Area | Result |
 |---|---|
-| Tier IV rules (failure, no Quick Craft; the quality rule comes with the assembly) | Passed |
+| Tier IV rules (failure, no Quick Craft) | Passed |
+| Moonlit Crown (item, icon, recipe with the Gold rule, slot, song, notes 9 and 10) | Not tested |
 | Tier IV fillings (items, icons, recipes) | Passed |
-| Ghost's notes 4 to 8 in the new order and with the new texts (9 and 10 are in the mod but not shown yet) | Not tested |
+| Ghost's notes 4 to 8 in the new order and with the new texts | Not tested |
 | Minigame songs of Tier IV | Passed |
 | Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
 | Build, install and loading in SMAPI | Passed (with warning `CS9057`) |
@@ -74,6 +75,8 @@ in the final versions too, to help test future updates.
 | `debug seenmail br93.MoonlitConfections_Invitation` | Marks the invitation as already read, which schedules the second letter for the next morning. |
 | `debug seenmail br93.MoonlitConfections_RoasterLetter false` | Marks the second letter as not received, so it can be received again. |
 | `debug mailForTomorrow br93.MoonlitConfections_WorkshopLetter` | Sends the third letter tomorrow. |
+| `moonlit_give_tier1`, `moonlit_give_tier2`, `moonlit_give_tier3`, `moonlit_give_tier4` | Add to the backpack every ingredient to make each recipe of that tier once (Gem Cocoa, the hunt materials and the chocolates used as components included). Tier IV does not include the Moonlit Crown. They are the mod's own test commands. |
+| `moonlit_give_crown` | Adds every ingredient of the Moonlit Crown: 5 Gem Cocoa, the three fillings in Gold quality, and 2 Memory Embers. It is the mod's own test command. |
 | `moonlit_shop` | Opens the Traveling Cart shop, wherever you are. It's the mod's own test command. |
 | `moonlit_reset_shop` | Makes you forget the Chocolatier Table recipe and clears the "table bought" mark, so the Traveling Cart offers both again. It's the mod's own test command. |
 | `debug seenmail br93.MoonlitConfections_WorkshopLetter false` | Marks the third letter as not received, so it can be received again. |
@@ -661,6 +664,30 @@ Tier III chocolate with Quick Craft (`moonlit_unlocks` shows the progress). For 
 | Make the other two fillings, then open the book | The eighth note shows: "There were lights on the water the night I finally set out to say it. The sea had other plans, and the lights drifted away, and then they were gone." It echoes the third note. |
 | Run `moonlit_reset_book` | The Tier IV slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
+
+## Moonlit Crown
+
+Place a table. Use `moonlit_reset_book`, unlock Tier IV and make each filling once (the Tier IV sections above). For the ingredients use `player_add name` with the item IDs (`br93.MoonlitConfections_MemoryOfBeginnings`, `_HeartOfTheJourney`, `_CrownOfMastery`, `_MemoryEmber`) and the Gem Cocoa; to have Gold quality, the quantity and quality go after the name, as in `player_add name br93.MoonlitConfections_CrownOfMastery 1 2`. Or just run `moonlit_give_crown`.
+
+| Step | Expected result |
+|---|---|
+| Open the menu with only two fillings made | The fourth Tier IV slot is still "?". |
+| Make the third filling, then open the menu | The fourth slot shows the crown icon (a violet chocolate crown with three gems). The note 8 shows in the book with the star, and the note 9 doesn't. |
+| Get everything the Crown needs in the backpack (Gold fillings, 5 Gem Cocoa, 2 Memory Embers) and open the book | The star shows and the note 9 is there: "Memory, heart, mastery. Three sweets held everything I had. ..." Missing even one ingredient, or having them in normal quality, doesn't show it. |
+| Drop the ingredients in a chest and open the book again | The note 9 is still there. |
+| Look at the ingredient lines of the three fillings | A gold star and an iridium star show right after the name, with no text in brackets, and the amount stays at the right end without overlapping. |
+| Open the table menu and select Memory of Beginnings (a long name) | "Made: 0" shows on its own line under the name, not over it. Short names keep it at the right end of the name line. |
+| Open the book on Tier IV and select Memory of Beginnings (a long name) | The "Sells for 5500g" shows on its own line under the name, not over it. Short names keep the price at the right end of the name line. |
+| Open the book on Tier IV and select the Moonlit Crown | The same two stars show after the three fillings. |
+| Select it | Name "Moonlit Crown", the ingredients: 5 Gem Cocoa, the three fillings (Gold quality or better) and 2 Memory Embers, and "Not edible. A gift for someone who means a great deal to you." |
+| Have the fillings in normal or silver quality only | The ingredients show as missing and Make is grey. With Gold or Iridium ones it is not grey. |
+| Press Quick Craft | The button is grey: "This one only comes from the song." |
+| Press Practice | The song plays with 4 lanes, 40 seconds, a fanfare, the three fillings quoted, a bigger fanfare. Nothing is spent. |
+| Press Make and play badly (under 40%) | "It crumbled. Nothing was made." The Gem Cocoa and the 2 Memory Embers are gone, and the three fillings are in the backpack. 2 hours pass. |
+| Press Make and play well | One Moonlit Crown, with the quality of the score (also one with Iridium). The ingredients are taken, 2 hours pass. The note 10 shows in the book: "It is finished. I cannot carry it to anyone, so I am asking you. ..." |
+| Look at the item | Name "Moonlit Crown", the crown icon, description "A crown of dark chocolate with a gem for what was remembered, what was felt and what was learned. A gift that will mean a great deal to whoever receives it.", it sells for 12000g. |
+| Try to eat it | It can't be eaten. |
+| `moonlit_minigame moonlit-crown` and `moonlit_song moonlit-crown` | The minigame and the song play. |
 
 ## Minigame songs of Tier IV
 
