@@ -190,7 +190,24 @@ internal sealed partial class ModEntry
             helper.ConsoleCommands.Add(NoteCommandList[i].Command, $"Takes the save to the moment note {note} of the book is reached ({NoteCommandList[i].Name}). The message of the new note shows in a few seconds.", (command, args) => this.OnNoteCommand(note));
         }
 
+        helper.ConsoleCommands.Add("moonlit_give_roaster", "Adds a Spirit Roaster to your backpack, ready to place. It's the mod's own test command.", (command, args) => this.OnGiveMachineCommand($"(BC){this.SpiritRoasterId}"));
+        helper.ConsoleCommands.Add("moonlit_give_table", "Adds a Chocolatier Table to your backpack, ready to place. It's the mod's own test command.", (command, args) => this.OnGiveMachineCommand($"(BC){this.ChocolatierTableId}"));
         helper.ConsoleCommands.Add("moonlit_status", "Shows in which stage the save is, the list of stages, the letters, recipes, book, tiers, counters, notes and the Moonlit Crown.", this.OnStatusCommand);
+    }
+
+    /// <summary>Add a machine (a big craftable) to the backpack, or drop it at the player's feet if the backpack is full.</summary>
+    private void OnGiveMachineCommand(string qualifiedId)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        Item machine = ItemRegistry.Create(qualifiedId);
+        if (!Game1.player.addItemToInventoryBool(machine))
+            Game1.createItemDebris(machine, Game1.player.getStandingPosition(), Game1.player.FacingDirection);
+        this.Monitor.Log($"Added {machine.DisplayName}.", LogLevel.Info);
     }
 
     private void OnStageCommand(int stage)

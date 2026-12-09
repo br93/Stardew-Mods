@@ -257,21 +257,86 @@ game.
 
 ### Test commands
 
-The mod has console commands for testing. They stay in the mod, in the final versions too, because they will help to
-test future updates. They only touch what the mod itself does at that point (flags, letters, recipes learned, the
-recipe book and the counters), never the season, the day, money or ingredients.
+The mod has console commands for testing, to run in the SMAPI console with a save loaded. They stay in the mod, in the
+final versions too, because they will help to test future updates. The commands from the game and SMAPI used in tests
+(`player_add`, `world_setseason`, `debug ...`) are listed in `TESTING.md`.
 
-- `moonlit_stage_...` (13 commands, from `moonlit_stage_clean` to `moonlit_stage_crown_gifted`) take the save to the end
-  of a stage of the mod, with all the stages before it: the three letters, the Spirit Roaster, the table, each tier,
-  the fillings, the Moonlit Crown and the gift.
-- `moonlit_note1_book_received` to `moonlit_note10_crown_made` take the save to the moment each note of the book is
-  reached, so the message of the new note and the star show.
-- `moonlit_status` shows the stage the save is in and every flag, counter and note.
-- `moonlit_give_tier1` to `moonlit_give_tier4` and `moonlit_give_crown` add the ingredients to the backpack.
-- `moonlit_minigame`, `moonlit_ghost`, `moonlit_ghost_floors` and `moonlit_shop` open the minigame of a song, make a
-  gentle ghost appear, show where the day's ghosts are and open the Traveling Cart.
+#### Stage commands: take the save to the end of a stage
 
-The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
+Each command takes the save to the **end** of a stage, with all the stages before it, and **clears everything after
+it**, so a stage can be repeated and always gives the same save. They only change what the mod itself does at that
+point: flags, letters, recipes learned, the recipe book and the counters of the chocolates. They never change the
+season, the day, the time, money, the ingredients in the backpack or the gentle ghosts of the day. The letters of
+stages 1, 2 and 4 arrive the next morning, so sleep to see them.
+
+| Command | Stage | Action it simulates | What it does to the save | What you see in the game |
+|---|---|---|---|---|
+| `moonlit_stage_clean` | 0. Clean save | Starting a new game with the mod just installed, before doing anything it asks | Removes every letter of the mod (read, in the mailbox or coming tomorrow), the Spirit Roaster and Chocolatier Table recipes, the "table bought" mark, the recipe book (also from the backpack), the counters of every chocolate, the unlocked tiers, the notes told and seen, and the Moonlit Crown marks | Nothing of the mod is left in the save |
+| `moonlit_stage_first_harvest` | 1. First harvest | Harvesting your first Sweet Gem Berry from a crop you planted | Letter 1 (the invitation) is scheduled for tomorrow | After you sleep, the invitation is in the mailbox, unread |
+| `moonlit_stage_letter1_read` | 2. Letter 1 read | Opening and reading the invitation (A Sweet Invitation) | The invitation counts as read, and letter 2 is scheduled for tomorrow | After you sleep, the second letter is in the mailbox, unread |
+| `moonlit_stage_letter2_read` | 3. Letter 2 read | Opening the second letter (A Question of Warmth), reading it and closing it, which teaches the Spirit Roaster recipe | The second letter counts as read, and the Spirit Roaster recipe is learned | The Spirit Roaster is in the crafting list |
+| `moonlit_stage_first_cocoa` | 4. First Gem Cocoa | Making the first Gem Cocoa in the Spirit Roaster and taking it to the backpack | Letter 3 is scheduled for tomorrow | After you sleep, the third letter is in the mailbox, unread |
+| `moonlit_stage_letter3_read` | 5. Letter 3 read | Opening and reading the third letter (A Proper Workshop) | The third letter counts as read | The Traveling Cart offers the table recipe and the ready table |
+| `moonlit_stage_table_bought` | 6. Table bought | Buying the Chocolatier Table recipe (or the ready table) at the Traveling Cart | The Chocolatier Table recipe is learned and the "table bought" mark is set | The table is in the crafting list, and the cart no longer offers the table |
+| `moonlit_stage_tier1_done` | 7. Tier I made | Making each of the four Tier I chocolates 3 times at the table, which unlocks Tier II, and waking up the next morning with the recipe book | The four Tier I chocolates are counted 3 times each, Tier II is unlocked, and the recipe book is received (and put in the backpack) | The book has notes 1 and 2, with a star on each, and the table menu shows the Tier II chocolates |
+| `moonlit_stage_tier2_done` | 8. Tier II made | Making each of the two Tier II chocolates 3 times at the table, which unlocks Tier III | The two Tier II chocolates are counted 3 times each, and Tier III is unlocked | The table menu shows the Tier III chocolates, and the book has notes 1 to 4 |
+| `moonlit_stage_tier3_done` | 9. Tier III made | Making each of the two Tier III chocolates 2 times at the table, which unlocks Tier IV | The two Tier III chocolates are counted 2 times each, and Tier IV is unlocked | The table menu shows the Tier IV fillings, and the book has notes 1 to 6 |
+| `moonlit_stage_fillings_done` | 10. Tier IV fillings made | Making each of the three Tier IV fillings once, in the minigame | The three fillings are counted once each | The table menu shows the Moonlit Crown recipe, and the book has notes 1 to 8 |
+| `moonlit_stage_crown_made` | 11. Moonlit Crown made | Making the Moonlit Crown in the minigame | The Moonlit Crown is counted once, and the "ingredients together" mark is set | The Crown shows as made, and the book has notes 1 to 10, ending with "The pages end here." |
+| `moonlit_stage_crown_gifted` | 12. Crown given as a gift | Giving the Moonlit Crown to a villager | The mark "the Crown was given to a villager" is set | `moonlit_status` shows it as given |
+
+From stage 7 on, the notes reached count as already told (no message in the corner) and none as seen (a star on each).
+The recipe book is the only item a stage gives, because it is the only one the game gives by itself at that point; the
+Spirit Roaster and the table still come from crafting or the cart (use `moonlit_give_roaster` and `moonlit_give_table` to skip it).
+
+#### Note commands: take the save to the moment a note is reached
+
+Each command takes the save to the moment one note of the Ghost's Notes is reached: the table is bought, the recipe
+book is received (and put in the backpack), and only what that note needs is made. Everything after it is cleared. The
+notes before it count as told and seen, so the new note has a star, and **the message of a new note shows in the corner
+in a few seconds**. They change the same things as the stage commands, and nothing else.
+
+| Command | Note | Action it simulates | What it does to the save |
+|---|---|---|---|
+| `moonlit_note1_book_received` | 1 | Waking up the morning after the first chocolate, when the recipe book arrives | The book is received, and no chocolate is made. No message in the corner: the first note comes with the book |
+| `moonlit_note2_tier1_made` | 2 | Making the fourth different Tier I chocolate for the first time | The four Tier I chocolates are counted once each |
+| `moonlit_note3_first_tier2` | 3 | Making the first Tier II chocolate, after making 3 of each Tier I to unlock Tier II | The four Tier I are counted 3 times each, Tier II is unlocked, and the first Tier II is counted once |
+| `moonlit_note4_tier2_made` | 4 | Making the second different Tier II chocolate for the first time | The two Tier II are counted once each |
+| `moonlit_note5_first_tier3` | 5 | Making the first Tier III chocolate, after making 3 of each Tier II to unlock Tier III | The two Tier II are counted 3 times each, Tier III is unlocked, and the first Tier III is counted once |
+| `moonlit_note6_tier3_made` | 6 | Making the second different Tier III chocolate for the first time | The two Tier III are counted once each |
+| `moonlit_note7_first_filling` | 7 | Making the first Tier IV filling, after making 2 of each Tier III to unlock Tier IV | The two Tier III are counted 2 times each, Tier IV is unlocked, and the first filling is counted once |
+| `moonlit_note8_fillings_made` | 8 | Making the third different Tier IV filling for the first time | The three fillings are counted once each |
+| `moonlit_note9_crown_ingredients` | 9 | Gathering in the backpack everything the Moonlit Crown asks for (the three Gold fillings, 5 Gem Cocoa and 2 Memory Embers) | The "ingredients together" mark of the Moonlit Crown is set |
+| `moonlit_note10_crown_made` | 10 | Making the Moonlit Crown in the minigame | The Moonlit Crown is counted once |
+
+#### Status
+
+| Command | What it does |
+|---|---|
+| `moonlit_status` | Shows in the console the stage the save is in (the last one whose end was reached), the list of the 13 stages with a mark on the current one, where each letter is (read, in the mailbox, coming tomorrow or not yet), the recipes learned, the state of the book, how many times each of the 12 chocolates was made, the notes reached, told and seen, the state of the Moonlit Crown (ingredients together, made, given as a gift) and, for Tier II, III and IV, whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It changes nothing, except that it sets the "ingredients together" mark of the Crown if everything it needs is in the backpack, as the game does |
+
+#### Items
+
+They add the items to the backpack (or drop them at your feet if it is full) and print in the console what was added.
+
+| Command | What it adds |
+|---|---|
+| `moonlit_give_tier1` | Every ingredient to make each Tier I recipe once (the Gem Cocoa included) |
+| `moonlit_give_tier2` | The same for Tier II: the Gem Cocoa, the hunt materials (Twilight Spark) and the other ingredients |
+| `moonlit_give_tier3` | The same for Tier III, with the Eclipse Essence |
+| `moonlit_give_tier4` | The same for the three Tier IV fillings, with the chocolates of the tiers below they use as components. It does not include the Moonlit Crown |
+| `moonlit_give_crown` | Every ingredient of the Moonlit Crown: 5 Gem Cocoa, the three fillings in Gold quality, and 2 Memory Embers |
+| `moonlit_give_roaster` | A Spirit Roaster, ready to place (without the crafting recipe or its materials) |
+| `moonlit_give_table` | A Chocolatier Table, ready to place (without the crafting recipe or its materials) |
+
+#### Other tools
+
+| Command | What it does |
+|---|---|
+| `moonlit_minigame <song>` | Opens the rhythm minigame of a song, without the table, as practice (no cost and no reward). At the end the console shows the Perfect, Good and Miss counts, the score, the quality and the quantity. Songs: `moonlit-bar`, `phantom-truffle`, `honey-wisp`, `midnight-heart`, `autumn-ember`, `dawn-mocha`, `starlit-praline`, `ancient-reverie`, `memory-of-beginnings`, `heart-of-the-journey`, `crown-of-mastery` and `moonlit-crown`. With a wrong name, it lists the valid ones |
+| `moonlit_ghost [material]` | Makes a gentle ghost appear two tiles in front of you. The material it leaves can be `twilight`, `eclipse` or `memory`. Without it, the material is the one of the Mines floor you are on (Twilight Spark outside the Mines) |
+| `moonlit_ghost_floors [reset]` | Shows the Mines floor of the gentle ghost of each of the three areas today, whether you reached the area and whether the ghost is waiting, collected or lost. With `reset`, today's ghosts wait again |
+| `moonlit_shop` | Opens the Traveling Cart shop wherever you are, with the list the cart shows |
 
 ## Requirements
 
