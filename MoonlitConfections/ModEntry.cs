@@ -21,7 +21,7 @@ using StardewValley.TerrainFeatures;
 namespace MoonlitConfections;
 
 /// <summary>The mod entry point.</summary>
-internal sealed class ModEntry : Mod
+internal sealed partial class ModEntry : Mod
 {
     private const string SweetGemBerryQualifiedId = "(O)417";
 
@@ -209,19 +209,16 @@ internal sealed class ModEntry : Mod
         GameStateQuery.Register(this.ShowTableQuery, this.CheckShowTable);
         GameStateQuery.Register(this.ShowTableRecipeQuery, this.CheckShowTableRecipe);
 
-        helper.ConsoleCommands.Add("moonlit_reset_shop", "Makes you forget the Chocolatier Table recipe and clears the 'table bought' mark, so the Traveling Cart offers both again.", this.OnResetShopCommand);
-        helper.ConsoleCommands.Add("moonlit_reset_book", "Removes the recipe book from your backpack and forgets that you got it (or that it is on its way), which notes you saw, how many chocolates you made and which tiers are unlocked, to test the book again.", this.OnResetBookCommand);
         helper.ConsoleCommands.Add("moonlit_ghost", "Makes a gentle ghost appear two tiles in front of you. Optionally say which material it leaves: twilight, eclipse or memory. Without it, the material of the Mines floor you are on.", this.OnGhostCommand);
         helper.ConsoleCommands.Add("moonlit_ghost_floors", "Shows the Mines floor of the gentle ghost of each area today, whether you reached the area and whether the ghost was collected or lost. Say 'reset' to make today's ghosts wait again.", this.OnGhostFloorsCommand);
-        helper.ConsoleCommands.Add("moonlit_unlocks", "Shows which tiers of chocolates are unlocked and how many units of each recipe are still missing for the next one.", this.OnUnlocksCommand);
         helper.ConsoleCommands.Add("moonlit_minigame", "Opens the rhythm minigame of one of the songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline, ancient-reverie, memory-of-beginnings, heart-of-the-journey, crown-of-mastery or moonlit-crown.", this.OnMinigameCommand);
-        helper.ConsoleCommands.Add("moonlit_song", "Plays one of the minigame songs: moonlit-bar, phantom-truffle, honey-wisp, midnight-heart, autumn-ember, dawn-mocha, starlit-praline, ancient-reverie, memory-of-beginnings, heart-of-the-journey, crown-of-mastery or moonlit-crown.", this.OnSongCommand);
         for (int tier = 1; tier <= 4; tier++)
         {
             int giveTier = tier;
             helper.ConsoleCommands.Add($"moonlit_give_tier{tier}", $"Adds to your backpack every ingredient to make each recipe of Tier {tier} once{(tier == 4 ? " (not the Moonlit Crown, see moonlit_give_crown)" : "")}. It's the mod's own test command.", (command, args) => this.OnGiveCommand(giveTier));
         }
         helper.ConsoleCommands.Add("moonlit_give_crown", "Adds to your backpack every ingredient to make the Moonlit Crown once, with the fillings in Gold quality. It's the mod's own test command.", (command, args) => this.OnGiveCommand(0));
+        this.RegisterTestCommands(helper);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -670,55 +667,6 @@ internal sealed class ModEntry : Mod
         return player.mailReceived.Contains(this.WorkshopLetterId) && !player.craftingRecipes.ContainsKey(this.ChocolatierTableId);
     }
 
-    /// <summary>The console command which makes the Traveling Cart offer the table and its recipe again.</summary>
-    private void OnResetShopCommand(string command, string[] args)
-    {
-        if (!Context.IsWorldReady)
-        {
-            this.Monitor.Log("Load a save first.", LogLevel.Warn);
-            return;
-        }
-
-        bool forgot = Game1.player.craftingRecipes.Remove(this.ChocolatierTableId);
-        bool cleared = Game1.player.modData.Remove(this.TableBoughtKey);
-        this.Monitor.Log($"Done. Recipe forgotten: {forgot}. 'Table bought' mark cleared: {cleared}.", LogLevel.Info);
-    }
-
-    /// <summary>The console command which clears the book, the notes seen and the counters of the recipes.</summary>
-    private void OnResetBookCommand(string command, string[] args)
-    {
-        if (!Context.IsWorldReady)
-        {
-            this.Monitor.Log("Load a save first.", LogLevel.Warn);
-            return;
-        }
-
-        string madePrefix = $"{this.ModManifest.UniqueID}/Made/";
-        string unlockedPrefix = $"{this.ModManifest.UniqueID}/Unlocked/";
-        int cleared = 0;
-        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix) || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey || k == this.NotesNotifiedKey || k == this.CrownReadyKey).ToList())
-        {
-            Game1.player.modData.Remove(key);
-            cleared++;
-        }
-        this.ResetNotesCache();
-
-        // the book goes too, wherever it is in the backpack
-        string bookId = $"(O){this.RecipeBookId}";
-        int removedBooks = 0;
-        IList<Item> items = Game1.player.Items;
-        for (int i = 0; i < items.Count; i++)
-        {
-            if (items[i]?.QualifiedItemId == bookId)
-            {
-                items[i] = null!;
-                removedBooks++;
-            }
-        }
-
-        this.Monitor.Log($"Done. {cleared} marks were cleared and {removedBooks} book(s) were removed from the backpack.", LogLevel.Info);
-    }
-
     /// <summary>The console command which opens the minigame of a song, as practice (no cost and no reward).</summary>
     private void OnMinigameCommand(string command, string[] args)
     {
@@ -869,29 +817,6 @@ internal sealed class ModEntry : Mod
 
         // the floating truffle shows when the player closes the results
         this.OrbPending = table;
-    }
-
-    /// <summary>The console command which plays a song of the minigame.</summary>
-    private void OnSongCommand(string command, string[] args)
-    {
-        if (!Context.IsWorldReady)
-        {
-            this.Monitor.Log("Load a save first.", LogLevel.Warn);
-            return;
-        }
-
-        string requested = args.Length > 0 ? args[0] : "";
-        foreach ((string file, string name) in Songs)
-        {
-            if (file == requested)
-            {
-                Game1.playSound(this.SongCueId(name));
-                this.Monitor.Log($"Playing {file}.", LogLevel.Info);
-                return;
-            }
-        }
-
-        this.Monitor.Log($"Use one of: {string.Join(", ", Songs.Select(song => song.File))}.", LogLevel.Warn);
     }
 
     /// <summary>The console commands which add the ingredients of a tier (1 to 4, without the Moonlit Crown) or of the Moonlit Crown (0) to the backpack.</summary>
@@ -1341,8 +1266,10 @@ internal sealed class ModEntry : Mod
         // the first time the book is in the backpack, its first note appears
         string bookId = $"(O){this.RecipeBookId}";
         if (e.Added.Any(item => item.QualifiedItemId == bookId))
+        {
             Game1.player.modData[this.BookReceivedKey] = "1";
             this.NotesDirty = true;
+        }
 
         if (this.PendingHarvest is not { } pending)
             return;
@@ -1583,9 +1510,10 @@ internal sealed class ModEntry : Mod
     }
 
     /// <summary>The key which stores, in the player's save, how many times a recipe was made.</summary>
-    private string MadeKey(ChocolateEntry entry)
+    private string MadeKey(ChocolateEntry entry) => this.MadeKeyFor(entry.QualifiedItemId ?? "");
+
+    private string MadeKeyFor(string id)
     {
-        string id = entry.QualifiedItemId ?? "";
         if (!this.MadeKeys.TryGetValue(id, out string? key))
         {
             key = $"{this.ModManifest.UniqueID}/Made/{id}";
@@ -1631,15 +1559,9 @@ internal sealed class ModEntry : Mod
         }
     }
 
-    /// <summary>The console command which shows the progression.</summary>
-    private void OnUnlocksCommand(string command, string[] args)
+    /// <summary>Show in the console, for Tier II, III and IV, whether it is unlocked and how many units of each recipe of the tier below are made.</summary>
+    private void LogTierProgress()
     {
-        if (!Context.IsWorldReady)
-        {
-            this.Monitor.Log("Load a save first.", LogLevel.Warn);
-            return;
-        }
-
         ChocolateEntry[] entries = this.CreateMenuEntries(revealLocked: true);
         for (int tier = 2; tier <= 4; tier++)
         {

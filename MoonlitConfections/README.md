@@ -257,13 +257,21 @@ game.
 
 ### Test commands
 
-The mod has thirteen console commands for testing. They stay in the mod, in the final versions too, because they will
-help to test future updates: `moonlit_shop` opens the Traveling Cart shop, `moonlit_reset_shop` makes you forget the
-table recipe so the cart offers it again, `moonlit_reset_book` takes the recipe book away and clears its progress,
-`moonlit_unlocks` shows which tiers are unlocked, `moonlit_ghost` makes a gentle ghost appear, `moonlit_ghost_floors`
-shows where the day's ghosts are, `moonlit_song` plays a minigame song and `moonlit_minigame` opens the minigame of a
-song, `moonlit_give_tier1` to `moonlit_give_tier4` add to the backpack the ingredients of every recipe of a tier, and
-`moonlit_give_crown` adds those of the Moonlit Crown. The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
+The mod has console commands for testing. They stay in the mod, in the final versions too, because they will help to
+test future updates. They only touch what the mod itself does at that point (flags, letters, recipes learned, the
+recipe book and the counters), never the season, the day, money or ingredients.
+
+- `moonlit_stage_...` (13 commands, from `moonlit_stage_clean` to `moonlit_stage_crown_gifted`) take the save to the end
+  of a stage of the mod, with all the stages before it: the three letters, the Spirit Roaster, the table, each tier,
+  the fillings, the Moonlit Crown and the gift.
+- `moonlit_note1_book_received` to `moonlit_note10_crown_made` take the save to the moment each note of the book is
+  reached, so the message of the new note and the star show.
+- `moonlit_status` shows the stage the save is in and every flag, counter and note.
+- `moonlit_give_tier1` to `moonlit_give_tier4` and `moonlit_give_crown` add the ingredients to the backpack.
+- `moonlit_minigame`, `moonlit_ghost`, `moonlit_ghost_floors` and `moonlit_shop` open the minigame of a song, make a
+  gentle ghost appear, show where the day's ghosts are and open the Traveling Cart.
+
+The other commands used in tests are from the game and SMAPI. They are all listed in `TESTING.md`.
 
 ## Requirements
 

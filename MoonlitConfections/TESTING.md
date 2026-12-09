@@ -13,6 +13,7 @@ retesting after changes.
 | Tier IV fillings (items, icons, recipes) | Passed |
 | Moonlit Crown song (chords, long notes, counters row, instructions) | Passed |
 | Gifts: Moonlit Crown and Midnight Heart (loved by all, Crown lines and friendship) | Not tested |
+| Stage, note and status commands (refactor of the test commands) | Not tested |
 | Message of a new note in the book (four random lines) and "The pages end here." (rewritten to use less memory, test again) | Not tested |
 | Ghost's notes 4 to 8 in the new order and with the new texts | Not tested |
 | Minigame songs of Tier IV | Passed |
@@ -69,7 +70,7 @@ Use a **new save or a copy of a save**. Never test on your only copy.
 All the commands used in the tests below, to run in the SMAPI console with a save loaded. `player_add` and
 `world_setseason` come from SMAPI's Console Commands mod, and `debug ...` commands are the game's own. Spaces
 inside names need the quotes shown. The `moonlit_...` commands are the mod's own test commands: they stay in the mod
-in the final versions too, to help test future updates.
+in the final versions too, to help test future updates. The stage and note commands are in their own tables after this one.
 
 | Command | What it does |
 |---|---|
@@ -81,7 +82,6 @@ in the final versions too, to help test future updates.
 | `moonlit_give_tier1`, `moonlit_give_tier2`, `moonlit_give_tier3`, `moonlit_give_tier4` | Add to the backpack every ingredient to make each recipe of that tier once (Gem Cocoa, the hunt materials and the chocolates used as components included). Tier IV does not include the Moonlit Crown. They are the mod's own test commands. |
 | `moonlit_give_crown` | Adds every ingredient of the Moonlit Crown: 5 Gem Cocoa, the three fillings in Gold quality, and 2 Memory Embers. It is the mod's own test command. |
 | `moonlit_shop` | Opens the Traveling Cart shop, wherever you are. It's the mod's own test command. |
-| `moonlit_reset_shop` | Makes you forget the Chocolatier Table recipe and clears the "table bought" mark, so the Traveling Cart offers both again. It's the mod's own test command. |
 | `debug seenmail br93.MoonlitConfections_WorkshopLetter false` | Marks the third letter as not received, so it can be received again. |
 | `world_setseason fall` | Sets the season to fall, when Sweet Gem Berries grow. |
 | `player_add name "Rare Seed"` | Gives the seed which grows Sweet Gem Berries. |
@@ -99,10 +99,8 @@ in the final versions too, to help test future updates.
 | `player_add (O)br93.MoonlitConfections_RecipeBook` | Gives a Moonlit Recipe Book. |
 | `moonlit_ghost` | Makes a gentle ghost appear two tiles in front of you. You can say which material it leaves (`moonlit_ghost twilight`, `moonlit_ghost eclipse` or `moonlit_ghost memory`). Without it, the material is the one of the Mines floor you are on (Twilight Spark if you are not in the Mines). It's the mod's own test command. |
 | `moonlit_ghost_floors` | Shows the Mines floor of the gentle ghost of each of the three areas today, whether you reached the area and whether the ghost is waiting, collected or lost. `moonlit_ghost_floors reset` makes today's ghosts wait again. It's the mod's own test command. |
-| `moonlit_unlocks` | Shows in the console, for Tier II, III and IV, whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It's the mod's own test command. |
+| `moonlit_status` | Shows the stage the save is in, the list of stages, the letters, recipes, book, the counters of every chocolate, the notes reached, told and seen, the Moonlit Crown, and for Tier II, III and IV whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It's the mod's own test command. |
 | `moonlit_minigame moonlit-bar` | Opens the rhythm minigame of a song, without the table. The others are `phantom-truffle`, `honey-wisp`, `midnight-heart`, `autumn-ember`, `dawn-mocha`, `starlit-praline` and `ancient-reverie`. It's the mod's own test command. |
-| `moonlit_song moonlit-bar` | Plays a minigame song. The others are `phantom-truffle`, `honey-wisp`, `midnight-heart`, `autumn-ember`, `dawn-mocha`, `starlit-praline` and `ancient-reverie`. It's the mod's own test command. |
-| `moonlit_reset_book` | Removes the recipe book from the backpack and forgets that you got it (or that it is on its way), which notes you saw, which tiers are unlocked and the "Made" counters of the chocolates, to test the book again. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
 | `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable` | Teaches the Chocolatier Table crafting recipe. |
 | `player_add name "Hardwood" 10` | Gives 10 Hardwood, for the recipe test. |
@@ -110,6 +108,50 @@ in the final versions too, to help test future updates.
 | `player_add name "Coal" 5` | Gives 5 Coal, for the recipe test. |
 | `player_add name "Refined Quartz" 1` | Gives 1 Refined Quartz, for the recipe test. |
 | `player_add name "Parsnip"` | Gives a Parsnip, to test an item the Spirit Roaster must refuse. |
+
+### Stage commands
+
+Each one takes the save to the **end** of a stage, with all the stages before it, and clears what comes after. They
+only change flags, letters, recipes learned, the recipe book and the counters: never the season, the day, money or
+ingredients (use the `moonlit_give_...` commands for those). The letters of stages 1, 2 and 4 arrive the next morning,
+so sleep to see them.
+
+| Command | Stage | What it leaves in the save | What you see |
+|---|---|---|---|
+| `moonlit_stage_clean` | 0, clean save | Nothing of the mod: no flags, letters, recipes, book or counters | No trace of the mod |
+| `moonlit_stage_first_harvest` | 1, first harvest | Letter 1 arrives tomorrow | After sleeping, the invitation is in the mailbox |
+| `moonlit_stage_letter1_read` | 2, letter 1 read | Invitation read, letter 2 arrives tomorrow | After sleeping, the second letter is in the mailbox |
+| `moonlit_stage_letter2_read` | 3, letter 2 read | Second letter read, Spirit Roaster recipe learned | The Spirit Roaster is in the crafting list |
+| `moonlit_stage_first_cocoa` | 4, first Gem Cocoa | Letter 3 arrives tomorrow | After sleeping, the third letter is in the mailbox |
+| `moonlit_stage_letter3_read` | 5, letter 3 read | Third letter read | The Traveling Cart offers the table recipe and the ready table |
+| `moonlit_stage_table_bought` | 6, table bought | Table recipe learned and "table bought" mark | The table is in the crafting list and the cart no longer offers it |
+| `moonlit_stage_tier1_done` | 7, Tier I made | The four Tier I at 3, Tier II unlocked, recipe book received (and put in the backpack) | Book with notes 1 and 2 (stars on them), and the Tier II chocolates in the table menu |
+| `moonlit_stage_tier2_done` | 8, Tier II made | The two Tier II at 3, Tier III unlocked | The Tier III chocolates in the table menu, notes 1 to 4 |
+| `moonlit_stage_tier3_done` | 9, Tier III made | The two Tier III at 2, Tier IV unlocked | The Tier IV fillings in the table menu, notes 1 to 6 |
+| `moonlit_stage_fillings_done` | 10, Tier IV fillings made | The three fillings at 1 | The Moonlit Crown recipe in the table menu, notes 1 to 8 |
+| `moonlit_stage_crown_made` | 11, Moonlit Crown made | The Crown at 1 and "ingredients together" | The Crown as made, notes 1 to 10 and "The pages end here." |
+| `moonlit_stage_crown_gifted` | 12, Crown given as a gift | The mark "the Crown was given" | `moonlit_status` shows it given |
+
+From stage 7 on, the notes reached count as already told (no message in the corner) and none as seen (a star on each).
+
+### Note commands
+
+Each one takes the save to the moment a note is reached: the table is bought, the book is received, and only what that
+note needs is made. The notes before it count as told and seen, so the note shows with a star and the message of the
+corner comes in a few seconds.
+
+| Command | Note | What it leaves in the save |
+|---|---|---|
+| `moonlit_note1_book_received` | 1 | Book received (and in the backpack), nothing made |
+| `moonlit_note2_tier1_made` | 2 | The four Tier I made once |
+| `moonlit_note3_first_tier2` | 3 | The four Tier I at 3, Tier II unlocked, the first Tier II made once |
+| `moonlit_note4_tier2_made` | 4 | The two Tier II made once |
+| `moonlit_note5_first_tier3` | 5 | The two Tier II at 3, Tier III unlocked, the first Tier III made once |
+| `moonlit_note6_tier3_made` | 6 | The two Tier III made once |
+| `moonlit_note7_first_filling` | 7 | The two Tier III at 2, Tier IV unlocked, the first filling made once |
+| `moonlit_note8_fillings_made` | 8 | The three fillings made once |
+| `moonlit_note9_crown_ingredients` | 9 | "Ingredients together" mark of the Moonlit Crown |
+| `moonlit_note10_crown_made` | 10 | The Crown made once |
 
 ## Letter stationery and text
 
@@ -304,7 +346,7 @@ Have a placed table and ingredients for several chocolates, for example
 
 ## Tier II chocolates
 
-Place a table, run `moonlit_reset_book` first and carry ingredients for the four Tier I chocolates (see Quick Craft),
+Place a table, run `moonlit_stage_table_bought` first and carry ingredients for the four Tier I chocolates (see Quick Craft),
 plus `player_add (O)br93.MoonlitConfections_GemCocoa 20`, `player_add (O)br93.MoonlitConfections_TwilightSpark 5`,
 `player_add name "Maple Syrup" 3`, `player_add name "Hazelnut" 9`, `player_add name "Coffee Bean" 9` and
 `player_add name "Large Milk" 3`. `player_add (O)br93.MoonlitConfections_AutumnEmber` and `..._DawnMocha` give the chocolates.
@@ -313,7 +355,7 @@ The six icons (four Tier I and two Tier II) are in a new sheet, so look at all o
 | Step | Expected result |
 |---|---|
 | Look at the Tier I icons in the menu, the book and the inventory | The Moonlit Bar is a bar of 3x3 squares with no wrapper and the Phantom Truffle is a round truffle with no cup. The Honey Wisp and the Midnight Heart are as before. |
-| Open the table menu before unlocking Tier II | Tier II shows its two "?" slots, as before. Run `moonlit_unlocks` to check: Tier II locked. |
+| Open the table menu before unlocking Tier II | Tier II shows its two "?" slots, as before. Run `moonlit_status` to check: Tier II locked. |
 | Make 3 of each Tier I chocolate (Quick Craft), then open the menu | The two Tier II slots now show the icons of Autumn Ember (a dark leaf with glowing orange veins) and Dawn Mocha (a pale mocha bonbon with a coffee bean mark and a golden glow). |
 | Open the recipe book, Tier II tab | The same two recipes show, with "Discovered: 0 of 2" and, in each, the name, price, description, ingredients and effect. |
 | Select Autumn Ember in the table menu | The description and the 4 ingredients (Gem Cocoa 2, Maple Syrup 1, Hazelnut 3, Twilight Spark 1) fit above the buttons, with no overlap and no effect line. |
@@ -335,14 +377,14 @@ The six icons (four Tier I and two Tier II) are in a new sheet, so look at all o
 | Press Make or Practice on a Tier II chocolate | Nothing happens: their songs come in the next step. The table menu stays open. |
 | Make your first Tier II chocolate, then open the book | The star shows on the Ghost's Notes tab. After opening it, the third note shows: "There were lights on the water that night. I remember how they shone. I do not remember what I meant to say." |
 | Make the other Tier II chocolate, then open the book | The star shows again, and the fourth note shows: "A cart came by with strange seeds. I bought them all, and for once I knew exactly who I was buying for." |
-| Make 3 of each Tier II chocolate, then run `moonlit_unlocks` | Tier III is unlocked, and it shows the two Tier II chocolates at 3/3. Tier IV is locked. |
-| Run `moonlit_reset_book` and open the table menu | The Tier II slots go back to "?" and the notes are gone. |
+| Make 3 of each Tier II chocolate, then run `moonlit_status` | Tier III is unlocked, and it shows the two Tier II chocolates at 3/3. Tier IV is locked. |
+| Run `moonlit_stage_table_bought` and open the table menu | The Tier II slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
 
 ## Tier III chocolates
 
-Place a table, run `moonlit_reset_book` first and carry the ingredients of Tier I and Tier II (see Quick Craft and Tier II
-chocolates). Use `moonlit_unlocks` to follow the progression. To get to Tier III quickly, make 3 of each Tier I and Tier II
+Place a table, run `moonlit_stage_table_bought` first and carry the ingredients of Tier I and Tier II (see Quick Craft and Tier II
+chocolates). Use `moonlit_status` to follow the progression. To get to Tier III quickly, make 3 of each Tier I and Tier II
 chocolate with Quick Craft. For the Tier III ingredients: `player_add (O)br93.MoonlitConfections_GemCocoa 20`,
 `player_add (O)br93.MoonlitConfections_EclipseEssence 5`, `player_add name "Starfruit" 3`, `player_add name "Truffle" 3`,
 `player_add name "Diamond" 3`, `player_add name "Ancient Fruit" 3`, `player_add name "Goat Milk" 3` (a Large Goat Milk
@@ -352,7 +394,7 @@ is `player_add (O)438 3`), and `player_add name "Void Essence" 9`. The chocolate
 | Step | Expected result |
 |---|---|
 | Look at the two new icons | Starlit Praline is a round night-violet praline with a gold star on it and little white sparkles. Ancient Reverie is a dark tablet with a teal rune and a wisp of mist rising from it. |
-| Open the table menu before unlocking Tier III | Tier III shows its two "?" slots, as before. `moonlit_unlocks` says Tier III is locked. |
+| Open the table menu before unlocking Tier III | Tier III shows its two "?" slots, as before. `moonlit_status` says Tier III is locked. |
 | Make 3 of each Tier II chocolate (Quick Craft) and open the menu | The two Tier III slots show the new icons. The Tier IV slots are still "?". |
 | Open the recipe book, Tier III tab | The two recipes show with "Discovered: 0 of 2". |
 | Select Starlit Praline in the table menu | The description and the 5 ingredients (Gem Cocoa 3, Starfruit 1, Truffle 1, Diamond 1, Eclipse Essence 1) show with no overlap and no effect line. They scroll if they don't fit. |
@@ -368,8 +410,8 @@ is `player_add (O)438 3`), and `player_add name "Void Essence" 9`. The chocolate
 | Press Make or Practice on a Tier III chocolate | Nothing happens: their songs come in the next step. The table menu stays open. |
 | Make your first Tier III chocolate, then open the book | The star shows on the Ghost's Notes tab. After opening it, the fifth note shows: "I practiced the words while I stirred. They never came out the same way twice." |
 | Make the other Tier III chocolate, then open the book | The star shows again, and the sixth note shows: "I reached the door with everything I had gathered to say. Out loud, it all grew so small that I stood there until the light changed, and went home." |
-| Make 2 of each Tier III chocolate, then run `moonlit_unlocks` | Tier IV is unlocked (it needs 2 of each Tier III recipe). The three Tier IV fillings show in the menu, and the fourth slot is still "?". |
-| Run `moonlit_reset_book` and open the table menu | The Tier II and Tier III slots go back to "?" and the notes are gone. |
+| Make 2 of each Tier III chocolate, then run `moonlit_status` | Tier IV is unlocked (it needs 2 of each Tier III recipe). The three Tier IV fillings show in the menu, and the fourth slot is still "?". |
+| Run `moonlit_stage_table_bought` and open the table menu | The Tier II and Tier III slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
 
 ## Recipe counters
@@ -407,7 +449,7 @@ waiting, use `debug mailForTomorrow br93.MoonlitConfections_WorkshopLetter` and 
 
 ## Traveling Cart offers
 
-Use a save where the recipe isn't known: if you learned it with `debug craftingrecipe`, run `moonlit_reset_shop` first (it also makes the table offer come back after a purchase). Give yourself gold with
+Use a save where the recipe isn't known: if you learned it with `debug craftingrecipe`, run `moonlit_stage_letter3_read` first (it forgets the table recipe and makes the table offer come back after a purchase). Give yourself gold with
 `player_add money 10000`, then open the shop with `moonlit_shop` (the same list the cart shows).
 
 | Step | Expected result |
@@ -476,7 +518,7 @@ Place a table (`player_add (BC)br93.MoonlitConfections_ChocolatierTable`). You d
 
 ## Ghost's Notes in the book
 
-Use a save where you haven't received the book, or run `moonlit_reset_book` first (it also takes the book out of the
+Use a save where you haven't received the book, or run `moonlit_stage_table_bought` first (it also takes the book out of the
 backpack and clears the counters of the chocolates). To make the four Tier I chocolates quickly, place a table and carry
 `player_add (O)br93.MoonlitConfections_GemCocoa 20`, `player_add name "Sugar" 20`, `player_add name "Honey" 5`,
 `player_add name "Milk" 5` and `player_add name "Earth Crystal" 3`.
@@ -492,12 +534,12 @@ backpack and clears the counters of the chocolates). To make the four Tier I cho
 | Make the fourth Tier I chocolate, then open the book | The star is back on the tab. |
 | Open the Ghost's Notes tab | The star goes away. The second note shows after the first: "The heart was always the hardest one. Not to make. To give." Then the dim "...". |
 | Sleep, quit and reload, then open the book | No star, and both notes are still there. |
-| Run `moonlit_reset_book`, then open the book | No notes (the tab shows the blank page text), and no star. |
+| Run `moonlit_stage_table_bought`, then open the book | No notes (the tab shows the blank page text), and no star. |
 | Make the window smaller (or low resolution) so the notes don't fit | Arrows show and the mouse wheel moves the page, with no text outside the frame. |
 
 ## Recipe book delivery
 
-Run `moonlit_reset_book` first, so the save counts as not having the book (it takes the book out of the backpack, clears
+Run `moonlit_stage_table_bought` first, so the save counts as not having the book (it takes the book out of the backpack, clears
 the "Made" counters and cancels a delivery that was on its way). Place a table
 and carry `player_add (O)br93.MoonlitConfections_GemCocoa 5`, `player_add name "Sugar" 5` and `world_settime 1200`.
 
@@ -509,36 +551,35 @@ and carry `player_add (O)br93.MoonlitConfections_GemCocoa 5`, `player_add name "
 | Sleep | The next morning, after the game's own messages (if any), the book is in the backpack and a message says: "Good morning, <your name>. I took the liberty of leaving a little something by your pillow. Do try to keep it away from the crumbs." and "— A friend who still remembers the taste". |
 | Open the book | The Ghost's Notes tab has a star. The first note is there (and the second, if all four Tier I chocolates were made). |
 | Make more chocolates, sleep again | The book doesn't come again, and there are no new messages. |
-| Fill the backpack, run `moonlit_reset_book`, make a chocolate and sleep | The book drops at your feet when you wake, with the same message. |
+| Fill the backpack, run `moonlit_stage_table_bought`, make a chocolate and sleep | The book drops at your feet when you wake, with the same message. |
 | Make the first chocolate, then quit and reload before sleeping, then sleep | The book still arrives the next morning. |
 | Make the first chocolate, sleep through a level-up or a letter | The game's own messages show first, then the ghost's message. |
 | Start a save which already has the book (from a command), run no reset, make a chocolate | No inspiration message and no new book. |
 
 ## Minigame songs of Tier I
 
-Load a save and run `moonlit_song moonlit-bar` in the SMAPI console. Repeat for `phantom-truffle`, `honey-wisp` and
+Load a save and run `moonlit_minigame moonlit-bar` in the SMAPI console, then start it to hear the song. Repeat for `phantom-truffle`, `honey-wisp` and
 `midnight-heart`. The songs are played from `assets/music` through the game's sound volume.
 
 | Step | Expected result |
 |---|---|
 | Start the game | SMAPI shows no error about audio, and the game doesn't take noticeably longer to load. |
-| Run `moonlit_song moonlit-bar` | A music box lullaby plays for about 20 seconds and then fades out. The console says "Playing moonlit-bar." |
+| Run `moonlit_minigame moonlit-bar` and start it | A music box lullaby plays for about 20 seconds. |
 | Run the other three songs, one at a time | Phantom Truffle is playful and a little spooky, Honey Wisp is sweet and floating, and Midnight Heart is slow and tender. Each one is different from the others. |
-| Run `moonlit_song` with a wrong name | The console lists the four valid names, and nothing plays. |
+| Run `moonlit_minigame` with a wrong name | The console lists the valid names, and nothing opens. |
 | Lower the sound volume in the options, then play a song | It's quieter. The music volume doesn't change it. |
 | Play a song while the background music is on | Both are heard, and nothing freezes. |
 | Look at the SMAPI log after playing | No errors or warnings about the files. |
 
 ## Minigame songs of Tier II and the B lane
 
-Load a save and run `moonlit_song autumn-ember` and `moonlit_song dawn-mocha` in the SMAPI console, then
-`moonlit_minigame autumn-ember` and `moonlit_minigame dawn-mocha`. The keyboard needs three keys: the action key (A), the use
+Load a save and run `moonlit_minigame autumn-ember` and `moonlit_minigame dawn-mocha` in the SMAPI console. The keyboard needs three keys: the action key (A), the use
 tool key (X) and the cancel key of the game, which is V unless you changed it in the options (B).
 
 | Step | Expected result |
 |---|---|
-| Run `moonlit_song autumn-ember` | A warm music box tune, with lines which fall like leaves, plays for about 25 seconds. The console says "Playing autumn-ember." |
-| Run `moonlit_song dawn-mocha` | A brighter tune which climbs like a sunrise plays for about 25 seconds. |
+| Start `moonlit_minigame autumn-ember` | A warm music box tune, with lines which fall like leaves, plays for about 25 seconds. |
+| Start `moonlit_minigame dawn-mocha` | A brighter tune which climbs like a sunrise plays for about 25 seconds. |
 | Run `moonlit_minigame autumn-ember` | The window opens with "Autumn Ember" on top. The instructions show three columns side by side, A, X and B, each with its coloured box and "Pad: ..." and "Key: ...". B has a rose box, "Pad: B" and "Key: V" (or the key you set for cancel in the options). Nothing goes past the frame. |
 | Open a Tier I song, such as `moonlit_minigame moonlit-bar` | It still has only two lanes, A and X, as before. |
 | Start the Autumn Ember minigame | Three lanes show under the countdown and during the song: A (purple), X (gold) and B (rose), centred in the window. |
@@ -551,14 +592,13 @@ tool key (X) and the cancel key of the game, which is V unless you changed it in
 
 ## Minigame songs of Tier III and the Y lane
 
-Load a save and run `moonlit_song starlit-praline` and `moonlit_song ancient-reverie` in the SMAPI console, then
-`moonlit_minigame starlit-praline` and `moonlit_minigame ancient-reverie`. The keyboard needs four keys: the action key (A),
+Load a save and run `moonlit_minigame starlit-praline` and `moonlit_minigame ancient-reverie` in the SMAPI console. The keyboard needs four keys: the action key (A),
 the use tool key (X), the cancel key of the game, V by default (B), and the menu key of the game, E by default (Y).
 
 | Step | Expected result |
 |---|---|
-| Run `moonlit_song starlit-praline` | A sparkling tune with high arpeggios in a minor key plays for about 30 seconds. The console says "Playing starlit-praline." |
-| Run `moonlit_song ancient-reverie` | A slower, lower tune, like a bell far away in the night, plays for about 30 seconds. |
+| Start `moonlit_minigame starlit-praline` | A sparkling tune with high arpeggios in a minor key plays for about 30 seconds. |
+| Start `moonlit_minigame ancient-reverie` | A slower, lower tune, like a bell far away in the night, plays for about 30 seconds. |
 | Run `moonlit_minigame starlit-praline` | The window opens with "Starlit Praline" on top. The instructions show the four lanes in two rows of two: A, X, B and Y, each with its coloured box and "Pad: ..." and "Key: ...". Y has a green box, "Pad: Y" and "Key: E" (or the key you set for the menu). Nothing goes past the frame or over the other text. |
 | Open a Tier II and a Tier I song | They still have three and two lanes, as before. |
 | Start the Starlit Praline minigame | Four lanes show, A (purple), X (gold), B (rose) and Y (green), centred and clear of the counters on the left. The keys under the lanes fit inside the window. |
@@ -638,8 +678,8 @@ Moonlit Crown assembly, which has the quality rule, comes in a later step.
 
 ## Tier IV fillings
 
-Place a table, run `moonlit_reset_book` first and unlock Tier IV: make 3 of each Tier I and Tier II chocolate and 2 of each
-Tier III chocolate with Quick Craft (`moonlit_unlocks` shows the progress). For the ingredients:
+Place a table, run `moonlit_stage_table_bought` first and unlock Tier IV: make 3 of each Tier I and Tier II chocolate and 2 of each
+Tier III chocolate with Quick Craft (`moonlit_status` shows the progress). For the ingredients:
 `player_add (O)br93.MoonlitConfections_GemCocoa 40`, `player_add name "Salmonberry" 10`,
 `player_add name "Wild Horseradish" 6`, `player_add name "Egg" 2`, `player_add name "Wine" 2`, `player_add name "Cheese" 2`,
 `player_add name "Gold Bar" 2`, `player_add name "Iridium Bar" 6`, `player_add name "Prismatic Shard" 2`,
@@ -665,12 +705,12 @@ Tier III chocolate with Quick Craft (`moonlit_unlocks` shows the progress). For 
 | Eat the three fillings | The energy, health and buffs match the table above, for about 10 minutes. |
 | Make your first Tier IV filling, then open the book | The star shows on the Ghost's Notes tab, and the seventh note shows: "I told myself I would try again tomorrow. Then there was another tomorrow, and the words got a little smaller each time." |
 | Make the other two fillings, then open the book | The eighth note shows: "There were lights on the water the night I finally set out to say it. The sea had other plans, and the lights drifted away, and then they were gone." It echoes the third note. |
-| Run `moonlit_reset_book` | The Tier IV slots go back to "?" and the notes are gone. |
+| Run `moonlit_stage_table_bought` | The Tier IV slots go back to "?" and the notes are gone. |
 | Sleep, quit and reload | The chocolates, the counts and the notes are still there. |
 
 ## Moonlit Crown
 
-Place a table. Use `moonlit_reset_book`, unlock Tier IV and make each filling once (the Tier IV sections above). For the ingredients use `player_add name` with the item IDs (`br93.MoonlitConfections_MemoryOfBeginnings`, `_HeartOfTheJourney`, `_CrownOfMastery`, `_MemoryEmber`) and the Gem Cocoa; to have Gold quality, the quantity and quality go after the name, as in `player_add name br93.MoonlitConfections_CrownOfMastery 1 2`. Or just run `moonlit_give_crown`.
+Place a table. Use `moonlit_stage_table_bought`, unlock Tier IV and make each filling once (the Tier IV sections above). For the ingredients use `player_add name` with the item IDs (`br93.MoonlitConfections_MemoryOfBeginnings`, `_HeartOfTheJourney`, `_CrownOfMastery`, `_MemoryEmber`) and the Gem Cocoa; to have Gold quality, the quantity and quality go after the name, as in `player_add name br93.MoonlitConfections_CrownOfMastery 1 2`. Or just run `moonlit_give_crown`.
 
 | Step | Expected result |
 |---|---|
@@ -692,12 +732,12 @@ Place a table. Use `moonlit_reset_book`, unlock Tier IV and make each filling on
 | Reach the notes 9 (everything the Crown needs together) and 10 (Crown made) | Each shows one of the four messages. Over several notes all four show up, in no fixed order. |
 | Load a save which already had notes before this version | No message for the notes already there. Only the next new one gives it. |
 | Get the book (the first note) | Only the message of the book itself shows, not this one. |
-| Use `moonlit_reset_book` and go through the notes again | The messages come again. |
+| Use `moonlit_stage_table_bought` and go through the notes again | The messages come again. |
 | Open the book on the Ghost's Notes tab with the 10 notes there | After the note 10, a dim "The pages end here." shows instead of "...". With fewer than 10 notes the dim "..." still shows. |
-| Reach all 10 notes, then keep playing, and `moonlit_reset_book` and go on from the start | After the note 10 no more messages come. After the reset the book and its messages start again as new, with no message for the notes the save already had. |
+| Reach all 10 notes, then keep playing, and `moonlit_stage_table_bought` and go on from the start | After the note 10 no more messages come. After the reset the book and its messages start again as new, with no message for the notes the save already had. |
 | Look at the item | Name "Moonlit Crown", the crown icon, description "A crown of dark chocolate with a gem for what was remembered, what was felt and what was learned. A gift that will mean a great deal to whoever receives it.", it sells for 12000g. |
 | Try to eat it | It can't be eaten. |
-| `moonlit_minigame moonlit-crown` and `moonlit_song moonlit-crown` | The minigame and the song play. |
+| `moonlit_minigame moonlit-crown` | The minigame opens and the song plays. |
 | The instructions of the Crown | A shorter text of two lines says to hold long notes and let go at the end, and that notes side by side come together. Start and Change keys show fully inside the window, with the hint at their right. The other songs keep their text. |
 | Watch a long note come down | A bar in the lane colour follows the note, with a white mark at its end. |
 | Press a long note on time and hold it until the end (letting go is not needed) | The note stays at the line, the bar shortens, and a Perfect shows when the end arrives. |
@@ -711,6 +751,30 @@ Place a table. Use `moonlit_reset_book`, unlock Tier IV and make each filling on
 | Test long notes with a pad button and with a mouse button | The release is judged the same way. |
 | Count in the results | The total counts every note of a chord, and a long note counts once (176). |
 | Play the other songs (for instance Crown of Mastery) | Nothing changed: no long notes, no chords, and no line about long notes in the instructions. |
+
+## Stage, note and status commands
+
+Load a save and open the SMAPI console. Between the commands, `moonlit_status` shows what each one left.
+
+| Step | Expected result |
+|---|---|
+| Run `moonlit_status` on any save | The console shows the stage the save is in, the list of the 13 stages with a mark on the current one, the letters, recipes, book, the counters of the 12 chocolates, the notes and the Moonlit Crown, then the three tiers. |
+| Run `moonlit_stage_clean` | `moonlit_status` says stage 0: no letters, recipes, book, counters or notes, and the book is gone from the backpack. |
+| Run `moonlit_stage_first_harvest` and sleep | The invitation is in the mailbox the next morning, and it reads as before. |
+| Run `moonlit_stage_letter1_read` and sleep | The second letter is in the mailbox, and the invitation counts as read. |
+| Run `moonlit_stage_letter2_read` | `moonlit_status` shows the second letter read and the Spirit Roaster recipe known. The Spirit Roaster is in the crafting list. |
+| Run `moonlit_stage_first_cocoa` and sleep | The third letter is in the mailbox the next morning. |
+| Run `moonlit_stage_letter3_read` and open the Traveling Cart (`moonlit_shop`) | It offers the table recipe and the ready table. |
+| Run `moonlit_stage_table_bought` and open the Traveling Cart | The table recipe and the ready table are no longer offered, and the table recipe is in the crafting list. |
+| Run `moonlit_stage_tier1_done` | The book is in the backpack with the notes 1 and 2 (a star on the tab), Tier II shows its chocolates in the table menu, and no message comes in the corner. |
+| Run `moonlit_stage_tier2_done`, `moonlit_stage_tier3_done`, `moonlit_stage_fillings_done` | The table menu, the counters and the notes follow the table of the stage commands. |
+| Run `moonlit_stage_crown_made` | The Crown shows as made and the notes go to 10 with "The pages end here." |
+| Run `moonlit_stage_crown_gifted` | `moonlit_status` shows the Crown given as a gift. |
+| Run a stage and then an earlier one (for instance 9 and then 6) | The later stage is undone: the counters, the tiers, the book and the notes are gone, and the earlier one is as described. |
+| Run `moonlit_note1_book_received` | The book is in the backpack with the note 1 only, and no message in the corner. |
+| Run `moonlit_note2_tier1_made`, then the notes 3 to 10 in order | Each one shows the message of a new note in a few seconds and a star on the newest note, with only that note new. |
+| Run `moonlit_note8_fillings_made` and then `moonlit_note9_crown_ingredients` | Note 9 comes with the message, and the book doesn't show the note 10. |
+| Check the console commands: `moonlit_reset_shop`, `moonlit_reset_book`, `moonlit_unlocks`, `moonlit_song` | They don't exist anymore: SMAPI says the command is unknown. |
 
 ## Gifts: Moonlit Crown and Midnight Heart
 
@@ -779,21 +843,21 @@ Use a placed table with the ingredients (see the commands in Quick Craft). In th
 
 ## Progression
 
-Use a placed table and enough ingredients. Run `moonlit_reset_book` first, so the counters start at zero. The tiers have
-nothing on the screen yet: the unlock is checked with the `moonlit_unlocks` command.
+Use a placed table and enough ingredients. Run `moonlit_stage_table_bought` first, so the counters start at zero. The tiers have
+nothing on the screen yet: the unlock is checked with the `moonlit_status` command.
 
 | Step | Expected result |
 |---|---|
-| Run `moonlit_unlocks` on a save where nothing was made | Tier II is locked and shows each Tier I chocolate at 0/3. Tier III and Tier IV are locked and say that the recipes of the tier below don't exist yet. |
+| Run `moonlit_status` on a save where nothing was made | Tier II is locked and shows each Tier I chocolate at 0/3. Tier III and Tier IV are locked and say that the recipes of the tier below don't exist yet. |
 | Make 3 Moonlit Bars and run it again | Moonlit Bar shows 3/3 and the others 0/3. Tier II is still locked. |
 | Make 3 of two other chocolates | They show 3/3. Tier II is still locked while one is missing. |
-| Make the third unit of the last Tier I chocolate | The SMAPI console shows "Tier 2 was unlocked." and `moonlit_unlocks` says Tier II is unlocked. |
+| Make the third unit of the last Tier I chocolate | The SMAPI console shows "Tier 2 was unlocked." and `moonlit_status` says Tier II is unlocked. |
 | Make more chocolates | The message doesn't show again. |
-| Make an Iridium result in the minigame (2 chocolates) | Both count: the chocolate goes up by 2 in `moonlit_unlocks` and in "Made". |
+| Make an Iridium result in the minigame (2 chocolates) | Both count: the chocolate goes up by 2 in `moonlit_status` and in "Made". |
 | Use Quick Craft for some of the units | They count the same. |
 | Look at the table menu and the book after Tier II unlocks | Nothing changed on the screen: the "?" slots of Tier II are still there. |
 | Sleep, quit and reload | Tier II is still unlocked. |
-| Run `moonlit_reset_book` and then `moonlit_unlocks` | Everything is back to zero and Tier II is locked again. |
+| Run `moonlit_stage_table_bought` and then `moonlit_status` | Everything is back to zero and Tier II is locked again. |
 | Make units with the minigame, but leave before the end | Nothing counts. |
 | Practice | Nothing counts. |
 | Tier III and Tier IV | They stay locked, because the recipes of Tier II and Tier III don't exist yet. |
@@ -854,7 +918,7 @@ change from one day to the next.
 
 | Step | Expected result |
 |---|---|
-| Before making any chocolate (run `moonlit_reset_book` first), go to the floor shown for floors 1-39 | There is no ghost, and `moonlit_ghost_floors` says that the ghosts don't come yet because you haven't made a chocolate. |
+| Before making any chocolate (run `moonlit_stage_table_bought` first), go to the floor shown for floors 1-39 | There is no ghost, and `moonlit_ghost_floors` says that the ghosts don't come yet because you haven't made a chocolate. |
 | Make one chocolate at the table, then go to that floor | The ghost comes. `moonlit_ghost_floors` says that the ghosts are coming. |
 | Run `moonlit_ghost_floors` | The console shows the day, and for each area (floors 1-39 with Twilight Spark, 40-79 with Eclipse Essence and 80-119 with Memory Ember) the floor of the ghost today, whether you reached the area and the state "waiting". |
 | Run it again, and again after quitting and loading the save | The floors are the same all day. |
