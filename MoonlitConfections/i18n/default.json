@@ -77,6 +77,8 @@
   "book.price": "Sells for {{price}}g",
   "book.notes.empty": "The pages are blank, for now.",
   "book.notes.next": "...",
+  "gift.crown.1": "Is this real? A crown?! For *me*?! @, I... thank you. Thank you so much!$h",
+  "gift.crown.2": "Oh, @... look at me, I'm getting all teary. This is just... wow.",
   "book.notes.end": "The pages end here.",
   "book.notes.notice.1": "The Moonlit Recipe Book feels a little heavier.",
   "book.notes.notice.2": "The Moonlit Recipe Book hums, just once.",

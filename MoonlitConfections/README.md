@@ -219,8 +219,15 @@ Back up your saves before installing.
   - **No pause.** After the start there is a 3 second countdown and the music begins. Once it plays there is no pause
     and no way out.
 
-Not in the mod yet: the letter and friendship bonus of the Dance of the Moonlight Jellies, gifts, secret recipes and the
-final event.
+- **Gifts.** The Moonlit Crown and the Midnight Heart are loved by every villager the game lets you give gifts to (the
+  ones with gift tastes, the spouse included; the children and Marlon don't take gifts). The Crown has its own reaction:
+  the villager says one of two lines (chosen at random, on birthdays too), and the friendship is the game's own for a
+  loved gift, the same as any other loved gift (on birthdays too). The mod remembers that a Crown was given, for the
+  final event. The Midnight Heart gets the normal reaction and the normal friendship of a loved gift. The tastes
+  of the other chocolates, and the lines for them, come next.
+
+Not in the mod yet: the letter and friendship bonus of the Dance of the Moonlight Jellies, the tastes of the other
+chocolates, secret recipes and the final event.
 
 ### Planned: the Dance of the Moonlight Jellies
 

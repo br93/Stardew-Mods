@@ -12,7 +12,8 @@ retesting after changes.
 | Moonlit Crown (item, icon, recipe with the Gold rule, slot, song, notes 9 and 10, the give commands) | Passed |
 | Tier IV fillings (items, icons, recipes) | Passed |
 | Moonlit Crown song (chords, long notes, counters row, instructions) | Passed |
-| Message of a new note in the book (four random lines) and "The pages end here." | Passed |
+| Gifts: Moonlit Crown and Midnight Heart (loved by all, Crown lines and friendship) | Not tested |
+| Message of a new note in the book (four random lines) and "The pages end here." (rewritten to use less memory, test again) | Not tested |
 | Ghost's notes 4 to 8 in the new order and with the new texts | Not tested |
 | Minigame songs of Tier IV | Passed |
 | Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
@@ -693,6 +694,7 @@ Place a table. Use `moonlit_reset_book`, unlock Tier IV and make each filling on
 | Get the book (the first note) | Only the message of the book itself shows, not this one. |
 | Use `moonlit_reset_book` and go through the notes again | The messages come again. |
 | Open the book on the Ghost's Notes tab with the 10 notes there | After the note 10, a dim "The pages end here." shows instead of "...". With fewer than 10 notes the dim "..." still shows. |
+| Reach all 10 notes, then keep playing, and `moonlit_reset_book` and go on from the start | After the note 10 no more messages come. After the reset the book and its messages start again as new, with no message for the notes the save already had. |
 | Look at the item | Name "Moonlit Crown", the crown icon, description "A crown of dark chocolate with a gem for what was remembered, what was felt and what was learned. A gift that will mean a great deal to whoever receives it.", it sells for 12000g. |
 | Try to eat it | It can't be eaten. |
 | `moonlit_minigame moonlit-crown` and `moonlit_song moonlit-crown` | The minigame and the song play. |
@@ -709,6 +711,28 @@ Place a table. Use `moonlit_reset_book`, unlock Tier IV and make each filling on
 | Test long notes with a pad button and with a mouse button | The release is judged the same way. |
 | Count in the results | The total counts every note of a chord, and a long note counts once (176). |
 | Play the other songs (for instance Crown of Mastery) | Nothing changed: no long notes, no chords, and no line about long notes in the instructions. |
+
+## Gifts: Moonlit Crown and Midnight Heart
+
+Needs the Console Commands mod: `player_add name br93.MoonlitConfections_MoonlitCrown` gives a Crown, and
+`player_add name br93.MoonlitConfections_MidnightHeart` a Midnight Heart. `player_setfriendship Abigail 0` sets the
+friendship (in points, 250 a heart, a loved gift gives 80), `world_setseason fall` and `world_setday 13` go to Abigail's birthday, and
+`world_setday 14` is a normal day. Look at the SMAPI log for the line "The Moonlit Crown was given to a villager." (it shows only for the first Crown given).
+
+| Step | Expected result |
+|---|---|
+| Open the Social tab and check a villager's gifts, or give a Midnight Heart to Abigail | She loves it: the normal "loved" line and the love bubble. |
+| Give a Crown to Abigail on a normal day, with friendship at 0 | She says one of two lines: "Is this real? A crown?! For *me*?! ..." (happy face) or "Oh, ..., look at me, I'm getting all teary. This is just... wow." Your name shows where the line has `@`. Her friendship goes up by the game's normal amount for a loved gift (80 points, more with a Gold or Iridium Crown). |
+| Give a Crown to another villager, such as Sam or Gus | The same two lines, and the normal loved-gift friendship. |
+| Give a Crown to a villager on their birthday (Abigail, fall 13), with friendship at 0 | One of the two lines, and the normal birthday friendship of a loved gift (8 times more than on a normal day). |
+| Give a Midnight Heart to Sebastian, Jas or Vincent (who hate Artisan Goods) | They love it like the others. If they still hate it, write it down: it is a taste to fix. |
+| Give a second gift on the same day, or a third in the week | The game refuses it as always, and the Crown is not spent and nothing is recorded. |
+| Give a Crown to Krobus, the Dwarf and the Wizard | They love it too, with the normal loved-gift friendship. |
+| Try to give a Crown to Marlon, and to a child | The game doesn't take gifts to them, nothing happens. |
+| Give the Crown to your spouse | The same reaction and the normal friendship. |
+| Look at the SMAPI log after giving a Crown | The line "The Moonlit Crown was given to a villager." shows once, with the first Crown given, and not again with the next ones. |
+| Give a Crown when the friendship is already at the top | Nothing breaks, the game caps the hearts. |
+| Check the line of other gifts (a flower, a Midnight Heart) | The villagers answer as they always did. |
 
 ## Minigame songs of Tier IV
 

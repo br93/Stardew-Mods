@@ -60,6 +60,18 @@ internal sealed class ModEntry : Mod
     private string CrownMasteryId = null!;
     private string MoonlitCrownId = null!;
 
+    /// <summary>The Moonlit Crown with its type in front, like <c>(O)br93.MoonlitConfections_MoonlitCrown</c>, built once.</summary>
+    private string MoonlitCrownQualifiedId = null!;
+
+    /// <summary>The key in the player's save which says the ingredients of the Moonlit Crown were once all together in the backpack.</summary>
+    private string CrownReadyKey = null!;
+
+    /// <summary>The save keys of the tier unlocks, by tier (Tier II to IV), built once.</summary>
+    private readonly string[] UnlockKeys = new string[5];
+
+    /// <summary>The save keys of how many times each recipe was made, by item, built the first time each is needed.</summary>
+    private readonly Dictionary<string, string> MadeKeys = new();
+
     /// <summary>The gentle ghost which floats in the current place, if there is one.</summary>
     private GentleGhost? Ghost;
     private Texture2D? GhostTexture;
@@ -108,10 +120,10 @@ internal sealed class ModEntry : Mod
     /// <summary>How close the player must be to a gentle ghost to touch it, in pixels (2.5 tiles).</summary>
     private const int GhostTouchDistance = 160;
 
-    /// <summary>How many in-game minutes making a chocolate takes, by tier (Tier I is the first). Make and Quick Craft take the same time. With the minigame the clock only moves after the song.</summary>
     /// <summary>A Tier IV recipe with a score below this makes nothing (40%).</summary>
     private const double CrownFailScore = 0.40;
 
+    /// <summary>How many in-game minutes making a chocolate takes, by tier (Tier I is the first). Make and Quick Craft take the same time. With the minigame the clock only moves after the song.</summary>
     private static readonly int[] MinutesByTier = { 0, 20, 40, 60, 120 };
 
     /// <summary>How many in-game minutes making a chocolate of a recipe takes.</summary>
@@ -173,6 +185,18 @@ internal sealed class ModEntry : Mod
         this.HeartJourneyId = $"{modId}_HeartOfTheJourney";
         this.CrownMasteryId = $"{modId}_CrownOfMastery";
         this.MoonlitCrownId = $"{modId}_MoonlitCrown";
+        this.MoonlitCrownQualifiedId = $"(O){this.MoonlitCrownId}";
+
+        // the keys of the save, built once, since they are read often
+        this.CrownGivenKey = $"{modId}/CrownGiven";
+        this.CrownReadyKey = $"{modId}/CrownReady";
+        this.NotesNotifiedKey = $"{modId}/NotesNotified";
+        this.NotesSeenKey = $"{modId}/NotesSeen";
+        this.BookPendingKey = $"{modId}/BookPendingDay";
+        this.BookReceivedKey = $"{modId}/BookReceived";
+        this.TableBoughtKey = $"{modId}/TableBought";
+        for (int tier = 0; tier < this.UnlockKeys.Length; tier++)
+            this.UnlockKeys[tier] = $"{modId}/Unlocked/{tier}";
         this.MachinesTextureAsset = $"Mods/{modId}/Machines";
         this.SpiritRoasterId = $"{modId}_SpiritRoaster";
         this.ChocolatierTableId = $"{modId}_ChocolatierTable";
@@ -251,6 +275,34 @@ internal sealed class ModEntry : Mod
                         Looped = false
                     };
                 }
+            });
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/NPCGiftTastes"))
+        {
+            // the Moonlit Crown and the Midnight Heart are loved by every villager who has gift tastes, which are the ones the game lets you give gifts to
+            e.Edit(asset =>
+            {
+                var tastes = asset.AsDictionary<string, string>().Data;
+                foreach (string name in tastes.Keys.Where(key => !key.StartsWith("Universal_")).ToList())
+                {
+                    string[] fields = tastes[name].Split('/');
+                    if (fields.Length < 2)
+                        continue;
+
+                    fields[1] = $"{fields[1].Trim()} {this.MoonlitCrownId} {this.MidnightHeartId}".Trim();
+                    tastes[name] = string.Join("/", fields);
+                }
+            });
+        }
+        else if (e.NameWithoutLocale.BaseName.StartsWith("Characters/Dialogue/") && this.HasGiftTastes(e.NameWithoutLocale.BaseName.Substring("Characters/Dialogue/".Length)))
+        {
+            // what a villager says when given the Moonlit Crown: one of two lines, on a birthday too
+            e.Edit(asset =>
+            {
+                var dialogue = asset.AsDictionary<string, string>().Data;
+                string line = $"$c 0.5#{this.Helper.Translation.Get("gift.crown.1")}#{this.Helper.Translation.Get("gift.crown.2")}";
+                dialogue[$"AcceptGift_(O){this.MoonlitCrownId}"] = line;
+                dialogue[$"AcceptBirthdayGift_(O){this.MoonlitCrownId}"] = line;
             });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Objects"))
@@ -386,6 +438,9 @@ internal sealed class ModEntry : Mod
         this.OrbPending = null;
         this.Ghost = null;
         this.InspirationPending = false;
+        this.ResetNotesCache();
+        this.CrownGivenKnown = false;
+        this.HeldCrownLastTick = false;
     }
 
     /// <summary>Hide the floating truffle of the table a moment after a chocolate was made.</summary>
@@ -400,6 +455,8 @@ internal sealed class ModEntry : Mod
             if (this.Ghost.Finished)
                 this.Ghost = null;
         }
+
+        this.CheckCrownGift();
 
         if (!Context.IsWorldReady || !Context.IsPlayerFree)
             return;
@@ -421,33 +478,146 @@ internal sealed class ModEntry : Mod
             this.CheckNewNotes();
     }
 
-    /// <summary>The key in the player's save with the numbers of the notes the player was told about, like <c>1,2</c>.</summary>
-    private string NotesNotifiedKey => $"{this.ModManifest.UniqueID}/NotesNotified";
+    /// <summary>Whether a villager has gift tastes, which is what the game needs to let the player give gifts to them.</summary>
+    private bool HasGiftTastes(string name)
+    {
+        return !name.StartsWith("Universal_") && this.Helper.GameContent.Load<Dictionary<string, string>>("Data/NPCGiftTastes").ContainsKey(name);
+    }
 
-    /// <summary>Tell the player, with a message, when a note they weren't told about shows in the book. The first time it only remembers the notes already there, so a save which already has notes doesn't get a message for each. The first note comes with the book, which has its own message.</summary>
+    private bool HeldCrownLastTick;
+    private bool CrownGivenKnown;
+    private int GiftsSumLastTick;
+
+    /// <summary>The key in the player's save that says a villager has received the Moonlit Crown as a gift, for the final event. It is one value, written once.</summary>
+    private string CrownGivenKey = null!;
+
+    /// <summary>Find out the first time the player gives the Moonlit Crown to a villager: the gifts of the day, added up over all villagers, went up while the Crown was in the player's hands. The game has no event for gifts. Once it happened, it is in the save and nothing is checked again. Before that, the check is one comparison per tick, and the villagers are only read while the Crown is in hand (and in the tick after), with no memory kept besides three fields.</summary>
+    private void CheckCrownGift()
+    {
+        bool held = Context.IsWorldReady && Game1.player.CurrentItem?.ItemId == this.MoonlitCrownId;
+        if (!held && !this.HeldCrownLastTick)
+            return;
+
+        if (!Context.IsWorldReady)
+        {
+            this.HeldCrownLastTick = false;
+            return;
+        }
+
+        // the save is read once each time the Crown comes to the hand, not every tick
+        if (!this.HeldCrownLastTick)
+            this.CrownGivenKnown = Game1.player.modData.ContainsKey(this.CrownGivenKey);
+
+        if (this.CrownGivenKnown)
+        {
+            this.HeldCrownLastTick = held;
+            return;
+        }
+
+        int sum = 0;
+        foreach (var pair in Game1.player.friendshipData.Pairs)
+            sum += pair.Value.GiftsToday;
+
+        if (this.HeldCrownLastTick && sum > this.GiftsSumLastTick)
+        {
+            Game1.player.modData[this.CrownGivenKey] = "true";
+            this.CrownGivenKnown = true;
+            this.Monitor.Log("The Moonlit Crown was given to a villager.", LogLevel.Debug);
+        }
+
+        this.GiftsSumLastTick = sum;
+        this.HeldCrownLastTick = held;
+    }
+
+    /// <summary>The key in the player's save with the numbers of the notes the player was told about, like <c>1,2</c>.</summary>
+    private string NotesNotifiedKey = null!;
+
+    /// <summary>The number of notes of the book, and the mask with all of them (note 1 is the lowest bit).</summary>
+    private const int NoteCount = 10;
+    private const int AllNotesMask = (1 << NoteCount) - 1;
+
+    /// <summary>The notes the player was told about, as a mask, read from the save once. When all of them were told, the check stops.</summary>
+    private int NotesTold;
+    private bool NotesToldLoaded;
+    private bool NotesAllTold;
+
+    /// <summary>Whether something that can unlock a note happened since the last check: a chocolate made, the book received, the ingredients of the Crown together, a new save or a reset. Only then the notes are looked at.</summary>
+    private bool NotesDirty = true;
+
+    /// <summary>Forget what was read from the save about the notes told (a new save, or the book was reset).</summary>
+    private void ResetNotesCache()
+    {
+        this.NotesTold = 0;
+        this.NotesToldLoaded = false;
+        this.NotesAllTold = false;
+        this.NotesDirty = true;
+    }
+
+    /// <summary>Tell the player, with a message, when a note they weren't told about shows in the book. The first time it only remembers the notes already there, so a save which already has notes doesn't get a message for each. The first note comes with the book, which has its own message. Once all the notes were told it does nothing, and before that it only looks at the notes still not told.</summary>
     private void CheckNewNotes()
     {
+        if (this.NotesAllTold || !this.NotesDirty)
+            return;
+
+        this.NotesDirty = false;
         if (!Game1.player.modData.ContainsKey(this.BookReceivedKey))
             return;
 
-        HashSet<int> unlocked = this.GetBookNotes().Where(note => note.Unlocked).Select(note => note.Number).ToHashSet();
-        var told = new HashSet<int>();
-        bool first = !Game1.player.modData.TryGetValue(this.NotesNotifiedKey, out string? value);
-        foreach (string part in (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        bool first = false;
+        if (!this.NotesToldLoaded)
         {
-            if (int.TryParse(part, out int number))
-                told.Add(number);
+            first = !Game1.player.modData.TryGetValue(this.NotesNotifiedKey, out string? value);
+            this.NotesTold = 0;
+            if (value != null)
+            {
+                foreach (string part in value.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (int.TryParse(part, out int number) && number >= 1 && number <= NoteCount)
+                        this.NotesTold |= 1 << (number - 1);
+                }
+            }
+            this.NotesToldLoaded = true;
+
+            if (this.NotesTold == AllNotesMask)
+            {
+                this.NotesAllTold = true;
+                return;
+            }
         }
 
-        if (!first && unlocked.Any(number => !told.Contains(number)))
+        // the chocolates are listed once, and only if a note which needs them is still not told
+        ChocolateEntry[]? entries = null;
+        int unlocked = this.NotesTold;
+        for (int number = 1; number <= NoteCount; number++)
+        {
+            int bit = 1 << (number - 1);
+            if ((unlocked & bit) == 0 && this.IsNoteUnlocked(number, ref entries))
+                unlocked |= bit;
+        }
+
+        if (unlocked == this.NotesTold && !first)
+            return;
+
+        bool announce = !first && unlocked != this.NotesTold;
+        this.NotesTold = unlocked;
+
+        var told = new System.Text.StringBuilder();
+        for (int number = 1; number <= NoteCount; number++)
+        {
+            if ((unlocked & (1 << (number - 1))) != 0)
+                told.Append(told.Length > 0 ? "," : "").Append(number);
+        }
+        Game1.player.modData[this.NotesNotifiedKey] = told.ToString();
+
+        if (announce)
             Game1.addHUDMessage(new HUDMessage(this.Helper.Translation.Get($"book.notes.notice.{Game1.random.Next(1, 5)}"), HUDMessage.newQuest_type));
 
-        if (first || unlocked.Any(number => !told.Contains(number)))
-            Game1.player.modData[this.NotesNotifiedKey] = string.Join(",", told.Union(unlocked).OrderBy(number => number));
+        if (unlocked == AllNotesMask)
+            this.NotesAllTold = true;
     }
 
     /// <summary>The key in the player's save with the day the first chocolate was made, while the book is on its way.</summary>
-    private string BookPendingKey => $"{this.ModManifest.UniqueID}/BookPendingDay";
+    private string BookPendingKey = null!;
 
     /// <summary>Put the recipe book in the backpack on the morning after the first chocolate, with the ghost's message.</summary>
     private void TryDeliverBook()
@@ -470,6 +640,7 @@ internal sealed class ModEntry : Mod
             Game1.createItemDebris(book, player.getStandingPosition(), player.FacingDirection);
 
         player.modData[this.BookReceivedKey] = "1";
+        this.NotesDirty = true;
         player.modData.Remove(this.BookPendingKey);
         Game1.drawObjectDialogue(this.Helper.Translation.Get("book.delivery", new { name = player.Name }));
         this.Monitor.Log("The recipe book was delivered.", LogLevel.Trace);
@@ -483,7 +654,7 @@ internal sealed class ModEntry : Mod
     }
 
     /// <summary>The key in the player's save which tells that the table was bought at the Traveling Cart.</summary>
-    private string TableBoughtKey => $"{this.ModManifest.UniqueID}/TableBought";
+    private string TableBoughtKey = null!;
 
     /// <summary>Whether the Traveling Cart offers the ready table: the third letter was read, and the table wasn't bought yet.</summary>
     private bool CheckShowTable(string[] query, GameStateQueryContext context)
@@ -525,11 +696,12 @@ internal sealed class ModEntry : Mod
         string madePrefix = $"{this.ModManifest.UniqueID}/Made/";
         string unlockedPrefix = $"{this.ModManifest.UniqueID}/Unlocked/";
         int cleared = 0;
-        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix) || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey || k == this.NotesNotifiedKey || k == $"{this.ModManifest.UniqueID}/CrownReady").ToList())
+        foreach (string key in Game1.player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix) || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey || k == this.NotesNotifiedKey || k == this.CrownReadyKey).ToList())
         {
             Game1.player.modData.Remove(key);
             cleared++;
         }
+        this.ResetNotesCache();
 
         // the book goes too, wherever it is in the backpack
         string bookId = $"(O){this.RecipeBookId}";
@@ -586,7 +758,7 @@ internal sealed class ModEntry : Mod
             [$"(O){this.MemoryBeginningsId}"] = "memory-of-beginnings",
             [$"(O){this.HeartJourneyId}"] = "heart-of-the-journey",
             [$"(O){this.CrownMasteryId}"] = "crown-of-mastery",
-            [$"(O){this.MoonlitCrownId}"] = "moonlit-crown"
+            [this.MoonlitCrownQualifiedId] = "moonlit-crown"
         };
         return entry.QualifiedItemId != null && chocolates.TryGetValue(entry.QualifiedItemId, out string? file) ? file : null;
     }
@@ -692,7 +864,7 @@ internal sealed class ModEntry : Mod
         }
 
         // the Moonlit Crown is always one, even from an Iridium result
-        int quantity = entry.QualifiedItemId == $"(O){this.MoonlitCrownId}" ? 1 : result.Quantity;
+        int quantity = entry.QualifiedItemId == this.MoonlitCrownQualifiedId ? 1 : result.Quantity;
         this.GiveChocolate(entry, result.Quality, quantity);
 
         // the floating truffle shows when the player closes the results
@@ -733,7 +905,7 @@ internal sealed class ModEntry : Mod
 
         ChocolateEntry[] recipes = tier == 0
             ? new[] { this.CreateCrownEntry() }
-            : this.CreateMenuEntries(revealLocked: true).Where(entry => entry.Tier == tier && entry.QualifiedItemId != null && entry.QualifiedItemId != $"(O){this.MoonlitCrownId}").ToArray();
+            : this.CreateMenuEntries(revealLocked: true).Where(entry => entry.Tier == tier && entry.QualifiedItemId != null && entry.QualifiedItemId != this.MoonlitCrownQualifiedId).ToArray();
 
         // the sum of every ingredient, with Gold quality where the recipe asks for it
         var totals = new Dictionary<(string Id, int Quality), int>();
@@ -1028,10 +1200,10 @@ internal sealed class ModEntry : Mod
     }
 
     /// <summary>The key in the player's save which tells that the player got the recipe book.</summary>
-    private string BookReceivedKey => $"{this.ModManifest.UniqueID}/BookReceived";
+    private string BookReceivedKey = null!;
 
     /// <summary>The key in the player's save with the numbers of the notes the player has seen, like <c>1,2</c>.</summary>
-    private string NotesSeenKey => $"{this.ModManifest.UniqueID}/NotesSeen";
+    private string NotesSeenKey = null!;
 
     private HashSet<int> GetSeenNotes()
     {
@@ -1047,53 +1219,76 @@ internal sealed class ModEntry : Mod
         return seen;
     }
 
-    /// <summary>Whether the player reached a note of the ghost.</summary>
-    private IEnumerable<ChocolateEntry> FillingEntries(ChocolateEntry[] entries) =>
-        entries.Where(entry => entry.Tier == 4 && entry.QualifiedItemId != null && entry.QualifiedItemId != $"(O){this.MoonlitCrownId}");
+    /// <summary>Whether the recipes of a tier were made: all of them, or at least one. Tier IV leaves out the Moonlit Crown itself (only the three fillings count).</summary>
+    private bool TierMade(ChocolateEntry[] entries, int tier, bool all)
+    {
+        bool anyMade = false;
+        foreach (ChocolateEntry entry in entries)
+        {
+            if (entry.Tier != tier)
+                continue;
+            if (tier == 4 && (entry.QualifiedItemId == null || entry.QualifiedItemId == this.MoonlitCrownQualifiedId))
+                continue;
 
-    private bool IsCrownMade(ChocolateEntry[] entries) =>
-        entries.Any(entry => entry.QualifiedItemId == $"(O){this.MoonlitCrownId}" && this.GetMadeCount(entry) > 0);
+            if (this.GetMadeCount(entry) > 0)
+                anyMade = true;
+            else if (all)
+                return false;
+        }
+        return all || anyMade;
+    }
+
+    /// <summary>The assembly of the Moonlit Crown, made once and kept, since only its ingredients and its counter are needed.</summary>
+    private ChocolateEntry? CrownEntryCache;
+    private ChocolateEntry CrownEntry => this.CrownEntryCache ??= this.CreateCrownEntry();
+
+    private bool IsCrownMade() => this.GetMadeCount(this.CrownEntry) > 0;
 
     /// <summary>Whether the player once had every ingredient of the Moonlit Crown together in the backpack (or made it). It is remembered, so spending the ingredients doesn't take it back.</summary>
-    private bool IsCrownReady(ChocolateEntry[] entries)
+    private bool IsCrownReady()
     {
-        string key = $"{this.ModManifest.UniqueID}/CrownReady";
-        if (Game1.player.modData.ContainsKey(key))
+        if (Game1.player.modData.ContainsKey(this.CrownReadyKey))
             return true;
 
-        ChocolateEntry? crown = entries.FirstOrDefault(entry => entry.QualifiedItemId == $"(O){this.MoonlitCrownId}");
-        if (crown is null || !crown.Ingredients.All(ingredient => ChocolatierMenu.CountInBackpack(ingredient) >= ingredient.Count))
-            return this.IsCrownMade(entries);
+        foreach (ChocolateIngredient ingredient in this.CrownEntry.Ingredients)
+        {
+            if (ChocolatierMenu.CountInBackpack(ingredient) < ingredient.Count)
+                return this.IsCrownMade();
+        }
 
-        Game1.player.modData[key] = "1";
+        Game1.player.modData[this.CrownReadyKey] = "1";
+        this.NotesDirty = true;
         return true;
     }
 
-    private bool IsNoteUnlocked(int number)
+    /// <summary>Whether a note was reached. The list of chocolates is made the first time a note needs it and kept in <paramref name="entries"/> for the next notes.</summary>
+    private bool IsNoteUnlocked(int number, ref ChocolateEntry[]? entries)
     {
-        ChocolateEntry[] entries = this.CreateMenuEntries(revealLocked: true);
+        if (number >= 2 && number <= 8)
+            entries ??= this.CreateMenuEntries(revealLocked: true);
+
         switch (number)
         {
             case 1: // when the book is received
                 return Game1.player.modData.ContainsKey(this.BookReceivedKey);
             case 2: // the four Tier I chocolates made
-                return entries.Where(entry => entry.Tier == 1).All(entry => this.GetMadeCount(entry) > 0);
+                return this.TierMade(entries!, 1, all: true);
             case 3: // the first Tier II chocolate made
-                return entries.Where(entry => entry.Tier == 2).Any(entry => this.GetMadeCount(entry) > 0);
+                return this.TierMade(entries!, 2, all: false);
             case 4: // the two Tier II chocolates made
-                return entries.Where(entry => entry.Tier == 2).All(entry => this.GetMadeCount(entry) > 0);
+                return this.TierMade(entries!, 2, all: true);
             case 5: // the first Tier III chocolate made
-                return entries.Where(entry => entry.Tier == 3).Any(entry => this.GetMadeCount(entry) > 0);
+                return this.TierMade(entries!, 3, all: false);
             case 6: // the two Tier III chocolates made
-                return entries.Where(entry => entry.Tier == 3).All(entry => this.GetMadeCount(entry) > 0);
+                return this.TierMade(entries!, 3, all: true);
             case 7: // the first Tier IV filling made
-                return this.FillingEntries(entries).Any(entry => this.GetMadeCount(entry) > 0);
+                return this.TierMade(entries!, 4, all: false);
             case 8: // the three Tier IV fillings made
-                return this.FillingEntries(entries).All(entry => this.GetMadeCount(entry) > 0);
+                return this.TierMade(entries!, 4, all: true);
             case 9: // everything the Moonlit Crown needs in the backpack at once, kept in the save from then on
-                return this.IsCrownReady(entries);
+                return this.IsCrownReady();
             case 10: // the Moonlit Crown made
-                return this.IsCrownMade(entries);
+                return this.IsCrownMade();
             default:
                 return false;
         }
@@ -1103,10 +1298,11 @@ internal sealed class ModEntry : Mod
     private BookNote[] GetBookNotes()
     {
         HashSet<int> seen = this.GetSeenNotes();
-        var notes = new List<BookNote>();
-        foreach (int number in new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 })
+        var notes = new List<BookNote>(NoteCount);
+        ChocolateEntry[]? entries = null;
+        for (int number = 1; number <= NoteCount; number++)
         {
-            bool unlocked = this.IsNoteUnlocked(number);
+            bool unlocked = this.IsNoteUnlocked(number, ref entries);
             notes.Add(new BookNote(number, this.Helper.Translation.Get($"note.{number}"), unlocked, unlocked && !seen.Contains(number)));
         }
         return notes.ToArray();
@@ -1134,8 +1330,8 @@ internal sealed class ModEntry : Mod
         }
 
         // the ninth note shows as soon as everything the Moonlit Crown needs is in the backpack
-        if (Context.IsWorldReady && this.IsTierUnlocked(4) && !Game1.player.modData.ContainsKey($"{this.ModManifest.UniqueID}/CrownReady"))
-            this.IsNoteUnlocked(9);
+        if (Context.IsWorldReady && this.IsTierUnlocked(4))
+            this.IsCrownReady();
 
         // the first Gem Cocoa in the backpack brings the third letter tomorrow
         string cocoaId = $"(O){this.GemCocoaId}";
@@ -1146,6 +1342,7 @@ internal sealed class ModEntry : Mod
         string bookId = $"(O){this.RecipeBookId}";
         if (e.Added.Any(item => item.QualifiedItemId == bookId))
             Game1.player.modData[this.BookReceivedKey] = "1";
+            this.NotesDirty = true;
 
         if (this.PendingHarvest is not { } pending)
             return;
@@ -1386,7 +1583,16 @@ internal sealed class ModEntry : Mod
     }
 
     /// <summary>The key which stores, in the player's save, how many times a recipe was made.</summary>
-    private string MadeKey(ChocolateEntry entry) => $"{this.ModManifest.UniqueID}/Made/{entry.QualifiedItemId}";
+    private string MadeKey(ChocolateEntry entry)
+    {
+        string id = entry.QualifiedItemId ?? "";
+        if (!this.MadeKeys.TryGetValue(id, out string? key))
+        {
+            key = $"{this.ModManifest.UniqueID}/Made/{id}";
+            this.MadeKeys[id] = key;
+        }
+        return key;
+    }
 
     /// <summary>Get how many times the player made a recipe at the table.</summary>
     private int GetMadeCount(ChocolateEntry entry)
@@ -1402,7 +1608,7 @@ internal sealed class ModEntry : Mod
     private static readonly int[] UnitsToUnlock = { 0, 0, 3, 3, 2 };
 
     /// <summary>The key which stores, in the player's save, that a tier was unlocked (the day it happened).</summary>
-    private string UnlockKey(int tier) => $"{this.ModManifest.UniqueID}/Unlocked/{tier}";
+    private string UnlockKey(int tier) => this.UnlockKeys[tier];
 
     /// <summary>Whether the player unlocked a tier of chocolates. Tier I is always unlocked.</summary>
     private bool IsTierUnlocked(int tier) => tier <= 1 || Game1.player.modData.ContainsKey(this.UnlockKey(tier));
@@ -1458,6 +1664,7 @@ internal sealed class ModEntry : Mod
     private void AddMade(ChocolateEntry entry)
     {
         Game1.player.modData[this.MadeKey(entry)] = (this.GetMadeCount(entry) + 1).ToString();
+        this.NotesDirty = true;
     }
 
     /// <summary>Add minutes to a game time such as 1850.</summary>
@@ -1471,7 +1678,7 @@ internal sealed class ModEntry : Mod
     private ChocolateEntry CreateCrownEntry()
     {
         ChocolateIngredient Gold(string id) => new(new[] { $"(O){id}" }, 1, MinGold: true, Protected: true);
-        return new ChocolateEntry($"(O){this.MoonlitCrownId}", 4, new[]
+        return new ChocolateEntry(this.MoonlitCrownQualifiedId, 4, new[]
         {
             Gold(this.MemoryBeginningsId), Gold(this.HeartJourneyId), Gold(this.CrownMasteryId),
             new ChocolateIngredient(new[] { $"(O){this.GemCocoaId}" }, 5),
