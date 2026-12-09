@@ -488,14 +488,17 @@ public class RecipeBookMenu : IClickableMenu
 
     private int NotesPageHeight => this.height - ContentOffsetY - 56;
 
-    /// <summary>Whether the notes from this index on all fit on the page.</summary>
+    /// <summary>The height kept after the last note for the dim line (the dots, or the end of the book).</summary>
+    private const int NotesFooterHeight = 40;
+
+    /// <summary>Whether the notes from this index on all fit on the page, with the dim line after the last one.</summary>
     private bool AllNotesFit(int first)
     {
         BookNote[] notes = this.UnlockedNotes();
         int used = 0;
         for (int i = first; i < notes.Length; i++)
             used += this.NoteHeight(notes[i].Text, this.NotesTextWidth);
-        return used <= this.NotesPageHeight;
+        return used + NotesFooterHeight <= this.NotesPageHeight;
     }
 
     /// <summary>The first note to show when the tab opens: the page ends with the newest note.</summary>
@@ -577,7 +580,7 @@ public class RecipeBookMenu : IClickableMenu
         }
 
         // a dim line after the newest note: dots when more notes will come, or the end of the book when every note is there
-        if (last == notes.Length - 1 && y + 40 <= bottom)
+        if (last == notes.Length - 1 && y + NotesFooterHeight <= bottom)
         {
             bool allNotes = notes.Length == this.Notes.Length;
             Utility.drawTextWithShadow(b, this.Translation.Get(allNotes ? "book.notes.end" : "book.notes.next"), Game1.smallFont, new Vector2(left, y), Color.Gray * 0.7f);

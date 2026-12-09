@@ -15,6 +15,7 @@ retesting after changes.
 | Gifts: Moonlit Crown and Midnight Heart (loved by all, Crown lines and friendship) | Not tested |
 | Stage, note and status commands (refactor of the test commands) | Not tested |
 | Message of a new note in the book (four random lines) and "The pages end here." (rewritten to use less memory, test again) | Not tested |
+| The "..." after the last note when the notes fill the page | Not tested |
 | Ghost's notes 4 to 8 in the new order and with the new texts | Not tested |
 | Minigame songs of Tier IV | Passed |
 | Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
@@ -735,6 +736,7 @@ Place a table. Use `moonlit_stage_table_bought`, unlock Tier IV and make each fi
 | Load a save which already had notes before this version | No message for the notes already there. Only the next new one gives it. |
 | Get the book (the first note) | Only the message of the book itself shows, not this one. |
 | Use `moonlit_stage_table_bought` and go through the notes again | The messages come again. |
+| Open the Ghost's Notes tab when the notes reached fill the page (for instance with `moonlit_note4_tier2_made`) | The dim "..." shows under the last note, and it is never cut off or hidden by the notes. If a note doesn't fit with it, the tab scrolls one note and the up arrow shows. |
 | Open the book on the Ghost's Notes tab with the 10 notes there | After the note 10, a dim "The pages end here." shows instead of "...". With fewer than 10 notes the dim "..." still shows. |
 | Reach all 10 notes, then keep playing, and `moonlit_stage_table_bought` and go on from the start | After the note 10 no more messages come. After the reset the book and its messages start again as new, with no message for the notes the save already had. |
 | Look at the item | Name "Moonlit Crown", the crown icon, description "A crown of dark chocolate with a gem for what was remembered, what was felt and what was learned. A gift that will mean a great deal to whoever receives it.", it sells for 12000g. |
