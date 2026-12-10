@@ -248,18 +248,20 @@ internal sealed partial class ModEntry
         string unlockedPrefix = $"{modId}/Unlocked/";
         foreach (string key in player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix)
             || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey || k == this.NotesNotifiedKey
-            || k == this.CrownReadyKey || k == this.CrownGivenKey || k == this.TableBoughtKey).ToList())
+            || k == this.CrownReadyKey || k == this.CrownGivenKey || k == this.TableBoughtKey
+            || k == this.FestivalYearKey || k == this.FestivalDayKey || k == this.FestivalMetKey).ToList())
         {
             player.modData.Remove(key);
         }
 
         // clear: the letters of the mod, wherever they are, and the recipes the letters and the cart give
-        foreach (string letter in new[] { this.InvitationLetterId, this.RoasterLetterId, this.WorkshopLetterId })
+        foreach (string letter in new[] { this.InvitationLetterId, this.RoasterLetterId, this.WorkshopLetterId, this.LightsLetterId })
         {
             player.mailReceived.Remove(letter);
             while (player.mailForTomorrow.Remove(letter)) { }
             while (player.mailbox.Remove(letter)) { }
         }
+        this.OnDayEndingFestival();
         player.craftingRecipes.Remove(this.SpiritRoasterId);
         player.craftingRecipes.Remove(this.ChocolatierTableId);
 
@@ -430,6 +432,7 @@ internal sealed partial class ModEntry
         }
         text.AppendLine($"Notes: reached {(reached.Length > 0 ? reached.ToString() : "none")}, told {told ?? "none"}, seen {seen ?? "none"}.");
         text.AppendLine($"Moonlit Crown: ingredients together {player.modData.ContainsKey(this.CrownReadyKey)}, made {this.IsCrownMade()}, given as a gift {player.modData.ContainsKey(this.CrownGivenKey)}.");
+        text.AppendLine($"Festival: {this.FestivalState()}");
         this.Monitor.Log(text.ToString().TrimEnd(), LogLevel.Info);
 
         this.LogTierProgress();

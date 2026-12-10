@@ -18,7 +18,7 @@ retesting after changes.
 | Gifts: loved chocolates and own lines of Robin, Demetrius, Caroline, Pierre, Lewis and Marnie | Passed |
 | Gifts: loved chocolates and own lines of Jodi, Kent, Gus, Pam, George and Evelyn | Passed |
 | Gifts: loved chocolates and own lines of Clint, Linus, Willy, Sandy, Leo and Krobus | Passed |
-| Gifts: loved chocolates and own lines of Dwarf, Wizard, Jas and Vincent | Not tested |
+| Gifts: loved chocolates and own lines of Dwarf, Wizard, Jas and Vincent | Passed |
 | Stage, note and status commands (refactor of the test commands) | Passed (end to end, on a new save) |
 | Message of a new note in the book (four random lines) and "The pages end here." (rewritten to use less memory) | Passed |
 | The "..." after the last note when the notes fill the page | Passed |
@@ -31,6 +31,7 @@ retesting after changes.
 | Letter stationery, text and title, delivered with the console command | Passed |
 | Letter after harvesting a Sweet Gem Berry | Passed |
 | Smaller stationery texture (320x204) | Passed |
+| The Dance of the Moonlight Jellies (letter, Midnight Heart spent, +40 friendship per villager) | Not tested |
 | Garden pot harvest | Not tested |
 | Berries which must not send the letter (bought, received, from a chest) | Passed |
 | Gem Cocoa item | Passed |
@@ -111,6 +112,7 @@ in the final versions too, to help test future updates. The stage and note comma
 | `player_add (O)br93.MoonlitConfections_RecipeBook` | Gives a Moonlit Recipe Book. |
 | `moonlit_ghost` | Makes a gentle ghost appear two tiles in front of you. You can say which material it leaves (`moonlit_ghost twilight`, `moonlit_ghost eclipse` or `moonlit_ghost memory`). Without it, the material is the one of the Mines floor you are on (Twilight Spark if you are not in the Mines). It's the mod's own test command. |
 | `moonlit_ghost_floors` | Shows the Mines floor of the gentle ghost of each of the three areas today, whether you reached the area and whether the ghost is waiting, collected or lost. `moonlit_ghost_floors reset` makes today's ghosts wait again. It's the mod's own test command. |
+| `moonlit_festival` | Puts the ghost's letter *Lights on the Water* in the mailbox and turns the festival bonus on, here and now, without spending a Midnight Heart. It's the mod's own test command. |
 | `moonlit_status` | Shows the stage the save is in, the list of stages, the letters, recipes, book, the counters of every chocolate, the notes reached, told and seen, the Moonlit Crown, and for Tier II, III and IV whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It's the mod's own test command. |
 | `moonlit_minigame <song>` | Opens the rhythm minigame of a song, without the table, as practice (no cost and no reward). At the end the console shows the Perfect, Good and Miss counts, the score, the quality and the quantity. Songs: `moonlit-bar`, `phantom-truffle`, `honey-wisp`, `midnight-heart`, `autumn-ember`, `dawn-mocha`, `starlit-praline`, `ancient-reverie`, `memory-of-beginnings`, `heart-of-the-journey`, `crown-of-mastery` and `moonlit-crown`. With a wrong name, it lists the valid ones. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
@@ -866,6 +868,44 @@ Use `player_add name br93.MoonlitConfections_<Chocolate>` (for example `MoonlitB
 | Check the Social tab of each villager after the gift | Write down whether the chocolate appears among the loved gifts, because it may not show until the game records it. |
 | Give a Crown or a Midnight Heart to each villager of the group | They still love them, with the usual lines. |
 | Check a villager outside the group, such as Sam, with Moonlit Bar | A normal "liked" reaction (artisan goods), as before. |
+
+## The Dance of the Moonlight Jellies
+
+The letter *Lights on the Water* arrives on the morning of the 28th of summer (once per save, only with the recipe
+book). Entering the festival with a Midnight Heart spends it and turns on a bonus of +40 friendship from each
+villager who talks to you, once each. Useful commands: `moonlit_status` (the last line, "Festival", shows the letter,
+the year the heart was spent and the bonus), `moonlit_stage_tier1_done` (gives the recipe book),
+`player_add (O)br93.MoonlitConfections_MidnightHeart`, `world_setday 27` / `world_setday 28` with the season in
+summer (`world_setseason summer`), `debug wtc <Name>`.
+
+| What to do | What should happen |
+|---|---|
+| Run `moonlit_festival` | The letter is in the mailbox. `moonlit_status` says bonus "on" |
+| Read the letter | Stationery and text as approved, title "Lights on the Water", signed "A friend who still remembers the taste" |
+| With the recipe book, on summer 27, sleep | On the morning of the 28th the letter is in the mailbox |
+| Without the recipe book, the same | No letter |
+| Read the letter, then repeat summer 27 in another year | No second letter |
+| On summer 28, with a Midnight Heart, enter the festival | The heart leaves the backpack, a soft sound, and the message "The Midnight Heart glows, then fades into the lights..." |
+| With a Midnight Heart of Gold or Iridium quality | It is taken too |
+| Enter without a Midnight Heart | Nothing is taken, no message, the festival is as in the game |
+| Talk to a villager of the festival after the heart was spent | Friendship goes up by the game's value plus 40, and a heart emote shows. Check with `moonlit_status` or the social tab |
+| Talk to the same villager again | No second bonus |
+| Give a gift to a villager | Friendship is the usual one, with no bonus (gifts are not part of it) |
+| Sleep and wait for the next summer 28 | The bonus is off on the days in between. The next year the heart can be spent again |
+| Save and reload on the festival day after the heart was spent | The bonus remains on and the villagers who gave it don't give it again |
+
+**Checked in sources (not yet in the game):**
+
+- Talking in a festival gives the usual +20 friendship, as on any other day (Stardew Valley Wiki, "Festivals" and
+  "Friendship"). In the game code of version 1.5.6 (decompiled copy on GitHub, the 1.6.15 code was not read), the
+  festival conversation grants that friendship and then opens the dialogue with the villager as speaker, which is what
+  the mod looks at. So the +40 adds to the +20.
+
+**To verify in the game:**
+
+- Whether the bonus is given at the moment the dialogue opens, and for every villager who talks (the game only opens
+  a conversation for villagers with something to say in the festival).
+- Whether the heart is spent right when you enter the festival, and not before or after the fade.
 
 ## Minigame songs of Tier IV
 

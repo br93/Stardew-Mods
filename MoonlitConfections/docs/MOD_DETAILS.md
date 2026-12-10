@@ -17,9 +17,9 @@ only in the last section, "Planned". Numbers are the ones in the code. In-game t
 
 **How the file is organized.**
 - Section 1 is the map: the whole chain split into **13 stages (0 to 12)**, and the ten notes of the book.
-- Sections 2 to 10 explain each part of the chain in detail (letters, items, table, cart, chocolates, minigame, book,
-  hunt, gifts). Each stage of section 1 points to the section where it is explained.
-- Section 11 lists what the mod keeps in the save, and section 12 what is still to come.
+- Sections 2 to 11 explain each part of the chain in detail (letters, items, table, cart, chocolates, minigame, book,
+  hunt, gifts, festival). Each stage of section 1 points to the section where it is explained.
+- Section 12 lists what the mod keeps in the save, and section 13 what is still to come.
 
 **Stages and test commands.** The stages are the same ones as the stage commands of [`TESTING.md`](TESTING.md)
 (`moonlit_stage_...`), which take a save to the end of a stage, and `moonlit_status` shows which one a save is in.
@@ -37,8 +37,9 @@ The notes have their own commands (`moonlit_note..._...`).
 8. [Moonlit Recipe Book and the Ghost's Notes](#8-moonlit-recipe-book-and-the-ghosts-notes)
 9. [Hunt materials and the gentle ghosts](#9-hunt-materials-and-the-gentle-ghosts)
 10. [Gifts](#10-gifts)
-11. [What the mod keeps in the save](#11-what-the-mod-keeps-in-the-save)
-12. [Planned](#12-planned)
+11. [The Dance of the Moonlight Jellies](#11-the-dance-of-the-moonlight-jellies)
+12. [What the mod keeps in the save](#12-what-the-mod-keeps-in-the-save)
+13. [Planned](#13-planned)
 
 ## 1. The path through the mod
 
@@ -196,7 +197,7 @@ The ending (planned) is where he gets his answer, and where the sea and the Beac
 
 ## 2. Letters
 
-All three come on the same night-toned stationery, once each, with the sender signed as "A friend who still
+All four come on the same night-toned stationery, once each, with the sender signed as "A friend who still
 remembers the taste".
 
 | Letter | Title | When it arrives | What it does |
@@ -204,6 +205,7 @@ remembers the taste".
 | 1 | A Sweet Invitation | The morning after your first Sweet Gem Berry harvest after installing the mod | Introduces the ghost's offer. Gives nothing |
 | 2 | A Question of Warmth | The morning after you read letter 1 (or the next morning, if you had read it before updating the mod) | Teaches the Spirit Roaster recipe |
 | 3 | A Proper Workshop | The morning after the first Gem Cocoa reaches your backpack, once letter 2 was read | Tells you to seek the pig in the fez and spectacles (the Traveling Cart). Gives nothing |
+| 4 | Lights on the Water | The morning of the 28th of summer, once per save, if you have the recipe book | Asks you to take a Midnight Heart to the festival and to talk to everyone. See section 11. Gives nothing |
 
 **What counts as a harvest for letter 1.** Only your own harvests of a Sweet Gem Berry from a crop you planted, on
 the farm or in other places where you can plant. A berry you bought, received, took from a chest, or already had
@@ -545,7 +547,30 @@ without touching it, that ghost is lost until the next day. Once you touch it, i
   is liked. The exceptions are Sebastian, Jas and Vincent, who hate artisan goods in the game: they hate the
   chocolates they don't love, and that was kept on purpose. All 22 villagers who take gifts are in the table above.
 
-## 11. What the mod keeps in the save
+## 11. The Dance of the Moonlight Jellies
+
+The 28th of summer is the night of the lights on the water. In the story, it is the night the ghost remembers best:
+the one in which he set out to say what he never said (notes 3 and 8). The mod uses it to let the player do what he
+could not: carry a Midnight Heart, "made to be given", into the lights and talk to everyone.
+
+It is not a stage of the path. It is an optional moment which comes back every year, and it doesn't block anything,
+including the Moonlit Crown.
+
+- **The letter.** Letter 4 (Lights on the Water) arrives on the morning of the 28th of summer, once per save, and
+  only if you have the recipe book by the night of the 27th. A player who gets the book later waits for the next
+  summer.
+- **Entering the festival with a Midnight Heart.** If you enter the festival with a Midnight Heart in the backpack
+  (any quality), it is spent, a soft sound plays, and a message in the corner says that every word shared tonight will
+  bring you closer. Once per year: if you spent it that summer, no other one is taken.
+- **The bonus.** Until the end of that day, each villager who talks to you in a dialogue gives **40 more friendship
+  points**, once per villager, on top of what the game gives. Gifts don't count, because the game doesn't allow gifts in
+  events.
+- **Without a Midnight Heart,** the festival is as it is in the game.
+- **How it is checked.** Only with events. The mod waits for the festival only on the 28th of summer, and checks twice
+  a second at most until the heart is spent. After that, it only looks at the dialogues which open, and only until the
+  end of the day.
+
+## 12. What the mod keeps in the save
 
 All in the save of the player (`modData`), under the key prefix `br93.MoonlitConfections/`. There are no settings
 files.
@@ -559,21 +584,16 @@ files.
 | `TableBought` | The ready table was bought at the cart |
 | `CrownReady` | The ingredients of the Moonlit Crown were once all in the backpack |
 | `CrownGiven` | A Moonlit Crown was given to a villager |
+| `FestivalYear`, `FestivalDay`, `FestivalMet` | The year the Midnight Heart was spent at the festival, the day the bonus is on, and the villagers who gave it |
 | `GhostToday/<area>` | What happened today to the gentle ghost of an area (waiting, collected or lost) |
 | `Bind/<lane>/Key`, `Bind/<lane>/Pad` | The keys and pad buttons chosen in the minigame |
 
 The letters read, and the recipes learned, are kept by the game itself (the mail received and the crafting recipes).
 
-## 12. Planned
+## 13. Planned
 
 Not in the mod yet. They are approved or being thought out, and come one feature at a time.
 
-- **The Dance of the Moonlight Jellies.** On the morning of the 28th of summer, once per save and only if you have the
-  recipe book, a letter from the ghost asks you to bring a Midnight Heart to the lights on the beach. When you enter
-  the festival with one in your backpack (any quality), it is spent and a message says that every conversation
-  brings you closer. During that festival, each villager you talk to gives 40 more friendship points, once per
-  villager. Without a Midnight Heart, the festival stays as it is in the game. A console command, `moonlit_festival`,
-  will put the letter in the mailbox and turn the bonus on anywhere, to test.
 - **The final event.** Built last. After you give the Moonlit Crown to a villager, the next morning you wake up to a
   scene on the east side of the Beach. The ghost is revealed to be the Old Mariner, the ghost who sometimes visits the
   Beach in the rain. He tells you who he is and closes his story. The scene is the same for every villager, and

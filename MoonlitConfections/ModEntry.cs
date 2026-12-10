@@ -203,6 +203,7 @@ internal sealed partial class ModEntry : Mod
         this.InvitationLetterId = $"{modId}_Invitation";
         this.RoasterLetterId = $"{modId}_RoasterLetter";
         this.WorkshopLetterId = $"{modId}_WorkshopLetter";
+        this.InitFestival(modId);
 
         this.ShowTableQuery = $"{modId}_ShowTable";
         this.ShowTableRecipeQuery = $"{modId}_ShowTableRecipe";
@@ -219,6 +220,7 @@ internal sealed partial class ModEntry : Mod
         }
         helper.ConsoleCommands.Add("moonlit_give_crown", "Adds to your backpack every ingredient to make the Moonlit Crown once, with the fillings in Gold quality. It's the mod's own test command.", (command, args) => this.OnGiveCommand(0));
         this.RegisterTestCommands(helper);
+        helper.ConsoleCommands.Add("moonlit_festival", "Puts the ghost's letter for the Dance of the Moonlight Jellies in the mailbox and turns on the festival friendship bonus today (40 points from each villager who talks to you, once each), without spending a Midnight Heart. It's the mod's own test command.", this.OnFestivalCommand);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -227,6 +229,7 @@ internal sealed partial class ModEntry : Mod
         helper.Events.GameLoop.SaveLoaded += this.OnSaveLoaded;
         helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
         helper.Events.GameLoop.DayEnding += this.OnDayEnding;
+        helper.Events.GameLoop.DayStarted += (_, _) => this.OnDayStartedFestival();
         helper.Events.Display.MenuChanged += this.OnMenuChanged;
         helper.Events.Display.RenderedWorld += this.OnRenderedWorld;
         helper.Events.Player.Warped += this.OnWarped;
@@ -421,6 +424,8 @@ internal sealed partial class ModEntry : Mod
                 // %item craftingRecipe attaches the recipe, which the player learns when closing the letter
                 mail[this.WorkshopLetterId] = $"{style}{this.Helper.Translation.Get("mail.workshop.text")}[#]{this.Helper.Translation.Get("mail.workshop.title")}";
 
+                mail[this.LightsLetterId] = $"{style}{this.Helper.Translation.Get("mail.lights.text")}[#]{this.Helper.Translation.Get("mail.lights.title")}";
+
                 mail[this.RoasterLetterId] = $"{style}{this.Helper.Translation.Get("mail.roaster.text")}%item craftingRecipe {this.SpiritRoasterId} %%[#]{this.Helper.Translation.Get("mail.roaster.title")}";
             });
         }
@@ -434,6 +439,10 @@ internal sealed partial class ModEntry : Mod
         Farmer player = Game1.player;
         if (player.mailReceived.Contains(this.InvitationLetterId) && !player.hasOrWillReceiveMail(this.RoasterLetterId))
             player.mailForTomorrow.Add(this.RoasterLetterId);
+
+        // the ghost's letter for the festival arrives on the morning of the 28th of summer
+        this.ScheduleLightsLetter();
+        this.OnDayEndingFestival();
 
         // the third letter also covers a player who got Gem Cocoa before reading the second letter
         if (player.Items.Any(item => item?.QualifiedItemId == $"(O){this.GemCocoaId}"))
@@ -450,6 +459,9 @@ internal sealed partial class ModEntry : Mod
         this.ResetNotesCache();
         this.CrownGivenKnown = false;
         this.HeldCrownLastTick = false;
+        this.FestivalWatch = false;
+        this.FestivalBonusOn = false;
+        this.FestivalMet.Clear();
     }
 
     /// <summary>Hide the floating truffle of the table a moment after a chocolate was made.</summary>
@@ -466,6 +478,8 @@ internal sealed partial class ModEntry : Mod
         }
 
         this.CheckCrownGift();
+        if (this.FestivalWatch)
+            this.CheckFestivalEntry();
 
         if (!Context.IsWorldReady || !Context.IsPlayerFree)
             return;
@@ -1032,6 +1046,9 @@ internal sealed partial class ModEntry : Mod
     /// <summary>Give the background music back when the minigame closes, however it closed.</summary>
     private void OnMenuChanged(object? sender, MenuChangedEventArgs e)
     {
+        if (this.FestivalBonusOn)
+            this.CheckFestivalConversation(e.NewMenu);
+
         if (e.OldMenu is MinigameMenu && e.NewMenu is not MinigameMenu)
         {
             MinigameMenu.RestoreMusicVolume();
