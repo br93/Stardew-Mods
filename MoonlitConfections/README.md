@@ -7,6 +7,8 @@ Haunted Chocolatier, with its own names, art, music and story.
 The ghost has something unfinished, and he only tells it little by little, through his letters and a recipe book. The
 mod is still being built, so the story isn't finished yet.
 
+![Moonlit Confections](docs/images/banner.png)
+
 ## What you need
 
 - Stardew Valley 1.6 on Linux.
@@ -28,6 +30,22 @@ game through SMAPI as usual.
 
 Start a new save, or use a save from a point where you haven't harvested a Sweet Gem Berry yet. Back up your saves
 before installing, and remove the `MoonlitConfections` folder from `Mods` to uninstall.
+
+## In the game
+
+> 📷 **Screenshot:** the Chocolatier Table menu, with the Tier I recipes and the buttons. `docs/screenshots/table-menu.png`
+
+> 📷 **Screenshot:** the start of the rhythm minigame. `docs/screenshots/minigame-start.png`
+
+> 📷 **Screenshot:** the rhythm minigame during a song. `docs/screenshots/minigame-playing.png`
+
+> 📷 **Screenshot:** the Moonlit Recipe Book open on a Tier I recipe. `docs/screenshots/recipe-book.png`
+
+> 📷 **Screenshot:** the Spirit Roaster working, next to Sweet Gem Berries or Gem Cocoa. `docs/screenshots/roaster.png`
+
+> 📷 **Screenshot:** a gentle ghost floating in the Mines. `docs/screenshots/gentle-ghost.png`
+
+> 📷 **Screenshot:** the chocolates in the toolbar. `docs/screenshots/chocolates.png`
 
 ## Where to read more
 
