@@ -362,4 +362,4 @@ if [[ -e "$installed/preview" ]]; then
 fi
 
 info "Build finished and the expected files are in: $installed"
-info "This doesn't show that the mod works. Start the game with SMAPI and follow TESTING.md."
+info "This doesn't show that the mod works. Start the game with SMAPI and follow docs/TESTING.md."

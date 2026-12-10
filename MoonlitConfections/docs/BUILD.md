@@ -1,6 +1,6 @@
 # Building and installing Moonlit Confections
 
-The mod is built from source with `build.sh`, which is meant for Linux. For what the mod is, see `README.md`.
+The mod is built from source with `build.sh`, which is meant for Linux. For what the mod is, see the [README](../README.md).
 
 ## Requirements
 
@@ -21,7 +21,7 @@ Content Patcher isn't required.
 
 ## Build and install
 
-In this folder, in a terminal:
+In the root folder of the repository (where `build.sh` is), in a terminal:
 
 ```sh
 bash build.sh
@@ -63,4 +63,4 @@ so its extra code checks aren't expected to run. The mod built and loaded with t
 If the build fails, the full output is in `build.log`. It may contain paths with your user name, so review it
 before sharing it.
 
-After installing, start the game through SMAPI, check the SMAPI log for errors, and follow `TESTING.md`.
+After installing, start the game through SMAPI, check the SMAPI log for errors, and follow [`TESTING.md`](TESTING.md).

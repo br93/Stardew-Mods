@@ -1,7 +1,7 @@
 # Moonlit Confections: details of the mod
 
 > **Spoilers.** This file describes everything the mod does, including the parts the player is meant to discover.
-> If you only want to know what the mod is and how to install it, read `README.md`.
+> If you only want to know what the mod is and how to install it, read the [README](../README.md).
 
 ## Introduction
 
@@ -21,7 +21,7 @@ only in the last section, "Planned". Numbers are the ones in the code. In-game t
   hunt, gifts). Each stage of section 1 points to the section where it is explained.
 - Section 11 lists what the mod keeps in the save, and section 12 what is still to come.
 
-**Stages and test commands.** The stages are the same ones as the stage commands of `TESTING.md`
+**Stages and test commands.** The stages are the same ones as the stage commands of [`TESTING.md`](TESTING.md)
 (`moonlit_stage_...`), which take a save to the end of a stage, and `moonlit_status` shows which one a save is in.
 The notes have their own commands (`moonlit_note..._...`).
 
@@ -64,7 +64,7 @@ story closes on the Beach.
 ### The stages at a glance
 
 A stage is done when its last thing happened. A save is "in" the last stage it completed. The commands are the stage
-commands of `TESTING.md`: each one takes a save to the end of that stage.
+commands of [`TESTING.md`](TESTING.md): each one takes a save to the end of that stage.
 
 | Stage | Name | Command | Section |
 |---|---|---|---|
@@ -286,6 +286,7 @@ Each is sold once. Someone who buys the recipe and crafts the table keeps seeing
 
 ## 6. The chocolates
 
+
 Twelve chocolates, in four tiers. The effects are what they give when eaten (energy and health restored, and the buff
 for the number of real minutes shown). Buffs are in real minutes.
 
@@ -328,6 +329,7 @@ Only from the minigame. A component marked "protected" comes back if the song fa
 
 ### Tier IV: the Moonlit Crown
 
+
 - **Assembly.** It shows in place of the fourth "?" of Tier IV once you made each of the three fillings once. It takes
   5 Gem Cocoa, the three fillings (Memory of Beginnings, Heart of the Journey and Crown of Mastery, each of Gold
   quality or better) and 2 Memory Embers.
@@ -349,6 +351,7 @@ made."
 Opened by the Make and Practice buttons of the table, and by the test command `moonlit_minigame`.
 
 ### How it plays
+
 
 - **Start.** An instructions screen, with the buttons "Start" and "Change keys" (the D-pad, the mouse and Tab or Y
   select them). After Start there is a 3 second countdown, and then the music. Once it plays there is no pause and no
@@ -423,6 +426,7 @@ minigame closes. The songs are played from the disk, so they don't use memory.
 
 ### The book
 
+
 - **How you get it.** The first time you make a chocolate at the table, a message tells you about a warm shiver and
   says a good night's sleep might help. The next morning, once nothing else is on the screen, the book is in your
   backpack, and a message says the ghost left it by your pillow. If the backpack is full, it drops at your feet. It
@@ -437,6 +441,7 @@ minigame closes. The songs are played from the disk, so they don't use memory.
   "?". It works with mouse, keyboard and gamepad (the shoulder buttons change tab).
 
 ### The notes
+
 
 The last tab has the ghost's notes: short thoughts in his own words, which he writes as you progress. Ten notes:
 

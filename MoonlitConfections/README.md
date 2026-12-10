@@ -25,7 +25,7 @@ for you, and asks before every important step:
 bash build.sh
 ```
 
-`BUILD.md` explains what the script does, its options and what to do if the build fails. After installing, start the
+[`docs/BUILD.md`](docs/BUILD.md) explains what the script does, its options and what to do if the build fails. After installing, start the
 game through SMAPI as usual.
 
 Start a new save, or use a save from a point where you haven't harvested a Sweet Gem Berry yet. Back up your saves
@@ -51,9 +51,9 @@ before installing, and remove the `MoonlitConfections` folder from `Mods` to uni
 
 | File | What it is |
 |---|---|
-| `BUILD.md` | How to build and install the mod |
-| `TESTING.md` | What was tested, the console commands for testing and the test steps |
-| `MOD_DETAILS.md` | Every detail of the mod. **Contains spoilers** |
+| [`docs/BUILD.md`](docs/BUILD.md) | How to build and install the mod |
+| [`docs/TESTING.md`](docs/TESTING.md) | What was tested, the console commands for testing and the test steps |
+| [`docs/MOD_DETAILS.md`](docs/MOD_DETAILS.md) | Every detail of the mod. **Contains spoilers** |
 
 ## Known limitations
 
