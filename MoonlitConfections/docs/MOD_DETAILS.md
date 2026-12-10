@@ -518,6 +518,12 @@ without touching it, that ghost is lost until the next day. Once you touch it, i
   | Elliott | Memory of Beginnings, Ancient Reverie |
   | Harvey | Dawn Mocha, Moonlit Bar |
   | Sam | Phantom Truffle, Honey Wisp |
+  | Robin | Crown of Mastery, Autumn Ember |
+  | Demetrius | Starlit Praline, Ancient Reverie |
+  | Caroline | Moonlit Bar, Honey Wisp |
+  | Pierre | Heart of the Journey, Phantom Truffle |
+  | Lewis | Memory of Beginnings, Ancient Reverie |
+  | Marnie | Dawn Mocha, Autumn Ember |
 
 - **The other chocolates.** The game already makes artisan goods a liked gift for villagers, so every other chocolate
   is liked, except by those who dislike or hate artisan goods. Sebastian hates artisan goods in the game, so he hates
@@ -546,8 +552,9 @@ The letters read, and the recipes learned, are kept by the game itself (the mail
 
 Not in the mod yet. They are approved or being thought out, and come one feature at a time.
 
-- **Chocolate tastes of the other villagers.** Which chocolates each loves, with own lines. The first two groups (Abigail,
-  Sebastian, Haley, Emily, Penny and Leah, then Maru, Alex, Shane, Elliott, Harvey and Sam) are done. The rest come in groups of about six, each approved before it
+- **Chocolate tastes of the other villagers.** Which chocolates each loves, with own lines. The first three groups (Abigail,
+  Sebastian, Haley, Emily, Penny and Leah; Maru, Alex, Shane, Elliott, Harvey and Sam; Robin, Demetrius, Caroline,
+  Pierre, Lewis and Marnie) are done. Jas and Vincent, who hate artisan goods in the game, come in the last group. The rest come in groups of about six, each approved before it
   enters the mod.
 - **The Dance of the Moonlight Jellies.** On the morning of the 28th of summer, once per save and only if you have the
   recipe book, a letter from the ghost asks you to bring a Midnight Heart to the lights on the beach. When you enter
