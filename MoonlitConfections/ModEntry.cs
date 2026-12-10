@@ -501,7 +501,13 @@ internal sealed partial class ModEntry : Mod
         ["Haley"] = new[] { "honey-wisp", "starlit-praline" },
         ["Emily"] = new[] { "dawn-mocha", "heart-of-the-journey" },
         ["Penny"] = new[] { "autumn-ember", "moonlit-bar" },
-        ["Leah"] = new[] { "crown-of-mastery", "honey-wisp" }
+        ["Leah"] = new[] { "crown-of-mastery", "honey-wisp" },
+        ["Maru"] = new[] { "starlit-praline", "crown-of-mastery" },
+        ["Alex"] = new[] { "dawn-mocha", "heart-of-the-journey" },
+        ["Shane"] = new[] { "phantom-truffle", "autumn-ember" },
+        ["Elliott"] = new[] { "memory-of-beginnings", "ancient-reverie" },
+        ["Harvey"] = new[] { "dawn-mocha", "moonlit-bar" },
+        ["Sam"] = new[] { "phantom-truffle", "honey-wisp" }
     };
 
     private static string[] LovedChocolates(string npc) => OwnLoves.TryGetValue(npc, out string[]? list) ? list : Array.Empty<string>();
