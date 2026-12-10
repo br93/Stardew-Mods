@@ -25,7 +25,9 @@ internal sealed partial class ModEntry
         ("moonlit_stage_tier3_done", "Tier III made (Tier IV unlocked)"),
         ("moonlit_stage_fillings_done", "Tier IV fillings made"),
         ("moonlit_stage_crown_made", "Moonlit Crown made"),
-        ("moonlit_stage_crown_gifted", "Moonlit Crown given as a gift")
+        ("moonlit_stage_crown_gifted", "Moonlit Crown given as a gift (the ending letter arrives tomorrow)"),
+        ("moonlit_stage_ending_letter", "Ending letter read (the scene waits on the Beach)"),
+        ("moonlit_stage_ending_seen", "Ending scene seen (note 11)")
     };
 
     /// <summary>The commands which take the save to the moment each note of the book is reached (note 1 is the first).</summary>
@@ -40,7 +42,8 @@ internal sealed partial class ModEntry
         ("moonlit_note7_first_filling", "the first Tier IV filling is made"),
         ("moonlit_note8_fillings_made", "the three Tier IV fillings are made"),
         ("moonlit_note9_crown_ingredients", "everything the Moonlit Crown needs is in the backpack"),
-        ("moonlit_note10_crown_made", "the Moonlit Crown is made")
+        ("moonlit_note10_crown_made", "the Moonlit Crown is made"),
+        ("moonlit_note11_ending", "the final scene is seen")
     };
 
     /// <summary>The recipes which have a counter, in order: the four of Tier I (0 to 3), the two of Tier II (4 and 5), the two of Tier III (6 and 7), the three fillings of Tier IV (8 to 10) and the Moonlit Crown (11).</summary>
@@ -59,6 +62,9 @@ internal sealed partial class ModEntry
         public bool BookReceived;
         public bool CrownReady;
         public bool CrownGiven;
+        public bool EndingLetterScheduled;
+        public bool EndingLetterRead;
+        public bool EndingDone;
 
         /// <summary>The highest tier unlocked (1 means only Tier I).</summary>
         public int UnlockedUpTo = 1;
@@ -124,7 +130,17 @@ internal sealed partial class ModEntry
             p.CrownReady = true;
         }
         if (stage >= 12)
+        {
             p.CrownGiven = true;
+            p.EndingLetterScheduled = true;
+        }
+        if (stage >= 13)
+        {
+            p.EndingLetterScheduled = false;
+            p.EndingLetterRead = true;
+        }
+        if (stage >= 14)
+            p.EndingDone = true;
         return p;
     }
 
@@ -163,6 +179,12 @@ internal sealed partial class ModEntry
             p.CrownReady = true;
         if (note >= 10)
             p.Made[11] = 1;
+        if (note >= 11)
+        {
+            p.CrownGiven = true;
+            p.EndingLetterRead = true;
+            p.EndingDone = true;
+        }
         return p;
     }
 
@@ -220,7 +242,7 @@ internal sealed partial class ModEntry
 
         this.ApplyProgress(ProgressOfStage(stage), notesBefore: null);
 
-        string hint = stage is 1 or 2 or 4 ? " Sleep to get the letter." : "";
+        string hint = stage is 1 or 2 or 4 or 12 ? " Sleep to get the letter." : stage == 13 ? " Go to the Beach to see the scene." : "";
         this.Monitor.Log($"Stage {stage} is done: {StageList[stage].Name}.{hint}", LogLevel.Info);
     }
 
@@ -249,19 +271,23 @@ internal sealed partial class ModEntry
         foreach (string key in player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix)
             || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey || k == this.NotesNotifiedKey
             || k == this.CrownReadyKey || k == this.CrownGivenKey || k == this.TableBoughtKey
-            || k == this.FestivalYearKey || k == this.FestivalDayKey || k == this.FestivalMetKey).ToList())
+            || k == this.EndingDoneKey || k == this.FestivalYearKey || k == this.FestivalDayKey || k == this.FestivalMetKey).ToList())
         {
             player.modData.Remove(key);
         }
 
         // clear: the letters of the mod, wherever they are, and the recipes the letters and the cart give
-        foreach (string letter in new[] { this.InvitationLetterId, this.RoasterLetterId, this.WorkshopLetterId, this.LightsLetterId })
+        foreach (string letter in new[] { this.InvitationLetterId, this.RoasterLetterId, this.WorkshopLetterId, this.LightsLetterId, this.EndingLetterId })
         {
             player.mailReceived.Remove(letter);
             while (player.mailForTomorrow.Remove(letter)) { }
             while (player.mailbox.Remove(letter)) { }
         }
         this.OnDayEndingFestival();
+        this.EndingWatch = false;
+        this.EndingPlaying = false;
+        player.eventsSeen.Remove(this.EndingEventId);
+        player.achievements.Remove(NewTomorrowAchievementId);
         player.craftingRecipes.Remove(this.SpiritRoasterId);
         player.craftingRecipes.Remove(this.ChocolatierTableId);
 
@@ -291,6 +317,10 @@ internal sealed partial class ModEntry
             player.mailReceived.Add(this.WorkshopLetterId);
         if (p.WorkshopScheduled)
             player.mailForTomorrow.Add(this.WorkshopLetterId);
+        if (p.EndingLetterRead)
+            player.mailReceived.Add(this.EndingLetterId);
+        if (p.EndingLetterScheduled)
+            player.mailForTomorrow.Add(this.EndingLetterId);
 
         // the table
         if (p.TableBought)
@@ -313,6 +343,11 @@ internal sealed partial class ModEntry
             player.modData[this.CrownReadyKey] = "1";
         if (p.CrownGiven)
             player.modData[this.CrownGivenKey] = "true";
+        if (p.EndingDone)
+        {
+            player.modData[this.EndingDoneKey] = "1";
+            player.eventsSeen.Add(this.EndingEventId);
+        }
 
         // the book comes into the backpack, the way it does in the game
         if (p.BookReceived)
@@ -348,12 +383,17 @@ internal sealed partial class ModEntry
 
         this.ResetNotesCache();
         this.CrownGivenKnown = false;
+        this.StartEndingWatch();
     }
 
     /// <summary>The stage the save is in: the last one whose end was reached.</summary>
     private int CurrentStage()
     {
         Farmer player = Game1.player;
+        if (this.IsEndingDone())
+            return 14;
+        if (player.mailReceived.Contains(this.EndingLetterId))
+            return 13;
         if (player.modData.ContainsKey(this.CrownGivenKey))
             return 12;
         if (this.IsCrownMade())
@@ -433,6 +473,7 @@ internal sealed partial class ModEntry
         text.AppendLine($"Notes: reached {(reached.Length > 0 ? reached.ToString() : "none")}, told {told ?? "none"}, seen {seen ?? "none"}.");
         text.AppendLine($"Moonlit Crown: ingredients together {player.modData.ContainsKey(this.CrownReadyKey)}, made {this.IsCrownMade()}, given as a gift {player.modData.ContainsKey(this.CrownGivenKey)}.");
         text.AppendLine($"Festival: {this.FestivalState()}");
+        text.AppendLine($"Ending: {this.EndingState()}");
         this.Monitor.Log(text.ToString().TrimEnd(), LogLevel.Info);
 
         this.LogTierProgress();

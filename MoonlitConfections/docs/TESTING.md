@@ -32,6 +32,7 @@ retesting after changes.
 | Letter after harvesting a Sweet Gem Berry | Passed |
 | Smaller stationery texture (320x204) | Passed |
 | The Dance of the Moonlight Jellies (letter, Midnight Heart spent, +40 friendship per villager) | Passed |
+| The final scene with the Old Mariner (letter, scene, note 11, achievement New Tomorrow) | Not tested |
 | Garden pot harvest | Not tested |
 | Berries which must not send the letter (bought, received, from a chest) | Passed |
 | Gem Cocoa item | Passed |
@@ -113,6 +114,8 @@ in the final versions too, to help test future updates. The stage and note comma
 | `moonlit_ghost` | Makes a gentle ghost appear two tiles in front of you. You can say which material it leaves (`moonlit_ghost twilight`, `moonlit_ghost eclipse` or `moonlit_ghost memory`). Without it, the material is the one of the Mines floor you are on (Twilight Spark if you are not in the Mines). It's the mod's own test command. |
 | `moonlit_ghost_floors` | Shows the Mines floor of the gentle ghost of each of the three areas today, whether you reached the area and whether the ghost is waiting, collected or lost. `moonlit_ghost_floors reset` makes today's ghosts wait again. It's the mod's own test command. |
 | `moonlit_festival` | Puts the ghost's letter *Lights on the Water* in the mailbox and turns the festival bonus on, here and now, without spending a Midnight Heart. It's the mod's own test command. |
+| `moonlit_ending` | Takes you to the Beach and plays the final scene, whether or not the Crown was given. It's the mod's own test command. |
+| `debug festival summer28` | Starts the festival of the Moonlight Jellies (sets season, day and time and warps you). |
 | `moonlit_status` | Shows the stage the save is in, the list of stages, the letters, recipes, book, the counters of every chocolate, the notes reached, told and seen, the Moonlit Crown, and for Tier II, III and IV whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It's the mod's own test command. |
 | `moonlit_minigame <song>` | Opens the rhythm minigame of a song, without the table, as practice (no cost and no reward). At the end the console shows the Perfect, Good and Miss counts, the score, the quality and the quantity. Songs: `moonlit-bar`, `phantom-truffle`, `honey-wisp`, `midnight-heart`, `autumn-ember`, `dawn-mocha`, `starlit-praline`, `ancient-reverie`, `memory-of-beginnings`, `heart-of-the-journey`, `crown-of-mastery` and `moonlit-crown`. With a wrong name, it lists the valid ones. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
@@ -127,7 +130,7 @@ in the final versions too, to help test future updates. The stage and note comma
 
 Each one takes the save to the **end** of a stage, with all the stages before it, and clears what comes after. They
 only change flags, letters, recipes learned, the recipe book and the counters: never the season, the day, money or
-ingredients (use the `moonlit_give_...` commands for those). The letters of stages 1, 2 and 4 arrive the next morning,
+ingredients (use the `moonlit_give_...` commands for those). The letters of stages 1, 2, 4 and 12 arrive the next morning,
 so sleep to see them.
 
 | Command | Stage | Action it simulates | What it leaves in the save | What you see |
@@ -143,8 +146,10 @@ so sleep to see them.
 | `moonlit_stage_tier2_done` | 8, Tier II made | Making each of the two Tier II chocolates 3 times at the table, which unlocks Tier III | The two Tier II at 3, Tier III unlocked | The Tier III chocolates in the table menu, notes 1 to 4 |
 | `moonlit_stage_tier3_done` | 9, Tier III made | Making each of the two Tier III chocolates 2 times at the table, which unlocks Tier IV | The two Tier III at 2, Tier IV unlocked | The Tier IV fillings in the table menu, notes 1 to 6 |
 | `moonlit_stage_fillings_done` | 10, Tier IV fillings made | Making each of the three Tier IV fillings once, in the minigame | The three fillings at 1 | The Moonlit Crown recipe in the table menu, notes 1 to 8 |
-| `moonlit_stage_crown_made` | 11, Moonlit Crown made | Making the Moonlit Crown in the minigame | The Crown at 1 and "ingredients together" | The Crown as made, notes 1 to 10 and "The pages end here." |
-| `moonlit_stage_crown_gifted` | 12, Crown given as a gift | Giving the Moonlit Crown to a villager | The mark "the Crown was given" | `moonlit_status` shows it given |
+| `moonlit_stage_crown_made` | 11, Moonlit Crown made | Making the Moonlit Crown in the minigame | The Crown at 1 and "ingredients together" | The Crown as made, notes 1 to 10 and "..." after them |
+| `moonlit_stage_crown_gifted` | 12, Crown given as a gift | Giving the Moonlit Crown to a villager | The mark "the Crown was given", the ending letter arrives tomorrow | `moonlit_status` shows it given. After sleeping, the letter *The Tide Has Turned* is in the mailbox |
+| `moonlit_stage_ending_letter` | 13, ending letter read | Reading the ending letter | The letter read | The scene plays when you enter the Beach |
+| `moonlit_stage_ending_seen` | 14, ending scene seen | Watching the scene on the Beach | The mark "scene seen" and the scene counted as seen | Note 11 in the book. The achievement is not given by this command, only by the scene |
 
 From stage 7 on, the notes reached count as already told (no message in the corner) and none as seen (a star on each).
 
@@ -166,6 +171,7 @@ corner comes right away.
 | `moonlit_note8_fillings_made` | 8 | Making the third different Tier IV filling for the first time | The three fillings made once |
 | `moonlit_note9_crown_ingredients` | 9 | Gathering in the backpack everything the Moonlit Crown asks for (the three Gold fillings, 5 Gem Cocoa and 2 Memory Embers) | "Ingredients together" mark of the Moonlit Crown |
 | `moonlit_note10_crown_made` | 10 | Making the Moonlit Crown in the minigame | The Crown made once |
+| `moonlit_note11_ending` | 11 | Watching the final scene on the Beach | The Crown made and given, the scene seen |
 
 ## Letter stationery and text
 
@@ -749,7 +755,7 @@ Place a table. Use `moonlit_stage_table_bought`, unlock Tier IV and make each fi
 | Get the book (the first note) | Only the message of the book itself shows, not this one. |
 | Use `moonlit_stage_table_bought` and go through the notes again | The messages come again. |
 | Open the Ghost's Notes tab when the notes reached fill the page (for instance with `moonlit_note4_tier2_made`) | The dim "..." shows under the last note, and it is never cut off or hidden by the notes. If a note doesn't fit with it, the tab scrolls one note and the up arrow shows. |
-| Open the book on the Ghost's Notes tab with the 10 notes there | After the note 10, a dim "The pages end here." shows instead of "...". With fewer than 10 notes the dim "..." still shows. |
+| Open the book on the Ghost's Notes tab with the 11 notes there | After the note 11, a dim "The pages end here." shows instead of "...". With fewer than 11 notes the dim "..." still shows. |
 | Reach all 10 notes, then keep playing, and `moonlit_stage_table_bought` and go on from the start | After the note 10 no more messages come. After the reset the book and its messages start again as new, with no message for the notes the save already had. |
 | Look at the item | Name "Moonlit Crown", the crown icon, description "A crown of dark chocolate with a gem for what was remembered, what was felt and what was learned. A gift that will mean a great deal to whoever receives it.", it sells for 12000g. |
 | Try to eat it | It can't be eaten. |
@@ -785,7 +791,7 @@ Load a save and open the SMAPI console. Between the commands, `moonlit_status` s
 | Run `moonlit_stage_table_bought` and open the Traveling Cart | The table recipe and the ready table are no longer offered, and the table recipe is in the crafting list. |
 | Run `moonlit_stage_tier1_done` | The book is in the backpack with the notes 1 and 2 (a star on the tab), Tier II shows its chocolates in the table menu, and no message comes in the corner. |
 | Run `moonlit_stage_tier2_done`, `moonlit_stage_tier3_done`, `moonlit_stage_fillings_done` | The table menu, the counters and the notes follow the table of the stage commands. |
-| Run `moonlit_stage_crown_made` | The Crown shows as made and the notes go to 10 with "The pages end here." |
+| Run `moonlit_stage_crown_made` | The Crown shows as made and the notes go to 10, with "..." after them. |
 | Run `moonlit_stage_crown_gifted` | `moonlit_status` shows the Crown given as a gift. |
 | Run a stage and then an earlier one (for instance 9 and then 6) | The later stage is undone: the counters, the tiers, the book and the notes are gone, and the earlier one is as described. |
 | Run `moonlit_note1_book_received` | The book is in the backpack with the note 1 only, and no message in the corner. |
@@ -902,6 +908,58 @@ summer (`world_setseason summer`), `debug wtc <Name>`.
   the mod looks at. So the +40 adds to the +20.
 
 **Verified in the game:** the bonus is given when the dialogue opens, to the villagers who talk, and the Midnight Heart is spent on entering the festival.
+
+## The final scene with the Old Mariner
+
+After the first Moonlit Crown is given, the letter *The Tide Has Turned* arrives the next morning. After you read it,
+the scene plays the first time you enter the Beach. Afterwards, note 11 reaches the book and the achievement New
+Tomorrow is given. Useful commands: `moonlit_stage_crown_gifted` and sleep, `moonlit_stage_ending_letter`,
+`moonlit_ending` (takes you to the Beach and plays the scene), `moonlit_status` (the "Ending" line),
+`moonlit_stage_clean` (clears the scene and the achievement, to repeat the test).
+
+| What to do | What should happen |
+|---|---|
+| Run `moonlit_stage_crown_gifted` and sleep | The letter *The Tide Has Turned* is in the mailbox, with no signature |
+| Read it and go to the Beach, at any hour and in any weather | The scene plays when you enter. Sky, season and bridge don't matter |
+| Watch the Old Mariner | He stands on the east side with the sprite he has in the game, you are a few tiles to his left. The music is the one of the festival of the lights |
+| Read the lines | About twelve lines, ending with the question "Did they smile?" and three answers |
+| Pick each answer in a different run | Each gets a different reply, and all lead to the same end |
+| Reach the end | The screen fades, he is gone, and you are placed on the west side of the bridge |
+| Wait for the message in the corner, after the scene | "The Moonlit Recipe Book hums, for the last time." (not one of the four random lines) |
+| Open the recipe book | Note 11 is there with a star on the tab, and the book ends with "The pages end here." |
+| Open the Collections tab, Achievements, after the scene | New Tomorrow is there in full color, "Say what you've been saving for tomorrow." |
+| Enter the Beach again afterwards | The scene doesn't play again |
+| Skip the scene from the menu, in a new run | The same happens at the end: note 11 and the achievement |
+| Run `moonlit_ending` | You are taken to the Beach and the scene plays, even without the Crown |
+| Do all this with `moonlit_stage_clean` before the letter | Before the scene, the achievement is a pale star in the Collections tab, and hovering shows one "???". No note 11 |
+| Rain: enter the Beach on a rainy day before the scene | The Old Mariner appears as in the game (he sells the Mermaid's Pendant) |
+
+**Checked in sources (the decompiled code of version 1.5.6, not the 1.6.15 one):**
+
+- `quickQuestion` splits the replies with `(break)`, picks the one at the answer chosen, and splits its commands with a
+  backslash. The mod's use (one `speak` per answer) fits it.
+- `addTemporaryActor` reads: name (the sprite), width, height, tile X, tile Y, facing, breather and type (`character`
+  in lowercase, which the mod uses).
+- `end position <x> <y>` is used by the game itself, in the skip of events.
+
+**To verify in the game (not found in any source):**
+
+- Whether the event starts with the key `n <letter>` as precondition (that the letter has been read).
+- Whether the sprite `Characters\Mariner` loads with the name `Mariner`. The log showed that the game has no portrait
+  for him and warned thousands of times, so the mod gives an empty one (`Portraits/Mariner`, transparent, 64x64).
+  Check that the log has no more warnings and how the dialogue box looks with the empty portrait. If it looks bad, a
+  portrait can be made, with your approval of the art.
+- Whether `Event.id` (it was a number in 1.5.6) and the constructor of `Event` that the mod uses exist in 1.6.15 with
+  those types. If the build says no, send me the error.
+- Whether `globalFade`, then `warp` out of the map, then `end position 56 13` leave the player at the left of the
+  bridge, and whether that tile is free.
+- Whether the positions (him at tile 80,5 and you at 77,5) look good.
+- Whether skipping the scene still counts it as seen (note 11 and the achievement).
+- Whether the achievement, marked as secret, shows in the Collections tab as a pale star with one "???" in the
+  balloon, like the secret ones of the game, and whether it turns into "New Tomorrow" with its description after the
+  scene. If the star doesn't show at all before the scene, tell me: the earlier way, with "???" in the text, still works.
+- Whether the message of the achievement says "New Tomorrow".
+- Whether the Old Mariner of the game still appears in the rain after the scene, and with his dialogue.
 
 ## Minigame songs of Tier IV
 

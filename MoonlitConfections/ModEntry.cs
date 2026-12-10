@@ -204,6 +204,7 @@ internal sealed partial class ModEntry : Mod
         this.RoasterLetterId = $"{modId}_RoasterLetter";
         this.WorkshopLetterId = $"{modId}_WorkshopLetter";
         this.InitFestival(modId);
+        this.InitEnding(modId);
 
         this.ShowTableQuery = $"{modId}_ShowTable";
         this.ShowTableRecipeQuery = $"{modId}_ShowTableRecipe";
@@ -221,6 +222,7 @@ internal sealed partial class ModEntry : Mod
         helper.ConsoleCommands.Add("moonlit_give_crown", "Adds to your backpack every ingredient to make the Moonlit Crown once, with the fillings in Gold quality. It's the mod's own test command.", (command, args) => this.OnGiveCommand(0));
         this.RegisterTestCommands(helper);
         helper.ConsoleCommands.Add("moonlit_festival", "Puts the ghost's letter for the Dance of the Moonlight Jellies in the mailbox and turns on the festival friendship bonus today (40 points from each villager who talks to you, once each), without spending a Midnight Heart. It's the mod's own test command.", this.OnFestivalCommand);
+        helper.ConsoleCommands.Add("moonlit_ending", "Takes you to the Beach and plays the final scene with the Old Mariner, whether or not the Moonlit Crown was given. It's the mod's own test command.", this.OnEndingCommand);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -229,7 +231,11 @@ internal sealed partial class ModEntry : Mod
         helper.Events.GameLoop.SaveLoaded += this.OnSaveLoaded;
         helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
         helper.Events.GameLoop.DayEnding += this.OnDayEnding;
-        helper.Events.GameLoop.DayStarted += (_, _) => this.OnDayStartedFestival();
+        helper.Events.GameLoop.DayStarted += (_, _) =>
+        {
+            this.OnDayStartedFestival();
+            this.StartEndingWatch();
+        };
         helper.Events.Display.MenuChanged += this.OnMenuChanged;
         helper.Events.Display.RenderedWorld += this.OnRenderedWorld;
         helper.Events.Player.Warped += this.OnWarped;
@@ -411,6 +417,22 @@ internal sealed partial class ModEntry : Mod
                 });
             });
         }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/Events/Beach"))
+        {
+            // the scene needs the letter to be read, and the game plays it once
+            e.Edit(asset => asset.AsDictionary<string, string>().Data[$"{this.EndingEventId}/n {this.EndingLetterId}"] = this.BuildEndingScript());
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Portraits/Mariner"))
+        {
+            // the Old Mariner has no portrait in the game, and the game keeps trying to load one while he speaks in the scene: an empty one stops it (64x64 is 16 KB, loaded once)
+            e.LoadFrom(() => new Texture2D(Game1.graphics.GraphicsDevice, 64, 64), AssetLoadPriority.Low);
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/Achievements"))
+        {
+            // name^description^shown before earned^prerequisite^hat (none). "false" makes it a secret one: the game draws a pale star with "???" until it is earned
+            e.Edit(asset => asset.AsDictionary<int, string>().Data[NewTomorrowAchievementId] =
+                $"{this.Helper.Translation.Get("achievement.newtomorrow.name")}^{this.Helper.Translation.Get("achievement.newtomorrow.description")}^false^-1^-1");
+        }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/mail"))
         {
             e.Edit(asset =>
@@ -423,6 +445,8 @@ internal sealed partial class ModEntry : Mod
 
                 // %item craftingRecipe attaches the recipe, which the player learns when closing the letter
                 mail[this.WorkshopLetterId] = $"{style}{this.Helper.Translation.Get("mail.workshop.text")}[#]{this.Helper.Translation.Get("mail.workshop.title")}";
+
+                mail[this.EndingLetterId] = $"{style}{this.Helper.Translation.Get("mail.ending.text")}[#]{this.Helper.Translation.Get("mail.ending.title")}";
 
                 mail[this.LightsLetterId] = $"{style}{this.Helper.Translation.Get("mail.lights.text")}[#]{this.Helper.Translation.Get("mail.lights.title")}";
 
@@ -442,6 +466,7 @@ internal sealed partial class ModEntry : Mod
 
         // the ghost's letter for the festival arrives on the morning of the 28th of summer
         this.ScheduleLightsLetter();
+        this.ScheduleEndingLetter();
         this.OnDayEndingFestival();
 
         // the third letter also covers a player who got Gem Cocoa before reading the second letter
@@ -462,6 +487,8 @@ internal sealed partial class ModEntry : Mod
         this.FestivalWatch = false;
         this.FestivalBonusOn = false;
         this.FestivalMet.Clear();
+        this.EndingWatch = false;
+        this.EndingPlaying = false;
     }
 
     /// <summary>Hide the floating truffle of the table a moment after a chocolate was made.</summary>
@@ -480,6 +507,8 @@ internal sealed partial class ModEntry : Mod
         this.CheckCrownGift();
         if (this.FestivalWatch)
             this.CheckFestivalEntry();
+        if (this.EndingWatch && Game1.ticks % 10 == 0)
+            this.CheckEnding();
 
         if (!Context.IsWorldReady || !Context.IsPlayerFree)
             return;
@@ -602,6 +631,7 @@ internal sealed partial class ModEntry : Mod
         {
             Game1.player.modData[this.CrownGivenKey] = "true";
             this.CrownGivenKnown = true;
+            this.EndingWatch = true;
             this.Monitor.Log("The Moonlit Crown was given to a villager.", LogLevel.Debug);
         }
 
@@ -613,7 +643,7 @@ internal sealed partial class ModEntry : Mod
     private string NotesNotifiedKey = null!;
 
     /// <summary>The number of notes of the book, and the mask with all of them (note 1 is the lowest bit).</summary>
-    private const int NoteCount = 10;
+    private const int NoteCount = 11;
     private const int AllNotesMask = (1 << NoteCount) - 1;
 
     /// <summary>The notes the player was told about, as a mask, read from the save once. When all of them were told, the check stops.</summary>
@@ -702,7 +732,11 @@ internal sealed partial class ModEntry : Mod
         Game1.player.modData[this.NotesNotifiedKey] = told.ToString();
 
         if (announce)
-            Game1.addHUDMessage(new HUDMessage(this.Helper.Translation.Get($"book.notes.notice.{Game1.random.Next(1, 5)}"), HUDMessage.newQuest_type));
+        {
+            // the last note has its own message
+            string notice = (fresh & (1 << (NoteCount - 1))) != 0 ? "book.notes.notice.last" : $"book.notes.notice.{Game1.random.Next(1, 5)}";
+            Game1.addHUDMessage(new HUDMessage(this.Helper.Translation.Get(notice), HUDMessage.newQuest_type));
+        }
 
         if (unlocked == AllNotesMask)
             this.NotesAllTold = true;
@@ -1339,6 +1373,8 @@ internal sealed partial class ModEntry : Mod
                 return this.IsCrownReady();
             case 10: // the Moonlit Crown made
                 return this.IsCrownMade();
+            case 11: // the final scene seen
+                return this.IsEndingDone();
             default:
                 return false;
         }

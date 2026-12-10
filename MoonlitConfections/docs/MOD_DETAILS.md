@@ -16,10 +16,10 @@ This file describes the mod as it is in version 0.1.0, checked against the code.
 only in the last section, "Planned". Numbers are the ones in the code. In-game text is in English.
 
 **How the file is organized.**
-- Section 1 is the map: the whole chain split into **13 stages (0 to 12)**, and the ten notes of the book.
-- Sections 2 to 11 explain each part of the chain in detail (letters, items, table, cart, chocolates, minigame, book,
-  hunt, gifts, festival). Each stage of section 1 points to the section where it is explained.
-- Section 12 lists what the mod keeps in the save, and section 13 what is still to come.
+- Section 1 is the map: the whole chain split into **15 stages (0 to 14)**, and the eleven notes of the book.
+- Sections 2 to 12 explain each part of the chain in detail (letters, items, table, cart, chocolates, minigame, book,
+  hunt, gifts, festival, final scene). Each stage of section 1 points to the section where it is explained.
+- Section 13 lists what the mod keeps in the save, and section 14 what is still to come.
 
 **Stages and test commands.** The stages are the same ones as the stage commands of [`TESTING.md`](TESTING.md)
 (`moonlit_stage_...`), which take a save to the end of a stage, and `moonlit_status` shows which one a save is in.
@@ -38,8 +38,9 @@ The notes have their own commands (`moonlit_note..._...`).
 9. [Hunt materials and the gentle ghosts](#9-hunt-materials-and-the-gentle-ghosts)
 10. [Gifts](#10-gifts)
 11. [The Dance of the Moonlight Jellies](#11-the-dance-of-the-moonlight-jellies)
-12. [What the mod keeps in the save](#12-what-the-mod-keeps-in-the-save)
-13. [Planned](#13-planned)
+12. [The final scene](#12-the-final-scene)
+13. [What the mod keeps in the save](#13-what-the-mod-keeps-in-the-save)
+14. [Planned](#14-planned)
 
 ## 1. The path through the mod
 
@@ -55,12 +56,12 @@ the chocolates. At the end he asks you to give the Moonlit Crown to someone who 
 they smiled.
 
 The story reaches you in two ways:
-- **Letters.** There are three, in the first stages. They only teach: what to make and where to buy what is missing.
-- **Notes in the recipe book.** There are ten, and each stage from the seventh on brings two. They tell what
-  happened to him.
+- **Letters.** There are three in the first stages, which only teach: what to make and where to buy what is missing. Two more come later: one for the festival (section 11) and one for the ending.
+- **Notes in the recipe book.** There are eleven. Notes 1 to 10 come with the stages, from the seventh on, and tell what
+  happened to him. Note 11 comes after the ending.
 
-The ending is planned and not built. After the Crown is given, he is revealed to be the Old Mariner, and the
-story closes on the Beach.
+The story closes on the Beach, in the scene with the Old Mariner (section 12): after the Crown is given, a letter
+calls you there, and he reveals who he is.
 
 ### The stages at a glance
 
@@ -82,6 +83,8 @@ commands of [`TESTING.md`](TESTING.md): each one takes a save to the end of that
 | 10 | Tier IV fillings made | `moonlit_stage_fillings_done` | 6, 7 |
 | 11 | Moonlit Crown made | `moonlit_stage_crown_made` | 6, 7 |
 | 12 | Crown given | `moonlit_stage_crown_gifted` | 10 |
+| 13 | Ending letter read | `moonlit_stage_ending_letter` | 2, 12 |
+| 14 | Ending scene seen | `moonlit_stage_ending_seen` | 8, 12 |
 
 ### Each stage
 
@@ -190,14 +193,26 @@ thing you need: it comes from the part of the Mines that is the deepest, like th
 #### Stage 12: Crown given
 **In the story.** You do for someone else what he couldn't do for the person he loved. Which villager you choose is
 yours to decide, and the mod doesn't change that: the Crown is loved by everyone. His question is whether they smiled.
-The ending (planned) is where he gets his answer, and where the sea and the Beach finally explain who he is.
+The ending is where he gets his answer, and where the sea and the Beach finally explain who he is.
 
 **You do:** give the Crown to any villager.
 **Done when:** the mod saves that a Crown was given.
 
+#### Stage 13: Ending letter read
+**In the story.** The morning after the Crown is given, a letter with no signature arrives. It is the first time he doesn't sign as the friend who remembers the taste: he is about to say who he is.
+
+**You do:** sleep, and read the letter.
+**Done when:** the letter *The Tide Has Turned* is read.
+
+#### Stage 14: Ending scene seen
+**In the story.** On the east side of the Beach, the Old Mariner says who he is, asks if they smiled, and says goodbye. It closes what the notes left open.
+
+**You do:** go to the Beach and watch the scene (or skip it).
+**Done when:** the scene ends. Note 11 reaches the book and the achievement New Tomorrow is given.
+
 ## 2. Letters
 
-All four come on the same night-toned stationery, once each, with the sender signed as "A friend who still
+All five come on the same night-toned stationery, once each, with the sender signed as "A friend who still
 remembers the taste".
 
 | Letter | Title | When it arrives | What it does |
@@ -206,6 +221,7 @@ remembers the taste".
 | 2 | A Question of Warmth | The morning after you read letter 1 (or the next morning, if you had read it before updating the mod) | Teaches the Spirit Roaster recipe |
 | 3 | A Proper Workshop | The morning after the first Gem Cocoa reaches your backpack, once letter 2 was read | Tells you to seek the pig in the fez and spectacles (the Traveling Cart). Gives nothing |
 | 4 | Lights on the Water | The morning of the 28th of summer, once per save, if you have the recipe book | Asks you to take a Midnight Heart to the festival and to talk to everyone. See section 11. Gives nothing |
+| 5 | The Tide Has Turned | The morning after the first Moonlit Crown is given, once per save | Asks you to go to the Beach today. Not signed. See section 12. Gives nothing |
 
 **What counts as a harvest for letter 1.** Only your own harvests of a Sweet Gem Berry from a crop you planted, on
 the farm or in other places where you can plant. A berry you bought, received, took from a chest, or already had
@@ -445,7 +461,7 @@ minigame closes. The songs are played from the disk, so they don't use memory.
 ### The notes
 
 
-The last tab has the ghost's notes: short thoughts in his own words, which he writes as you progress. Ten notes:
+The last tab has the ghost's notes: short thoughts in his own words, which he writes as you progress. Eleven notes:
 
 | Note | Reached when |
 |---|---|
@@ -458,15 +474,16 @@ The last tab has the ghost's notes: short thoughts in his own words, which he wr
 | 7 | You make your first Tier IV filling |
 | 8 | You have made the three fillings |
 | 9 | You have, together in the backpack, everything the Moonlit Crown needs (remembered, so spending it later doesn't take the note back) |
-| 10 | You make the Moonlit Crown. It is the last note of the book |
+| 10 | You make the Moonlit Crown |
+| 11 | You see the final scene on the Beach. It is the last note of the book |
 
 - **Reading.** Reached notes are kept in the save and show in order. If they don't fit, arrows and the mouse wheel
   move the page.
 - **A new note.** A small gold star shows on the tab until you open it. A message in the corner (one of four lines,
-  chosen at random, such as "The Moonlit Recipe Book feels a little heavier.") tells you a new note was written.
+  chosen at random, such as "The Moonlit Recipe Book feels a little heavier.") tells you a new note was written. Note 11 has its own message: "The Moonlit Recipe Book hums, for the last time."
   It shows as soon as you are free, so it waits while a menu is open, and it doesn't show for a note you already read
   in the book. The first note comes with the book, which has its own message.
-- **The end of the book.** A dim "..." after the last note shows there are more notes to come. After the tenth note,
+- **The end of the book.** A dim "..." after the last note shows there are more notes to come. After the eleventh note,
   it says "The pages end here." instead.
 
 ## 9. Hunt materials and the gentle ghosts
@@ -500,7 +517,7 @@ without touching it, that ghost is lost until the next day. Once you touch it, i
 - **Reaction to the Crown.** The villager says one of two lines, chosen at random, also on birthdays. The Midnight
   Heart gets the normal reaction of the game.
 - **The first Crown given.** The mod saves a mark that a Crown was given to someone, without saying to whom, for the
-  final event. While the mark isn't saved, the mod checks it once per tick only while a Crown is in your hands. After
+  final event (section 12). While the mark isn't saved, the mod checks it once per tick only while a Crown is in your hands. After
   the mark, it checks nothing.
 - **Chocolates loved by their own villagers.** Some villagers love two more chocolates, picked from what they like in
   the game and from the text of the chocolate. They love them in any quality, with the normal friendship of a loved
@@ -570,7 +587,28 @@ including the Moonlit Crown.
   a second at most until the heart is spent. After that, it only looks at the dialogues which open, and only until the
   end of the day.
 
-## 12. What the mod keeps in the save
+## 12. The final scene
+
+The story closes on the east side of the Beach, with the Old Mariner. In the game he is a ghost who sometimes visits
+the Beach in the rain and sells the Mermaid's Pendant. In the mod, he is the ghost of the letters, and the scene is
+where he says so.
+
+- **The letter.** The morning after the first Moonlit Crown is given, letter 5 (*The Tide Has Turned*) arrives, once
+  per save. It has no signature, and it asks you to go to the Beach today.
+- **The scene.** After you read the letter, it plays the first time you enter the Beach, at any hour, in any weather
+  and in any season, even if the bridge is broken. He stands where he does on rainy days, with his own sprite, and the
+  music is the one of the festival of the lights. He says who he is, tells a little of the night the sea took him, and
+  asks if the one who got the Crown smiled. You choose between three answers, one of them bittersweet, and he
+  answers each one in a different way. All of them lead to the same end. The scene is the same for every villager.
+- **The end of the scene.** He thanks you and fades away in the light, and you are taken to the west side of the
+  bridge. The scene can be skipped from the game's menu, and it counts the same.
+- **After the scene.** Note 11 reaches the book, and the achievement **New Tomorrow** is given ("Say what you've been
+  saving for tomorrow."). It is a secret achievement, like the secret ones of the game: until the scene is seen, the Collections tab shows a pale star with "???", and it has no hat. The Old Mariner goes
+  back to behaving as he does in the game, and the mod keeps working as before.
+- **How it is checked.** Only with events. The mod waits for the scene from the first Crown given until the scene
+  ends, looking at a flag ten times a second at most, and then stops.
+
+## 13. What the mod keeps in the save
 
 All in the save of the player (`modData`), under the key prefix `br93.MoonlitConfections/`. There are no settings
 files.
@@ -585,18 +623,15 @@ files.
 | `CrownReady` | The ingredients of the Moonlit Crown were once all in the backpack |
 | `CrownGiven` | A Moonlit Crown was given to a villager |
 | `FestivalYear`, `FestivalDay`, `FestivalMet` | The year the Midnight Heart was spent at the festival, the day the bonus is on, and the villagers who gave it |
+| `EndingDone` | The final scene was seen |
 | `GhostToday/<area>` | What happened today to the gentle ghost of an area (waiting, collected or lost) |
 | `Bind/<lane>/Key`, `Bind/<lane>/Pad` | The keys and pad buttons chosen in the minigame |
 
 The letters read, and the recipes learned, are kept by the game itself (the mail received and the crafting recipes).
 
-## 13. Planned
+## 14. Planned
 
 Not in the mod yet. They are approved or being thought out, and come one feature at a time.
 
-- **The final event.** Built last. After you give the Moonlit Crown to a villager, the next morning you wake up to a
-  scene on the east side of the Beach. The ghost is revealed to be the Old Mariner, the ghost who sometimes visits the
-  Beach in the rain. He tells you who he is and closes his story. The scene is the same for every villager, and
-  afterwards the Old Mariner goes back to behaving as he normally does.
 - **Secret recipes.** Four, without notes in the book.
 - **Settings.** A way to turn modules (such as the gifts) on and off.
