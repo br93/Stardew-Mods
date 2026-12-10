@@ -902,8 +902,8 @@ internal sealed partial class ModEntry : Mod
             return;
         }
 
-        // open the Moonlit Recipe Book when the player uses it from the toolbar
-        if (Game1.player.CurrentItem?.QualifiedItemId == $"(O){this.RecipeBookId}")
+        // open the Moonlit Recipe Book when the player uses it from the toolbar, unless the game has something to do on that tile (a chest, a door, a villager...)
+        if (Game1.player.CurrentItem?.QualifiedItemId == $"(O){this.RecipeBookId}" && !this.HasInteraction(Game1.currentLocation, e.Cursor.GrabTile))
         {
             this.Helper.Input.Suppress(e.Button);
             this.OpenRecipeBook();
@@ -919,6 +919,33 @@ internal sealed partial class ModEntry : Mod
             this.PendingHarvest = (Game1.currentLocation, e.Cursor.GrabTile);
             this.PendingHarvestTick = Game1.ticks;
         }
+    }
+
+    /// <summary>Whether the game does something with the action button on a tile: an object which can be used (a chest, a machine), furniture, a building, a tile with an action (a door, the mailbox, a counter), a villager or an animal.</summary>
+    private bool HasInteraction(GameLocation location, Vector2 tile)
+    {
+        int x = (int)tile.X;
+        int y = (int)tile.Y;
+
+        if (location.objects.TryGetValue(tile, out StardewValley.Object? placed) && placed.isActionable(Game1.player))
+            return true;
+        if (location.GetFurnitureAt(tile) is not null || location.getBuildingAt(tile) is not null)
+            return true;
+        if (location.doesTileHaveProperty(x, y, "Action", "Buildings") is not null)
+            return true;
+
+        var area = new Rectangle(x * 64, y * 64, 64, 64);
+        foreach (NPC character in location.characters)
+        {
+            if (character.GetBoundingBox().Intersects(area))
+                return true;
+        }
+        foreach (FarmAnimal animal in location.animals.Values)
+        {
+            if (animal.GetBoundingBox().Intersects(area))
+                return true;
+        }
+        return false;
     }
 
     /// <summary>Give the background music back when the minigame closes, however it closed.</summary>

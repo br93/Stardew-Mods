@@ -140,8 +140,9 @@ Back up your saves before installing.
     and says a good night's sleep might help. The next morning, once nothing else is on the screen, the book is in
     your backpack and a message from the ghost says he left it by your pillow. If your backpack is full, it drops at
     your feet. It comes only once.
-  - **Opening it.** Hold the book in the toolbar and press the action button, as you would to eat something. Note
-    that the action button works on the book even when you point at a chest or a door. You can also press the "Book"
+  - **Opening it.** Hold the book in the toolbar and press the action button, as you would to eat something. If you
+    point at something the game uses with the same button (a chest, a machine, a door, the mailbox, a villager or an
+    animal), the game does that and the book doesn't open: point at the ground or at nothing. You can also press the "Book"
     button in the top left corner of the Chocolatier Table menu, which closes the table and opens the book (it works
     without carrying the book item).
   - **Pages.** Tabs on top: Tier I, II, III, IV and Ghost's Notes. Each tier tab shows how many recipes you

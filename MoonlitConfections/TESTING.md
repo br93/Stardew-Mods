@@ -16,6 +16,7 @@ retesting after changes.
 | Stage, note and status commands (refactor of the test commands) | Not tested |
 | Message of a new note in the book (four random lines) and "The pages end here." (rewritten to use less memory, test again) | Not tested |
 | The "..." after the last note when the notes fill the page | Not tested |
+| Opening chests and other things with the book in hand (mouse and gamepad) | Not tested |
 | Ghost's notes 4 to 8 in the new order and with the new texts | Not tested |
 | Minigame songs of Tier IV | Passed |
 | Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
@@ -502,7 +503,8 @@ action button (right click, as to eat something).
 | Open Tier III and Tier IV | Tier III shows 2 slots and Tier IV shows 4, all with "?" ("Discovered: 0 of 4" for Tier IV). |
 | Open the Ghost's Notes tab | The text "The pages are blank, for now." |
 | Press Esc, the menu key or the X | The book closes. |
-| Hold the book and point at a chest or a door, then press the action button | The book opens (the action button works on the book first). Write down whether this bothers you. |
+| Hold the book and point at a chest, then press the action button (mouse right-click, and the A button of the gamepad facing it) | The chest opens, and the book doesn't. The same with a machine, a door, the mailbox, the shipping bin, a villager and an animal. |
+| Hold the book and point at the ground or at nothing, then press the action button | The book opens. |
 | With a gamepad, press the shoulder buttons and move between the tabs and the slots | The tabs change with the shoulder buttons and the stick moves between tabs and slots. |
 | Make the window smaller (or play at a low resolution) | The frame and the title stay inside the screen and the text doesn't go past the frame. |
 
