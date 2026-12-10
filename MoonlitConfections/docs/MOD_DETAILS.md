@@ -562,7 +562,7 @@ without touching it, that ghost is lost until the next day. Once you touch it, i
 
 - **The other chocolates.** The game already makes artisan goods a liked gift for villagers, so every other chocolate
   is liked. The exceptions are Sebastian, Jas and Vincent, who hate artisan goods in the game: they hate the
-  chocolates they don't love, and that was kept on purpose. All 22 villagers who take gifts are in the table above.
+  chocolates they don't love, and that was kept on purpose. All 34 villagers who take gifts are in the table above.
 
 ## 11. The Dance of the Moonlight Jellies
 
@@ -597,8 +597,8 @@ where he says so.
   per save. It has no signature, and it asks you to go to the Beach today.
 - **The scene.** After you read the letter, it plays the first time you enter the Beach, at any hour, in any weather
   and in any season, even if the bridge is broken. He stands where he does on rainy days, with his own sprite, and the
-  music is the one of the festival of the lights. He says who he is, tells a little of the night the sea took him, and
-  asks if the one who got the Crown smiled. You choose between three answers, one of them bittersweet, and he
+  music is the one of the festival of the lights. He says who he is, tells that he was a chocolatier who never gave the one chocolate he made to give, tells a little of
+  the night the sea had other plans, and asks if the one who got the Crown smiled. You choose between three answers, one of them bittersweet, and he
   answers each one in a different way. All of them lead to the same end. The scene is the same for every villager.
 - **The end of the scene.** He thanks you and fades away in the light, and you are taken to the west side of the
   bridge. The scene can be skipped from the game's menu, and it counts the same.
@@ -633,5 +633,12 @@ The letters read, and the recipes learned, are kept by the game itself (the mail
 
 Not in the mod yet. They are approved or being thought out, and come one feature at a time.
 
+- **Every Heart Given (approved, not built).** After the final scene, the first chocolate the player gives to each
+  villager among the two that villager loves gives **+250 friendship** (one heart) on top of the 80 points of the game,
+  once per villager, with a message in the corner that names the villager and says the bonus. The mod keeps, in silence
+  and also before the scene, which villagers already got one of their chocolates. When all 34 villagers have it, the
+  achievement **Every Heart Given** ("Give every villager a chocolate they love.") is given, whether or not the final
+  scene was seen. It shows in the Collections tab before New Tomorrow, with name and description. Gifts given before
+  the feature existed can't be counted.
 - **Secret recipes.** Four, without notes in the book.
 - **Settings.** A way to turn modules (such as the gifts) on and off.

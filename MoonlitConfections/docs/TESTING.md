@@ -922,7 +922,7 @@ Tomorrow is given. Useful commands: `moonlit_stage_crown_gifted` and sleep, `moo
 | Run `moonlit_stage_crown_gifted` and sleep | The letter *The Tide Has Turned* is in the mailbox, with no signature |
 | Read it and go to the Beach, at any hour and in any weather | The scene plays when you enter. Sky, season and bridge don't matter |
 | Watch the Old Mariner | He stands on the east side with the sprite he has in the game, you are a few tiles to his left. The music is the one of the festival of the lights |
-| Read the lines | About twelve lines, ending with the question "Did they smile?" and three answers |
+| Read the lines | Fifteen lines. The tenth asks "Did they smile?" and the box "Your answer" gives three answers. The last line is "Go on, ... The tide is gentle tonight." |
 | Pick each answer in a different run | Each gets a different reply, and all lead to the same end |
 | Reach the end | The screen fades, he is gone, and you are placed on the west side of the bridge |
 | Wait for the message in the corner, after the scene | "The Moonlit Recipe Book hums, for the last time." (not one of the four random lines) |
