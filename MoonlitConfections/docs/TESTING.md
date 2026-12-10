@@ -15,7 +15,8 @@ retesting after changes.
 | Gifts: Moonlit Crown and Midnight Heart (loved by all, Crown lines, normal friendship, the mark of the first Crown given) | Passed (end to end, on a new save) |
 | Gifts: loved chocolates and own lines of Abigail, Sebastian, Haley, Emily, Penny and Leah | Passed |
 | Gifts: loved chocolates and own lines of Maru, Alex, Shane, Elliott, Harvey and Sam | Passed |
-| Gifts: loved chocolates and own lines of Robin, Demetrius, Caroline, Pierre, Lewis and Marnie | Not tested |
+| Gifts: loved chocolates and own lines of Robin, Demetrius, Caroline, Pierre, Lewis and Marnie | Passed |
+| Gifts: loved chocolates and own lines of Jodi, Kent, Gus, Pam, George and Evelyn | Not tested |
 | Stage, note and status commands (refactor of the test commands) | Passed (end to end, on a new save) |
 | Message of a new note in the book (four random lines) and "The pages end here." (rewritten to use less memory) | Passed |
 | The "..." after the last note when the notes fill the page | Passed |
@@ -812,7 +813,7 @@ friendship (in points, 250 a heart, a loved gift gives 80), `world_setseason fal
 | Give a Crown when the friendship is already at the top | Nothing breaks, the game caps the hearts. |
 | Check the line of other gifts (a flower, a Midnight Heart) | The villagers answer as they always did. |
 
-## Gifts: loved chocolates of the villagers (groups 1, 2 and 3)
+## Gifts: loved chocolates of the villagers (groups 1 to 4)
 
 Use `player_add name br93.MoonlitConfections_<Chocolate>` (for example `MoonlitBar`, `PhantomTruffle`, `HoneyWisp`, `AutumnEmber`, `DawnMocha`, `StarlitPraline`, `AncientReverie`, `MemoryOfBeginnings`, `HeartOfTheJourney`, `CrownOfMastery`) and `player_setfriendship <Name> 0`. Use a normal day with no birthday, and one gift per villager per day (`world_setday` changes the day). To reach each villager fast, go to them with `debug warptocharacter <Name>`.
 
@@ -836,10 +837,16 @@ Use `player_add name br93.MoonlitConfections_<Chocolate>` (for example `MoonlitB
 | Pierre | Heart of the Journey, Phantom Truffle | The other chocolates | |
 | Lewis | Memory of Beginnings, Ancient Reverie | The other chocolates | |
 | Marnie | Dawn Mocha, Autumn Ember | The other chocolates | |
+| Jodi | Memory of Beginnings, Starlit Praline | The other chocolates | |
+| Kent | Heart of the Journey, Crown of Mastery | The other chocolates | |
+| Gus | Crown of Mastery, Dawn Mocha | The other chocolates | |
+| Pam | Phantom Truffle, Autumn Ember | The other chocolates | |
+| George | Ancient Reverie, Moonlit Bar | The other chocolates | |
+| Evelyn | Honey Wisp, Heart of the Journey | The other chocolates | |
 
 | Step | Expected result |
 |---|---|
-| Give each loved chocolate to its villager (36 gifts, one per day, 12 for each group) | The villager says the own line of that chocolate, with your name where the line has `@`, and the friendship goes up by the normal amount of a loved gift (80 points). |
+| Give each loved chocolate to its villager (48 gifts, one per day, 12 for each group) | The villager says the own line of that chocolate, with your name where the line has `@`, and the friendship goes up by the normal amount of a loved gift (80 points). |
 | Give a loved chocolate of Normal quality, and another of Gold quality | Both are loved. Gold gives more friendship, as with any loved gift. |
 | Give a villager of the group a chocolate they don't love, such as Moonlit Bar to Abigail | A normal "liked" reaction of the game (not the line of a loved chocolate). |
 | Give Sebastian a chocolate he doesn't love, such as Honey Wisp | He hates it, as in the game, and the friendship goes down. |
