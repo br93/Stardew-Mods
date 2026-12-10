@@ -295,7 +295,7 @@ Spirit Roaster and the table still come from crafting or the cart (use `moonlit_
 Each command takes the save to the moment one note of the Ghost's Notes is reached: the table is bought, the recipe
 book is received (and put in the backpack), and only what that note needs is made. Everything after it is cleared. The
 notes before it count as told and seen, so the new note has a star, and **the message of a new note shows in the corner
-in a few seconds**. They change the same things as the stage commands, and nothing else.
+right away**. They change the same things as the stage commands, and nothing else.
 
 | Command | Note | Action it simulates | What it does to the save |
 |---|---|---|---|

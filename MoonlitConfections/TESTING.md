@@ -17,6 +17,7 @@ retesting after changes.
 | Message of a new note in the book (four random lines) and "The pages end here." (rewritten to use less memory, test again) | Not tested |
 | The "..." after the last note when the notes fill the page | Not tested |
 | Opening chests and other things with the book in hand (mouse and gamepad) | Not tested |
+| The message of a new note comes as soon as the player is free, and not for a note already read | Not tested |
 | Ghost's notes 4 to 8 in the new order and with the new texts | Not tested |
 | Minigame songs of Tier IV | Passed |
 | Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
@@ -142,7 +143,7 @@ From stage 7 on, the notes reached count as already told (no message in the corn
 
 Each one takes the save to the moment a note is reached: the table is bought, the book is received, and only what that
 note needs is made. The notes before it count as told and seen, so the note shows with a star and the message of the
-corner comes in a few seconds.
+corner comes right away.
 
 | Command | Note | Action it simulates | What it leaves in the save |
 |---|---|---|---|
@@ -779,7 +780,9 @@ Load a save and open the SMAPI console. Between the commands, `moonlit_status` s
 | Run `moonlit_stage_crown_gifted` | `moonlit_status` shows the Crown given as a gift. |
 | Run a stage and then an earlier one (for instance 9 and then 6) | The later stage is undone: the counters, the tiers, the book and the notes are gone, and the earlier one is as described. |
 | Run `moonlit_note1_book_received` | The book is in the backpack with the note 1 only, and no message in the corner. |
-| Run `moonlit_note2_tier1_made`, then the notes 3 to 10 in order | Each one shows the message of a new note in a few seconds and a star on the newest note, with only that note new. |
+| Run `moonlit_note2_tier1_made`, then the notes 3 to 10 in order | Each one shows the message of a new note right away and a star on the newest note, with only that note new. |
+| At the table, make the chocolate which unlocks a note and, with the table menu still open, open the book and read the new note, then close everything | No message comes in the corner for that note, because it was already read. |
+| At the table, make the chocolate which unlocks a note and close the menus without opening the book | The message of a new note shows right away when the menus close, without waiting seconds. |
 | Run `moonlit_note8_fillings_made` and then `moonlit_note9_crown_ingredients` | Note 9 comes with the message, and the book doesn't show the note 10. |
 | Check the console commands: `moonlit_reset_shop`, `moonlit_reset_book`, `moonlit_unlocks`, `moonlit_song` | They don't exist anymore: SMAPI says the command is unknown. |
 

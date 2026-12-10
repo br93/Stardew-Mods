@@ -470,8 +470,8 @@ internal sealed partial class ModEntry : Mod
         if (e.IsMultipleOf(30))
             this.TryDeliverBook();
 
-        // a new note in the book is announced with a message
-        if (e.IsMultipleOf(120))
+        // a new note in the book is announced with a message, as soon as the player is free (it waits while a menu is open)
+        if (this.NotesDirty)
             this.CheckNewNotes();
     }
 
@@ -550,7 +550,7 @@ internal sealed partial class ModEntry : Mod
         this.NotesDirty = true;
     }
 
-    /// <summary>Tell the player, with a message, when a note they weren't told about shows in the book. The first time it only remembers the notes already there, so a save which already has notes doesn't get a message for each. The first note comes with the book, which has its own message. Once all the notes were told it does nothing, and before that it only looks at the notes still not told.</summary>
+    /// <summary>Tell the player, with a message, when a note they weren't told about shows in the book. The first time it only remembers the notes already there, so a save which already has notes doesn't get a message for each. The first note comes with the book, which has its own message. Once all the notes were told it does nothing, and before that it only looks at the notes still not told. It runs on the first tick the player is free after something that can unlock a note happened, so while a menu is open the message waits, and a note the player already read in the book gets no message.</summary>
     private void CheckNewNotes()
     {
         if (this.NotesAllTold || !this.NotesDirty)
@@ -595,7 +595,19 @@ internal sealed partial class ModEntry : Mod
         if (unlocked == this.NotesTold && !first)
             return;
 
-        bool announce = !first && unlocked != this.NotesTold;
+
+        // the message is there to send the player to the book, so a note the player already read in it doesn't need one
+        bool announce = false;
+        int fresh = unlocked & ~this.NotesTold;
+        if (!first && fresh != 0)
+        {
+            HashSet<int> seen = this.GetSeenNotes();
+            for (int number = 1; number <= NoteCount; number++)
+            {
+                if ((fresh & (1 << (number - 1))) != 0 && !seen.Contains(number))
+                    announce = true;
+            }
+        }
         this.NotesTold = unlocked;
 
         var told = new System.Text.StringBuilder();
