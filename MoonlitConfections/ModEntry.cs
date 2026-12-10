@@ -286,7 +286,9 @@ internal sealed partial class ModEntry : Mod
                     if (fields.Length < 2)
                         continue;
 
-                    fields[1] = $"{fields[1].Trim()} {this.MoonlitCrownId} {this.MidnightHeartId}".Trim();
+                    // the chocolates this villager loves on their own, besides the Crown and the Midnight Heart
+                    string own = string.Join(" ", LovedChocolates(name).Select(this.ChocolateIdFor));
+                    fields[1] = $"{fields[1].Trim()} {this.MoonlitCrownId} {this.MidnightHeartId} {own}".Trim();
                     tastes[name] = string.Join("/", fields);
                 }
             });
@@ -300,6 +302,16 @@ internal sealed partial class ModEntry : Mod
                 string line = $"$c 0.5#{this.Helper.Translation.Get("gift.crown.1")}#{this.Helper.Translation.Get("gift.crown.2")}";
                 dialogue[$"AcceptGift_(O){this.MoonlitCrownId}"] = line;
                 dialogue[$"AcceptBirthdayGift_(O){this.MoonlitCrownId}"] = line;
+
+                // what this villager says when given a chocolate they love: one own line for each, on a birthday too
+                string npc = e.NameWithoutLocale.BaseName.Substring("Characters/Dialogue/".Length);
+                foreach (string chocolate in LovedChocolates(npc))
+                {
+                    string own = this.Helper.Translation.Get($"gift.{npc.ToLowerInvariant()}.{chocolate}");
+                    string id = this.ChocolateIdFor(chocolate);
+                    dialogue[$"AcceptGift_(O){id}"] = own;
+                    dialogue[$"AcceptBirthdayGift_(O){id}"] = own;
+                }
             });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Objects"))
@@ -480,6 +492,35 @@ internal sealed partial class ModEntry : Mod
     {
         return !name.StartsWith("Universal_") && this.Helper.GameContent.Load<Dictionary<string, string>>("Data/NPCGiftTastes").ContainsKey(name);
     }
+
+    /// <summary>The chocolates each villager loves on their own, by text key. Everyone also loves the Moonlit Crown and the Midnight Heart. The rest of the chocolates are liked, as the game likes artisan goods (Sebastian hates them, as in the game).</summary>
+    private static readonly Dictionary<string, string[]> OwnLoves = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Abigail"] = new[] { "phantom-truffle", "memory-of-beginnings" },
+        ["Sebastian"] = new[] { "moonlit-bar", "ancient-reverie" },
+        ["Haley"] = new[] { "honey-wisp", "starlit-praline" },
+        ["Emily"] = new[] { "dawn-mocha", "heart-of-the-journey" },
+        ["Penny"] = new[] { "autumn-ember", "moonlit-bar" },
+        ["Leah"] = new[] { "crown-of-mastery", "honey-wisp" }
+    };
+
+    private static string[] LovedChocolates(string npc) => OwnLoves.TryGetValue(npc, out string[]? list) ? list : Array.Empty<string>();
+
+    /// <summary>The item ID of a chocolate from its text key.</summary>
+    private string ChocolateIdFor(string key) => key switch
+    {
+        "moonlit-bar" => this.MoonlitBarId,
+        "phantom-truffle" => this.PhantomTruffleId,
+        "honey-wisp" => this.HoneyWispId,
+        "autumn-ember" => this.AutumnEmberId,
+        "dawn-mocha" => this.DawnMochaId,
+        "starlit-praline" => this.StarlitPralineId,
+        "ancient-reverie" => this.AncientReverieId,
+        "memory-of-beginnings" => this.MemoryBeginningsId,
+        "heart-of-the-journey" => this.HeartJourneyId,
+        "crown-of-mastery" => this.CrownMasteryId,
+        _ => throw new ArgumentException($"Unknown chocolate '{key}'.", nameof(key))
+    };
 
     private bool HeldCrownLastTick;
     private bool CrownGivenKnown;

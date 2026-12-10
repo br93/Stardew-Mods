@@ -13,6 +13,7 @@ retesting after changes.
 | Tier IV fillings (items, icons, recipes) | Passed |
 | Moonlit Crown song (chords, long notes, counters row, instructions) | Passed |
 | Gifts: Moonlit Crown and Midnight Heart (loved by all, Crown lines, normal friendship, the mark of the first Crown given) | Passed (end to end, on a new save) |
+| Gifts: loved chocolates and own lines of Abigail, Sebastian, Haley, Emily, Penny and Leah | Not tested |
 | Stage, note and status commands (refactor of the test commands) | Passed (end to end, on a new save) |
 | Message of a new note in the book (four random lines) and "The pages end here." (rewritten to use less memory) | Passed |
 | The "..." after the last note when the notes fill the page | Passed |
@@ -97,6 +98,7 @@ in the final versions too, to help test future updates. The stage and note comma
 | `player_add (O)br93.MoonlitConfections_TwilightSpark` | Gives a Twilight Spark. The others are `EclipseEssence` and `MemoryEmber`, in the same form. |
 | `player_add (BC)br93.MoonlitConfections_ChocolatierTable` | Gives a Chocolatier Table. |
 | `world_settime 2540` | Sets the time of the day (here 1:40 a.m.), to test the refusal after 2 a.m. |
+| `debug warptocharacter Abigail` | Takes you to the villager, wherever they are. `debug wtc Abigail` is the short form. |
 | `player_add (O)br93.MoonlitConfections_MoonlitBar` | Gives a Moonlit Bar. |
 | `player_add (O)br93.MoonlitConfections_PhantomTruffle` | Gives a Phantom Truffle. |
 | `player_add (O)br93.MoonlitConfections_HoneyWisp` | Gives a Honey Wisp. |
@@ -807,6 +809,30 @@ friendship (in points, 250 a heart, a loved gift gives 80), `world_setseason fal
 | Look at the SMAPI log after giving a Crown | The line "The Moonlit Crown was given to a villager." shows once, with the first Crown given, and not again with the next ones. |
 | Give a Crown when the friendship is already at the top | Nothing breaks, the game caps the hearts. |
 | Check the line of other gifts (a flower, a Midnight Heart) | The villagers answer as they always did. |
+
+## Gifts: loved chocolates of Abigail, Sebastian, Haley, Emily, Penny and Leah
+
+Use `player_add name br93.MoonlitConfections_<Chocolate>` (for example `MoonlitBar`, `PhantomTruffle`, `HoneyWisp`, `AutumnEmber`, `DawnMocha`, `StarlitPraline`, `AncientReverie`, `MemoryOfBeginnings`, `HeartOfTheJourney`, `CrownOfMastery`) and `player_setfriendship <Name> 0`. Use a normal day with no birthday, and one gift per villager per day (`world_setday` changes the day). To reach each villager fast, go to them with `debug warptocharacter <Name>`.
+
+| Villager | Loves | Gets a normal "liked" reaction | Notes |
+|---|---|---|---|
+| Abigail | Phantom Truffle, Memory of Beginnings | The other chocolates | |
+| Sebastian | Moonlit Bar, Ancient Reverie | Hates the others, as in the game | |
+| Haley | Honey Wisp, Starlit Praline | The other chocolates | |
+| Emily | Dawn Mocha, Heart of the Journey | The other chocolates | |
+| Penny | Autumn Ember, Moonlit Bar | The other chocolates | |
+| Leah | Crown of Mastery, Honey Wisp | The other chocolates | |
+
+| Step | Expected result |
+|---|---|
+| Give each loved chocolate to its villager (12 gifts, one per day) | The villager says the own line of that chocolate, with your name where the line has `@`, and the friendship goes up by the normal amount of a loved gift (80 points). |
+| Give a loved chocolate of Normal quality, and another of Gold quality | Both are loved. Gold gives more friendship, as with any loved gift. |
+| Give a villager of the group a chocolate they don't love, such as Moonlit Bar to Abigail | A normal "liked" reaction of the game (not the line of a loved chocolate). |
+| Give Sebastian a chocolate he doesn't love, such as Honey Wisp | He hates it, as in the game, and the friendship goes down. |
+| Give a loved chocolate to a villager on their birthday (such as Abigail on fall 13) | The same own line, and the normal birthday friendship of a loved gift. |
+| Check the Social tab of each villager after the gift | Write down whether the chocolate appears among the loved gifts, because it may not show until the game records it. |
+| Give a Crown or a Midnight Heart to each villager of the group | They still love them, with the usual lines. |
+| Check a villager outside the group, such as Sam, with Moonlit Bar | A normal "liked" reaction (artisan goods), as before. |
 
 ## Minigame songs of Tier IV
 

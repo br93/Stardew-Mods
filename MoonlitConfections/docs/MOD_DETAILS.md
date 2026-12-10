@@ -500,8 +500,22 @@ without touching it, that ghost is lost until the next day. Once you touch it, i
 - **The first Crown given.** The mod saves a mark that a Crown was given to someone, without saying to whom, for the
   final event. While the mark isn't saved, the mod checks it once per tick only while a Crown is in your hands. After
   the mark, it checks nothing.
+- **Chocolates loved by their own villagers.** Some villagers love two more chocolates, picked from what they like in
+  the game and from the text of the chocolate. They love them in any quality, with the normal friendship of a loved
+  gift, and each gets an own line, on birthdays too:
+
+  | Villager | Loves |
+  |---|---|
+  | Abigail | Phantom Truffle, Memory of Beginnings |
+  | Sebastian | Moonlit Bar, Ancient Reverie |
+  | Haley | Honey Wisp, Starlit Praline |
+  | Emily | Dawn Mocha, Heart of the Journey |
+  | Penny | Autumn Ember, Moonlit Bar |
+  | Leah | Crown of Mastery, Honey Wisp |
+
 - **The other chocolates.** The game already makes artisan goods a liked gift for villagers, so every other chocolate
-  is liked, except by those who dislike artisan goods. Specific tastes for the other ten chocolates are planned.
+  is liked, except by those who dislike or hate artisan goods. Sebastian hates artisan goods in the game, so he hates
+  the chocolates he doesn't love: that was kept on purpose. The tastes of the rest of the villagers are planned.
 
 ## 11. What the mod keeps in the save
 
@@ -526,8 +540,9 @@ The letters read, and the recipes learned, are kept by the game itself (the mail
 
 Not in the mod yet. They are approved or being thought out, and come one feature at a time.
 
-- **Tastes of the other ten chocolates.** Which villagers love, like, dislike or hate each one, with own lines for
-  the favorites. In groups of villagers, each group approved before it enters the mod.
+- **Chocolate tastes of the other villagers.** Which chocolates each loves, with own lines. The first group (Abigail,
+  Sebastian, Haley, Emily, Penny and Leah) is done. The rest come in groups of about six, each approved before it
+  enters the mod.
 - **The Dance of the Moonlight Jellies.** On the morning of the 28th of summer, once per save and only if you have the
   recipe book, a letter from the ghost asks you to bring a Midnight Heart to the lights on the beach. When you enter
   the festival with one in your backpack (any quality), it is spent and a message says that every conversation
