@@ -536,10 +536,14 @@ without touching it, that ghost is lost until the next day. Once you touch it, i
   | Sandy | Starlit Praline, Dawn Mocha |
   | Leo | Autumn Ember, Memory of Beginnings |
   | Krobus | Ancient Reverie, Phantom Truffle |
+  | Dwarf | Crown of Mastery, Ancient Reverie |
+  | Wizard | Memory of Beginnings, Starlit Praline |
+  | Jas | Honey Wisp, Moonlit Bar |
+  | Vincent | Phantom Truffle, Autumn Ember |
 
 - **The other chocolates.** The game already makes artisan goods a liked gift for villagers, so every other chocolate
-  is liked, except by those who dislike or hate artisan goods. Sebastian hates artisan goods in the game, so he hates
-  the chocolates he doesn't love: that was kept on purpose. The tastes of the rest of the villagers are planned.
+  is liked. The exceptions are Sebastian, Jas and Vincent, who hate artisan goods in the game: they hate the
+  chocolates they don't love, and that was kept on purpose. All 22 villagers who take gifts are in the table above.
 
 ## 11. What the mod keeps in the save
 
@@ -564,10 +568,6 @@ The letters read, and the recipes learned, are kept by the game itself (the mail
 
 Not in the mod yet. They are approved or being thought out, and come one feature at a time.
 
-- **Chocolate tastes of the other villagers.** Which chocolates each loves, with own lines. The first five groups (Abigail,
-  Sebastian, Haley, Emily, Penny and Leah; Maru, Alex, Shane, Elliott, Harvey and Sam; Robin, Demetrius, Caroline,
-  Pierre, Lewis and Marnie; Jodi, Kent, Gus, Pam, George and Evelyn; Clint, Linus, Willy, Sandy, Leo and Krobus) are done. Jas and Vincent, who hate artisan goods in the game, come in the last group. The rest come in groups of about six, each approved before it
-  enters the mod.
 - **The Dance of the Moonlight Jellies.** On the morning of the 28th of summer, once per save and only if you have the
   recipe book, a letter from the ghost asks you to bring a Midnight Heart to the lights on the beach. When you enter
   the festival with one in your backpack (any quality), it is spent and a message says that every conversation
