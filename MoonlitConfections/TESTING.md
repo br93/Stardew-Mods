@@ -12,13 +12,13 @@ retesting after changes.
 | Moonlit Crown (item, icon, recipe with the Gold rule, slot, song, notes 9 and 10, the give commands) | Passed |
 | Tier IV fillings (items, icons, recipes) | Passed |
 | Moonlit Crown song (chords, long notes, counters row, instructions) | Passed |
-| Gifts: Moonlit Crown and Midnight Heart (loved by all, Crown lines and friendship) | Not tested |
-| Stage, note and status commands (refactor of the test commands) | Not tested |
-| Message of a new note in the book (four random lines) and "The pages end here." (rewritten to use less memory, test again) | Not tested |
-| The "..." after the last note when the notes fill the page | Not tested |
-| Opening chests and other things with the book in hand (mouse and gamepad) | Not tested |
-| The message of a new note comes as soon as the player is free, and not for a note already read | Not tested |
-| Ghost's notes 4 to 8 in the new order and with the new texts | Not tested |
+| Gifts: Moonlit Crown and Midnight Heart (loved by all, Crown lines, normal friendship, the mark of the first Crown given) | Passed (end to end, on a new save) |
+| Stage, note and status commands (refactor of the test commands) | Passed (end to end, on a new save) |
+| Message of a new note in the book (four random lines) and "The pages end here." (rewritten to use less memory) | Passed |
+| The "..." after the last note when the notes fill the page | Passed |
+| Opening chests and other things with the book in hand (mouse and gamepad) | Passed |
+| The message of a new note comes as soon as the player is free, and not for a note already read | Passed |
+| Ghost's notes 4 to 8 in the new order and with the new texts | Passed |
 | Minigame songs of Tier IV | Passed |
 | Change keys of the minigame (keyboard, mouse and gamepad, per save, swap, Reset, Done) | Passed |
 | Build, install and loading in SMAPI | Passed (with warning `CS9057`) |
@@ -26,7 +26,7 @@ retesting after changes.
 | Letter after harvesting a Sweet Gem Berry | Passed |
 | Smaller stationery texture (320x204) | Passed |
 | Garden pot harvest | Not tested |
-| Berries which must not send the letter (bought, received, from a chest) | Not tested |
+| Berries which must not send the letter (bought, received, from a chest) | Passed |
 | Gem Cocoa item | Passed |
 | Spirit Roaster machine | Passed |
 | Spirit Roaster crafting recipe | Passed |
@@ -70,7 +70,7 @@ Use a **new save or a copy of a save**. Never test on your only copy.
 
 ## Console commands
 
-All the commands used in the tests below, to run in the SMAPI console with a save loaded. `player_add` and
+This is the one place where the test commands are described. All the commands used in the tests below, to run in the SMAPI console with a save loaded. `player_add` and
 `world_setseason` come from SMAPI's Console Commands mod, and `debug ...` commands are the game's own. Spaces
 inside names need the quotes shown. The `moonlit_...` commands are the mod's own test commands: they stay in the mod
 in the final versions too, to help test future updates. The stage and note commands are in their own tables after this one.
@@ -105,7 +105,7 @@ in the final versions too, to help test future updates. The stage and note comma
 | `moonlit_ghost` | Makes a gentle ghost appear two tiles in front of you. You can say which material it leaves (`moonlit_ghost twilight`, `moonlit_ghost eclipse` or `moonlit_ghost memory`). Without it, the material is the one of the Mines floor you are on (Twilight Spark if you are not in the Mines). It's the mod's own test command. |
 | `moonlit_ghost_floors` | Shows the Mines floor of the gentle ghost of each of the three areas today, whether you reached the area and whether the ghost is waiting, collected or lost. `moonlit_ghost_floors reset` makes today's ghosts wait again. It's the mod's own test command. |
 | `moonlit_status` | Shows the stage the save is in, the list of stages, the letters, recipes, book, the counters of every chocolate, the notes reached, told and seen, the Moonlit Crown, and for Tier II, III and IV whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It's the mod's own test command. |
-| `moonlit_minigame moonlit-bar` | Opens the rhythm minigame of a song, without the table. The others are `phantom-truffle`, `honey-wisp`, `midnight-heart`, `autumn-ember`, `dawn-mocha`, `starlit-praline` and `ancient-reverie`. It's the mod's own test command. |
+| `moonlit_minigame <song>` | Opens the rhythm minigame of a song, without the table, as practice (no cost and no reward). At the end the console shows the Perfect, Good and Miss counts, the score, the quality and the quantity. Songs: `moonlit-bar`, `phantom-truffle`, `honey-wisp`, `midnight-heart`, `autumn-ember`, `dawn-mocha`, `starlit-praline`, `ancient-reverie`, `memory-of-beginnings`, `heart-of-the-journey`, `crown-of-mastery` and `moonlit-crown`. With a wrong name, it lists the valid ones. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
 | `debug craftingrecipe br93.MoonlitConfections_ChocolatierTable` | Teaches the Chocolatier Table crafting recipe. |
 | `player_add name "Hardwood" 10` | Gives 10 Hardwood, for the recipe test. |
