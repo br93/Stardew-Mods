@@ -31,7 +31,7 @@ retesting after changes.
 | Letter stationery, text and title, delivered with the console command | Passed |
 | Letter after harvesting a Sweet Gem Berry | Passed |
 | Smaller stationery texture (320x204) | Passed |
-| The Dance of the Moonlight Jellies (letter, Midnight Heart spent, +40 friendship per villager) | Not tested |
+| The Dance of the Moonlight Jellies (letter, Midnight Heart spent, +40 friendship per villager) | Passed |
 | Garden pot harvest | Not tested |
 | Berries which must not send the letter (bought, received, from a chest) | Passed |
 | Gem Cocoa item | Passed |
@@ -901,11 +901,7 @@ summer (`world_setseason summer`), `debug wtc <Name>`.
   festival conversation grants that friendship and then opens the dialogue with the villager as speaker, which is what
   the mod looks at. So the +40 adds to the +20.
 
-**To verify in the game:**
-
-- Whether the bonus is given at the moment the dialogue opens, and for every villager who talks (the game only opens
-  a conversation for villagers with something to say in the festival).
-- Whether the heart is spent right when you enter the festival, and not before or after the fade.
+**Verified in the game:** the bonus is given when the dialogue opens, to the villagers who talk, and the Midnight Heart is spent on entering the festival.
 
 ## Minigame songs of Tier IV
 
