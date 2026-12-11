@@ -1,0 +1,10 @@
+{
+  "Name": "Junimo Nonogram",
+  "Author": "br93",
+  "Version": "1.0.0",
+  "Description": "Replaces Junimo Kart in the Stardrop Saloon with a nonogram puzzle game, with the same rewards.",
+  "UniqueID": "br93.JunimoNonogram",
+  "EntryDll": "JunimoNonogram.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": []
+}
