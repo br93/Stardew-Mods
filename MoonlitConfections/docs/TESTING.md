@@ -1,6 +1,6 @@
 # Testing
 
-## Results (version 0.1.0)
+## Results (version 1.0.0)
 
 Reported by the author on Linux (.NET 6 SDK, Stardew Valley 1.6.15, SMAPI 4.5.2). Results were reported by test
 group, so not every row in the tables below was confirmed one by one. The tables remain the checklist for
@@ -1165,4 +1165,4 @@ computer with 1 GB of RAM is the only real proof of the limit.
 
 | Feature | Without the mod (VmRSS) | With the mod (VmRSS) | Difference |
 |---|---|---|---|
-| Version 0.1.0 | Not measured | Not measured | |
+| Version 1.0.0 | Not measured | Not measured | |

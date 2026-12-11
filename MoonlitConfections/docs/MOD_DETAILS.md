@@ -12,7 +12,7 @@ the chain can be skipped:
 **harvest a berry → letters → Spirit Roaster → Gem Cocoa → Chocolatier Table → chocolates by tier → recipe book and
 notes → Moonlit Crown → gift.**
 
-This file describes the mod as it is in version 0.1.0, checked against the code. What is planned but not built is
+This file describes the mod as it is in version 1.0.0, checked against the code. What is planned but not built is
 only in the last section, "Planned". Numbers are the ones in the code. In-game text is in English.
 
 **How the file is organized.**
@@ -575,7 +575,6 @@ A collection goal: give every villager one of the two chocolates that villager l
   **Every Heart Given** is given ("Give every villager a chocolate they love."). It shows in the Collections tab, with
   name and description, before New Tomorrow. It doesn't need the final scene. Leo, Kent, Krobus, the Wizard and the
   Dwarf are all needed.
-- **Limitation.** Gifts given before this was added left no record and don't count.
 - **How it is checked.** Only with events: when the backpack changes, 34 numbers are compared, and the check stops when
   all the villagers are marked.
 
@@ -649,5 +648,5 @@ The letters read, and the recipes learned, are kept by the game itself (the mail
 
 Not in the mod yet. They are approved or being thought out, and come one feature at a time.
 
-- **Secret recipes.** Four, without notes in the book.
-- **Settings.** A way to turn modules (such as the gifts) on and off.
+Nothing is approved to come next. Secret recipes and settings were dropped on purpose: the mod has no settings and
+always does everything.
