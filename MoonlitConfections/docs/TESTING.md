@@ -33,7 +33,7 @@ retesting after changes.
 | Smaller stationery texture (320x204) | Passed |
 | The Dance of the Moonlight Jellies (letter, Midnight Heart spent, +40 friendship per villager) | Passed |
 | The final scene with the Old Mariner (letter, scene, note 11, achievement New Tomorrow) | Not tested |
-| Every Heart Given (marks and achievement) | Not tested |
+| Every Heart Given (marks and achievement) | Passed |
 | Garden pot harvest | Not tested |
 | Berries which must not send the letter (bought, received, from a chest) | Passed |
 | Gem Cocoa item | Passed |
@@ -118,7 +118,7 @@ in the final versions too, to help test future updates. The stage and note comma
 | `moonlit_ending` | Takes you to the Beach and plays the final scene, whether or not the Crown was given. It's the mod's own test command. |
 | `debug festival summer28` | Starts the festival of the Moonlight Jellies (sets season, day and time and warps you). |
 | `moonlit_hearts_almost` | Marks all the villagers but Abigail as having got one of their chocolates, to test the last gift and the achievement Every Heart Given. It's the mod's own test command. |
-| `moonlit_hearts_reset` | Clears the marks, the bonuses given and the achievement Every Heart Given. It's the mod's own test command. |
+| `moonlit_hearts_reset` | Clears the marks and the achievement Every Heart Given. It's the mod's own test command. |
 | `moonlit_status` | Shows the stage the save is in, the list of stages, the letters, recipes, book, the counters of every chocolate, the notes reached, told and seen, the Moonlit Crown, and for Tier II, III and IV whether it is unlocked and how many units of each recipe of the tier below are made, out of the units needed. It's the mod's own test command. |
 | `moonlit_minigame <song>` | Opens the rhythm minigame of a song, without the table, as practice (no cost and no reward). At the end the console shows the Perfect, Good and Miss counts, the score, the quality and the quantity. Songs: `moonlit-bar`, `phantom-truffle`, `honey-wisp`, `midnight-heart`, `autumn-ember`, `dawn-mocha`, `starlit-praline`, `ancient-reverie`, `memory-of-beginnings`, `heart-of-the-journey`, `crown-of-mastery` and `moonlit-crown`. With a wrong name, it lists the valid ones. It's the mod's own test command. |
 | `debug craftingrecipe br93.MoonlitConfections_SpiritRoaster` | Teaches the Spirit Roaster crafting recipe. |
@@ -985,6 +985,8 @@ The mod keeps which villagers got one of the two chocolates they love, and when 
 - Whether it works for the last chocolate of a stack.
 - Whether the achievement shows before New Tomorrow in the tab.
 - Whether Krobus, the Dwarf and the Wizard can be found by the mod.
+
+**Verified in the game:** the marks, the last gift and the achievement work, and the achievement shows in the Collections tab before New Tomorrow.
 
 ## Minigame songs of Tier IV
 
