@@ -564,6 +564,21 @@ without touching it, that ghost is lost until the next day. Once you touch it, i
   is liked. The exceptions are Sebastian, Jas and Vincent, who hate artisan goods in the game: they hate the
   chocolates they don't love, and that was kept on purpose. All 34 villagers who take gifts are in the table above.
 
+### Every Heart Given
+
+A collection goal: give every villager one of the two chocolates that villager loves.
+
+- **The marks.** The mod keeps, in silence and at any time, which villagers got one of the two chocolates they love
+  (the tables above). The Midnight Heart and the Crown don't count (they are loved by everybody). A gift is found when
+  the backpack changes and a villager got a gift at the same time.
+- **The achievement.** When all the **34** villagers of the list have got one of their chocolates, the achievement
+  **Every Heart Given** is given ("Give every villager a chocolate they love."). It shows in the Collections tab, with
+  name and description, before New Tomorrow. It doesn't need the final scene. Leo, Kent, Krobus, the Wizard and the
+  Dwarf are all needed.
+- **Limitation.** Gifts given before this was added left no record and don't count.
+- **How it is checked.** Only with events: when the backpack changes, 34 numbers are compared, and the check stops when
+  all the villagers are marked.
+
 ## 11. The Dance of the Moonlight Jellies
 
 The 28th of summer is the night of the lights on the water. In the story, it is the night the ghost remembers best:
@@ -624,6 +639,7 @@ files.
 | `CrownGiven` | A Moonlit Crown was given to a villager |
 | `FestivalYear`, `FestivalDay`, `FestivalMet` | The year the Midnight Heart was spent at the festival, the day the bonus is on, and the villagers who gave it |
 | `EndingDone` | The final scene was seen |
+| `HeartsGiven` | The villagers who got one of the two chocolates they love, at any time |
 | `GhostToday/<area>` | What happened today to the gentle ghost of an area (waiting, collected or lost) |
 | `Bind/<lane>/Key`, `Bind/<lane>/Pad` | The keys and pad buttons chosen in the minigame |
 
@@ -633,12 +649,5 @@ The letters read, and the recipes learned, are kept by the game itself (the mail
 
 Not in the mod yet. They are approved or being thought out, and come one feature at a time.
 
-- **Every Heart Given (approved, not built).** After the final scene, the first chocolate the player gives to each
-  villager among the two that villager loves gives **+250 friendship** (one heart) on top of the 80 points of the game,
-  once per villager, with a message in the corner that names the villager and says the bonus. The mod keeps, in silence
-  and also before the scene, which villagers already got one of their chocolates. When all 34 villagers have it, the
-  achievement **Every Heart Given** ("Give every villager a chocolate they love.") is given, whether or not the final
-  scene was seen. It shows in the Collections tab before New Tomorrow, with name and description. Gifts given before
-  the feature existed can't be counted.
 - **Secret recipes.** Four, without notes in the book.
 - **Settings.** A way to turn modules (such as the gifts) on and off.

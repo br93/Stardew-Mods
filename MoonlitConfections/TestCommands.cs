@@ -271,7 +271,7 @@ internal sealed partial class ModEntry
         foreach (string key in player.modData.Keys.Where(k => k.StartsWith(madePrefix) || k.StartsWith(unlockedPrefix)
             || k == this.BookReceivedKey || k == this.BookPendingKey || k == this.NotesSeenKey || k == this.NotesNotifiedKey
             || k == this.CrownReadyKey || k == this.CrownGivenKey || k == this.TableBoughtKey
-            || k == this.EndingDoneKey || k == this.FestivalYearKey || k == this.FestivalDayKey || k == this.FestivalMetKey).ToList())
+            || k == this.HeartsGivenKey || k == this.EndingDoneKey || k == this.FestivalYearKey || k == this.FestivalDayKey || k == this.FestivalMetKey).ToList())
         {
             player.modData.Remove(key);
         }
@@ -288,6 +288,7 @@ internal sealed partial class ModEntry
         this.EndingPlaying = false;
         player.eventsSeen.Remove(this.EndingEventId);
         player.achievements.Remove(NewTomorrowAchievementId);
+        player.achievements.Remove(EveryHeartGivenAchievementId);
         player.craftingRecipes.Remove(this.SpiritRoasterId);
         player.craftingRecipes.Remove(this.ChocolatierTableId);
 
@@ -384,6 +385,7 @@ internal sealed partial class ModEntry
         this.ResetNotesCache();
         this.CrownGivenKnown = false;
         this.StartEndingWatch();
+        this.StartHeartsDay();
     }
 
     /// <summary>The stage the save is in: the last one whose end was reached.</summary>
@@ -474,6 +476,7 @@ internal sealed partial class ModEntry
         text.AppendLine($"Moonlit Crown: ingredients together {player.modData.ContainsKey(this.CrownReadyKey)}, made {this.IsCrownMade()}, given as a gift {player.modData.ContainsKey(this.CrownGivenKey)}.");
         text.AppendLine($"Festival: {this.FestivalState()}");
         text.AppendLine($"Ending: {this.EndingState()}");
+        text.AppendLine($"Hearts: {this.HeartsState()}");
         this.Monitor.Log(text.ToString().TrimEnd(), LogLevel.Info);
 
         this.LogTierProgress();

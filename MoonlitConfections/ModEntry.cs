@@ -205,6 +205,7 @@ internal sealed partial class ModEntry : Mod
         this.WorkshopLetterId = $"{modId}_WorkshopLetter";
         this.InitFestival(modId);
         this.InitEnding(modId);
+        this.InitHearts(modId);
 
         this.ShowTableQuery = $"{modId}_ShowTable";
         this.ShowTableRecipeQuery = $"{modId}_ShowTableRecipe";
@@ -223,6 +224,8 @@ internal sealed partial class ModEntry : Mod
         this.RegisterTestCommands(helper);
         helper.ConsoleCommands.Add("moonlit_festival", "Puts the ghost's letter for the Dance of the Moonlight Jellies in the mailbox and turns on the festival friendship bonus today (40 points from each villager who talks to you, once each), without spending a Midnight Heart. It's the mod's own test command.", this.OnFestivalCommand);
         helper.ConsoleCommands.Add("moonlit_ending", "Takes you to the Beach and plays the final scene with the Old Mariner, whether or not the Moonlit Crown was given. It's the mod's own test command.", this.OnEndingCommand);
+        helper.ConsoleCommands.Add("moonlit_hearts_almost", "Marks all the villagers but the first one as having got one of their chocolates, to test the last gift and the achievement Every Heart Given. It's the mod's own test command.", this.OnHeartsAlmostCommand);
+        helper.ConsoleCommands.Add("moonlit_hearts_reset", "Clears the villagers marked for Every Heart Given and the bonus given, and takes the achievement away. It's the mod's own test command.", this.OnHeartsResetCommand);
         helper.ConsoleCommands.Add("moonlit_shop", "Opens the Traveling Cart shop wherever you are, to test what it sells.", this.OnShopCommand);
 
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
@@ -235,6 +238,7 @@ internal sealed partial class ModEntry : Mod
         {
             this.OnDayStartedFestival();
             this.StartEndingWatch();
+            this.StartHeartsDay();
         };
         helper.Events.Display.MenuChanged += this.OnMenuChanged;
         helper.Events.Display.RenderedWorld += this.OnRenderedWorld;
@@ -429,9 +433,17 @@ internal sealed partial class ModEntry : Mod
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Achievements"))
         {
-            // name^description^shown before earned^prerequisite^hat (none). "false" makes it a secret one: the game draws a pale star with "???" until it is earned
-            e.Edit(asset => asset.AsDictionary<int, string>().Data[NewTomorrowAchievementId] =
-                $"{this.Helper.Translation.Get("achievement.newtomorrow.name")}^{this.Helper.Translation.Get("achievement.newtomorrow.description")}^false^-1^-1");
+            // name^description^shown before earned^prerequisite^hat (none). Every Heart Given goes first, so it shows before New Tomorrow
+            e.Edit(asset =>
+            {
+                var achievements = asset.AsDictionary<int, string>().Data;
+                achievements[EveryHeartGivenAchievementId] =
+                    $"{this.Helper.Translation.Get("achievement.everyheartgiven.name")}^{this.Helper.Translation.Get("achievement.everyheartgiven.description")}^true^-1^-1";
+
+                // "false" makes New Tomorrow a secret one: the game draws a pale star with "???" until it is earned
+                achievements[NewTomorrowAchievementId] =
+                    $"{this.Helper.Translation.Get("achievement.newtomorrow.name")}^{this.Helper.Translation.Get("achievement.newtomorrow.description")}^false^-1^-1";
+            });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/mail"))
         {
@@ -489,6 +501,8 @@ internal sealed partial class ModEntry : Mod
         this.FestivalMet.Clear();
         this.EndingWatch = false;
         this.EndingPlaying = false;
+        this.HeartsWatch = false;
+        this.HeartsGiven.Clear();
     }
 
     /// <summary>Hide the floating truffle of the table a moment after a chocolate was made.</summary>
@@ -1406,6 +1420,8 @@ internal sealed partial class ModEntry : Mod
     {
         if (!e.IsLocalPlayer)
             return;
+
+        this.CheckHeartGifts(e);
 
         // a table which arrives while a shop is open was bought, and is not offered again
         string tableId = $"(BC){this.ChocolatierTableId}";
