@@ -38,10 +38,25 @@ The rewards and marks of Junimo Kart are the same. Journey of the Prairie King i
 
 ## 4. The puzzles
 
-30 hand-made pictures (items of the game, Junimos and creatures, things of the town), with colors, each of which can be
-solved by logic, without guessing.
+The 30 puzzles of the mod come from sprites of the game itself, read while the game runs. Nothing of the game is
+copied into the mod. All kinds of assets can be used: objects, tools and weapons, monsters and animals, villagers,
+and large items.
 
-**The files.** One JSON file for each puzzle, and the name of the file is its id:
+- **How a puzzle is made.** The mod takes the outline of a sprite: a square with a visible pixel is "contains", and a
+  transparent one is "does not contain". The clues are worked out from that. When the puzzle is solved, its squares
+  take the colors of the sprite.
+- **Six levels of five puzzles**, ordered by difficulty: level 1 has the simplest outlines, and level 6 the most
+  complex ones. The grid has the size of the sprite, up to 25×25. Larger sprites aren't used.
+- **Only puzzles which can be solved by logic.** The line solver must finish the grid without guessing. A scan tool
+  of the mod (a console command) goes through the assets, checks every outline, and writes to the log the id, the
+  size, the number of filled squares and a difficulty note. The list of the 30 (`progress.json`) is made from that
+  log.
+- **A texture mod** that changes a sprite changes its puzzle. If the puzzle stops being valid, it is left out, and
+  Progress Mode says so.
+
+**Puzzles of the player.** The player can add pictures by putting files in the `custom-puzzles/` folder of the mod
+(loose files only, no subfolders). The id of each one is `custom/` and the name of the file. They show only in Free
+Play; Progress Mode always uses the 30 of the mod. Each file is a JSON:
 
 ```json
 {
@@ -53,29 +68,18 @@ solved by logic, without guessing.
 
 - `rows` has one line of text for each row of the grid. A `.` is an empty square, and any other letter is a filled
   square which takes the color of that letter in `palette` when the puzzle is solved.
-- The clues aren't in the file: the mod works them out from the picture when it loads it.
-- **Puzzles of the player.** The player can add or change pictures by putting files in a folder of the mod. They show
-  only in Free Play; Progress Mode always uses the 30 of the mod.
+- The clues aren't in the file: the mod works them out from the picture.
 - **A puzzle is refused** (and the SMAPI log says why) if the file can't be read, the picture is empty or all filled,
   a color isn't in the palette, the line solver can't finish it (it would need guessing), or it is larger than
   25×25. There is no scrolling or zooming.
-
-Six levels of five puzzles: two of the smaller grid and three of the larger. Width × height, up to 25×25.
-
-| Level | Smaller grid (×2) | Larger grid (×3) |
-|---|---|---|
-| 1 | 5×5 | 5×10 |
-| 2 | 8×8 | 10×10 |
-| 3 | 10×15 | 12×15 |
-| 4 | 15×15 | 15×20 |
-| 5 | 20×20 | 20×25 |
-| 6 | 22×25 | 25×25 |
+- The mod makes the folder if it isn't there, with a short text file asking not to delete it when updating.
+  `build.sh` keeps the folder when it replaces the mod.
 
 ## 5. Rewards and marks
 
 - **Progress Mode** (the six levels): the same reward and mark as beating Progress Mode in Junimo Kart (the letter
   `JunimoKart` with the arcade machine, the next day).
-- **Free Play** (any puzzle): each solved puzzle gives 4 points for each square of its grid. The points count for
+- **Free Play** (any puzzle): each solved puzzle gives 4 points for each square of its grid (width × height). The points count for
   Mr. Qi's special order "Let's Play A Game" (50,000 points in 7 days).
 
 The names and the checks of the game for these are in the design document, with what isn't verified yet.
