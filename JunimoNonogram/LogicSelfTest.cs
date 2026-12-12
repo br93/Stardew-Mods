@@ -10,24 +10,6 @@ namespace JunimoNonogram;
 /// </summary>
 internal static class LogicSelfTest
 {
-    private static readonly string[] Cross =
-    {
-        "..#..",
-        "..#..",
-        "#####",
-        "..#..",
-        "..#.."
-    };
-
-    private static readonly string[] Frame =
-    {
-        "##########",
-        "#........#",
-        "#.######.#",
-        "#........#",
-        "##########"
-    };
-
     // the classic case which line logic can't finish: two answers fit the same clues
     private static readonly string[] Ambiguous =
     {
@@ -41,11 +23,11 @@ internal static class LogicSelfTest
         var solver = new LineSolver();
 
         // 1. clues
-        NonogramPuzzle cross = Create(Cross)!;
+        NonogramPuzzle cross = Create(TestPuzzles.Cross)!;
         results.Expect("Cross: row clues are 1 | 1 | 5 | 1 | 1", FormatClues(cross.RowClues) == "1 | 1 | 5 | 1 | 1");
         results.Expect("Cross: column clues are 1 | 1 | 5 | 1 | 1", FormatClues(cross.ColumnClues) == "1 | 1 | 5 | 1 | 1");
 
-        NonogramPuzzle frame = Create(Frame)!;
+        NonogramPuzzle frame = Create(TestPuzzles.Frame)!;
         results.Expect("Frame (10 x 5): row clues are 10 | 1 1 | 1 6 1 | 1 1 | 10", FormatClues(frame.RowClues) == "10 | 1 1 | 1 6 1 | 1 1 | 10");
         results.Expect("Frame (10 x 5): column clues are 5 | 1 1 | 1 1 1 | 1 1 1 | 1 1 1 | 1 1 1 | 1 1 1 | 1 1 1 | 1 1 | 5",
             FormatClues(frame.ColumnClues) == "5 | 1 1 | 1 1 1 | 1 1 1 | 1 1 1 | 1 1 1 | 1 1 1 | 1 1 1 | 1 1 | 5");
@@ -97,7 +79,7 @@ internal static class LogicSelfTest
         results.Expect("Refused: no rows", !NonogramPuzzle.TryCreate(System.Array.Empty<string>(), out _, out _));
 
         // 5. the biggest size
-        string[] big = MakeFrame(25, 25);
+        string[] big = TestPuzzles.MakeFrame(25, 25);
         bool created = NonogramPuzzle.TryCreate(big, out NonogramPuzzle? bigPuzzle, out _);
         results.Expect("Biggest size: a 25 x 25 frame is accepted", created);
         if (created)
@@ -108,6 +90,14 @@ internal static class LogicSelfTest
             results.Expect("Biggest size: the 25 x 25 frame can be solved", solved);
             monitor.Log($"Solving the 25 x 25 frame took {watch.Elapsed.TotalMilliseconds:0.00} ms.", LogLevel.Info);
         }
+
+        // 6. the most clues a line can have, and numbers with two digits
+        NonogramPuzzle? dense = Create(TestPuzzles.MakeCheckerboard(25, 25));
+        results.Expect("Dense: the first row of the 25 x 25 checkerboard has 13 clues", dense != null && dense.RowClues[0].Length == 13 && dense.ColumnClues[0].Length == 13);
+
+        NonogramPuzzle? wide = Create(TestPuzzles.MakeWideNumbers());
+        results.Expect("Wide: the first row has clues 11 11, the second has 0, and the first column has 13 clues",
+            wide != null && FormatClues(new[] { wide.RowClues[0], wide.RowClues[1] }) == "11 11 | 0" && wide.ColumnClues[0].Length == 13);
 
         results.Finish();
     }
@@ -141,26 +131,6 @@ internal static class LogicSelfTest
         var rows = new string[count];
         for (int i = 0; i < count; i++)
             rows[i] = i == 0 ? new string('#', width) : new string('.', width);
-
-        return rows;
-    }
-
-    private static string[] MakeFrame(int width, int height)
-    {
-        var rows = new string[height];
-        for (int y = 0; y < height; y++)
-        {
-            if (y == 0 || y == height - 1)
-            {
-                rows[y] = new string('#', width);
-                continue;
-            }
-
-            var row = new StringBuilder(new string('.', width));
-            row[0] = '#';
-            row[width - 1] = '#';
-            rows[y] = row.ToString();
-        }
 
         return rows;
     }

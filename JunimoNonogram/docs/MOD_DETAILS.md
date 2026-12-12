@@ -110,7 +110,10 @@ Step 3, the logic (no screen yet): `NonogramPuzzle` keeps the answer, the clues 
 "does not contain"), and checks them (not finished, wrong or correct). `LineSolver` says whether a puzzle can be finished
 by line logic alone. Both are allocated once per puzzle and don't allocate while playing. A puzzle is refused if it
 is empty, uneven, bigger than 25 x 25, has other characters, or has no filled cell or no empty cell. The console command
-`nonogram_test` runs the checks. Everything else above is planned.
+`nonogram_test` runs the checks. Step 4a, drawing (waiting for a test): `PuzzleView` draws the panel, the grid, the clues, the marks and the highlight under the
+cursor ("contains" is the star of the Special Items & Powers tab, cut out of the game's own sprite without the tab around it,
+and "does not contain" is the X of the menu close button, also cut out without the button around it, both read from the game's own textures), with a cell size worked out to fit the window (when the screen opens and when the window changes size, never
+while drawing). `TestPuzzles` has the plain shapes used by the tests. Everything else above is planned.
 
 The title of the machine's question box ("Junimo Kart") is changed to "Junimo Nonogram" by editing the game's text
 (`Strings/Locations`, key `Saloon_Arcade_Minecart_Menu`) when the game loads it. Only the words "Junimo Kart" are replaced,

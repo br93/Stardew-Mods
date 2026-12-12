@@ -26,7 +26,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add(
             "nonogram_open",
-            "Opens the nonogram test screen, without Junimo Kart. Use 'nonogram_open progress' or 'nonogram_open free'. It's the mod's own test command.",
+            "Opens a test puzzle, without Junimo Kart. Use 'nonogram_open [progress|free] [cross|frame|big|dense|wide] [demo]'. It's the mod's own test command.",
             this.OnOpenCommand
         );
 
@@ -53,11 +53,19 @@ internal sealed class ModEntry : Mod
         });
     }
 
+    /// <summary>The game the machine opens, until the real puzzles come in step 6: the test cross.</summary>
     private IMinigame CreateGame(int kartMode)
+    {
+        TestPuzzles.TryCreate("cross", out NonogramPuzzle? puzzle, out string name);
+        return this.CreateGame(kartMode, puzzle!, name);
+    }
+
+    private IMinigame CreateGame(int kartMode, NonogramPuzzle puzzle, string puzzleName)
     {
         string modeKey = kartMode == KartProgressMode ? "test.mode.progress" : kartMode == KartEndlessMode ? "test.mode.free" : "test.mode.unknown";
         ITranslationHelper text = this.Helper.Translation;
-        return new NonogramMinigame(text.Get("test.title"), text.Get(modeKey), text.Get("test.hint"));
+        string header = $"{text.Get("test.title")} - {text.Get(modeKey)} - {puzzleName}";
+        return new NonogramMinigame(header, text.Get("test.hint"), puzzle);
     }
 
     private void OnOpenCommand(string command, string[] args)
@@ -74,7 +82,30 @@ internal sealed class ModEntry : Mod
             return;
         }
 
-        int mode = args.Length > 0 && args[0].Equals("free", StringComparison.OrdinalIgnoreCase) ? KartEndlessMode : KartProgressMode;
-        Game1.currentMinigame = this.CreateGame(mode);
+        int mode = KartProgressMode;
+        string puzzleName = "cross";
+        bool demo = false;
+        foreach (string arg in args)
+        {
+            if (arg.Equals("progress", StringComparison.OrdinalIgnoreCase))
+                mode = KartProgressMode;
+            else if (arg.Equals("free", StringComparison.OrdinalIgnoreCase))
+                mode = KartEndlessMode;
+            else if (arg.Equals("demo", StringComparison.OrdinalIgnoreCase))
+                demo = true;
+            else
+                puzzleName = arg;
+        }
+
+        if (!TestPuzzles.TryCreate(puzzleName, out NonogramPuzzle? puzzle, out string displayName))
+        {
+            this.Monitor.Log($"There is no test puzzle called '{puzzleName}'. Use cross, frame, big, dense or wide.", LogLevel.Warn);
+            return;
+        }
+
+        if (demo)
+            TestPuzzles.ApplyDemoMarks(puzzle!);
+
+        Game1.currentMinigame = this.CreateGame(mode, puzzle!, displayName);
     }
 }
