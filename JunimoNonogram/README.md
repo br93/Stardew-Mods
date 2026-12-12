@@ -3,7 +3,8 @@
 A Stardew Valley mod that replaces the Junimo Kart game in the Stardrop Saloon with a nonogram puzzle game. Playing
 the nonogram gives the same rewards and marks as playing Junimo Kart. Journey of the Prairie King isn't touched.
 
-The mod is still being built: this is the repository only, and the game isn't in it yet.
+The mod is still being built: for now, Junimo Kart is replaced with a test screen, and the nonogram itself isn't in
+it yet.
 
 ## What you need
 

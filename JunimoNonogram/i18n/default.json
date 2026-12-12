@@ -1,1 +1,8 @@
-{}
+{
+  "test.title": "Junimo Nonogram",
+  "test.mode.progress": "Progress Mode",
+  "test.mode.free": "Free Play",
+  "test.mode.unknown": "Unknown mode",
+  "test.hint": "This is a test screen. Press Esc to leave.",
+  "game.name": "Junimo Nonogram"
+}

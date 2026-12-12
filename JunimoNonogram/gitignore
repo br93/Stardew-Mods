@@ -1,9 +1,0 @@
-# build output
-bin/
-obj/
-
-# log written by build.sh
-build.log
-
-# art and puzzle drafts, never part of the mod
-preview/

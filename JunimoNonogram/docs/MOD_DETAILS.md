@@ -103,4 +103,15 @@ All in the save of the player (`modData`), under the key prefix `br93.JunimoNono
 
 ## 8. Planned
 
-Everything above. Nothing of the game itself has been built yet.
+Built so far (step 2, waiting for a test): when Junimo Kart opens, it is replaced with a test screen which shows the
+mode and leaves with Esc. Everything else above is planned.
+
+The title of the machine's question box ("Junimo Kart") is changed to "Junimo Nonogram" by editing the game's text
+(`Strings/Locations`, key `Saloon_Arcade_Minecart_Menu`) when the game loads it. Only the words "Junimo Kart" are replaced,
+so the rest of the text stays. It costs nothing while playing.
+
+How the replacement works: a single Harmony patch (prefix) on Junimo Kart's own `tick` method. The game calls that method
+only while Junimo Kart is open, so the mod does no work at all while the player does anything else (no event on every
+tick, no check). On the first call, the patch unloads the kart, puts the nonogram as the current minigame and skips the
+kart's tick. If the patch fails, it logs the error and lets the kart run normally. It also covers the portable machine
+and the `debug minegame` commands.

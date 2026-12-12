@@ -4,6 +4,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
 
+    <!-- needed for the one patch that replaces Junimo Kart -->
+    <EnableHarmony>true</EnableHarmony>
+
     <!-- never deploy or zip the art and puzzle drafts -->
     <IgnoreModFilePatterns>^preview[/\\]</IgnoreModFilePatterns>
   </PropertyGroup>
