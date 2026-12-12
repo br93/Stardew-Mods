@@ -4,7 +4,7 @@ This guide is organized by step. A step gets its tests when its code is written.
 
 | What | Result |
 |---|---|
-| Build | Not tested |
+| Build | Passed |
 | Memory use on the 1 GB device | Not measured |
 
 ## Step 1: repository preparation
@@ -13,7 +13,7 @@ Nothing to test: it has only the base files of the mod, `build.sh` and the docs.
 
 ## Step 2: Junimo Kart is replaced with a test screen
 
-Result: not tested.
+Result: all tests passed.
 
 There is no nonogram yet. This step only checks that the mod takes the place of Junimo Kart. The test screen is a dark
 screen with the title, the mode and a line which says to press Esc.
@@ -79,7 +79,33 @@ A build error or a log line may show these:
 
 ## Step 3: nonogram logic
 
-Not written yet.
+Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms.
+
+There is still no screen for the nonogram. This step only checks the logic: the clues taken from a drawing, the solver
+which says whether a puzzle can be finished without guessing, and the check of the player's marks. The mod's own
+command `nonogram_test` runs all the checks on plain test shapes (a cross, a frame and others, not game art) and writes
+each result to the SMAPI log. Nothing here changes how the game plays.
+
+### Preparation (once)
+
+1. Build and copy the mod (see `docs/BUILD.md`) and start the game with SMAPI.
+2. You don't need a save: the command works from the title screen too.
+
+### The tests
+
+| # | What to do | What should happen |
+|---|---|---|
+| 1 | Build the mod | The build passes. If it fails, send me the error |
+| 2 | Type `nonogram_test` in the SMAPI console | The log shows 23 lines starting with `[PASS]` and then "Nonogram logic: 23 passed, 0 failed." No line starts with `[FAIL]` |
+| 3 | Look at the line "Solving the 25 x 25 frame took ... ms" | It shows a time. Tell me the number (it should be a few milliseconds at most; I don't know the speed of the 1 GB device, so this number is for you to compare) |
+| 4 | Type `nonogram_test` a second time | The same 23 passed again, with no error: running it twice doesn't break anything |
+
+If a line starts with `[FAIL]`, send me that line and the ones around it.
+
+### Not verified before writing the code
+
+- Nothing left. The code was built and tested by the author, and the line-solver algorithm was also checked with an
+  equal copy written in Python.
 
 ## Step 4: interface
 

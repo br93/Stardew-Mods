@@ -103,8 +103,14 @@ All in the save of the player (`modData`), under the key prefix `br93.JunimoNono
 
 ## 8. Planned
 
-Built so far (step 2, waiting for a test): when Junimo Kart opens, it is replaced with a test screen which shows the
-mode and leaves with Esc. Everything else above is planned.
+Built so far (step 2, tested; step 3, tested): when Junimo Kart opens, it is replaced with a test screen which shows the
+mode and leaves with Esc.
+
+Step 3, the logic (no screen yet): `NonogramPuzzle` keeps the answer, the clues and the player's marks (empty, "contains",
+"does not contain"), and checks them (not finished, wrong or correct). `LineSolver` says whether a puzzle can be finished
+by line logic alone. Both are allocated once per puzzle and don't allocate while playing. A puzzle is refused if it
+is empty, uneven, bigger than 25 x 25, has other characters, or has no filled cell or no empty cell. The console command
+`nonogram_test` runs the checks. Everything else above is planned.
 
 The title of the machine's question box ("Junimo Kart") is changed to "Junimo Nonogram" by editing the game's text
 (`Strings/Locations`, key `Saloon_Arcade_Minecart_Menu`) when the game loads it. Only the words "Junimo Kart" are replaced,

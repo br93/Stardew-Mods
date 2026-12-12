@@ -1,0 +1,217 @@
+using System;
+
+namespace JunimoNonogram;
+
+/// <summary>What the player marked on a cell.</summary>
+internal enum CellState : byte
+{
+    /// <summary>Not marked yet. It never counts as correct.</summary>
+    Empty = 0,
+
+    /// <summary>Marked "contains".</summary>
+    Filled = 1,
+
+    /// <summary>Marked "does not contain".</summary>
+    Crossed = 2
+}
+
+/// <summary>The answer when the player presses the finish button.</summary>
+internal enum CheckResult
+{
+    /// <summary>At least one cell isn't marked.</summary>
+    Incomplete,
+
+    /// <summary>Every cell is marked, but at least one is wrong.</summary>
+    Wrong,
+
+    /// <summary>Every cell is marked and correct.</summary>
+    Correct
+}
+
+/// <summary>
+/// One puzzle: the answer, the clues taken from it and what the player marked. Everything is allocated once, when the
+/// puzzle is created. Playing it (setting cells, checking) allocates nothing.
+/// </summary>
+internal sealed class NonogramPuzzle
+{
+    /// <summary>The biggest side of a grid, like the official limit.</summary>
+    public const int MaxSize = 25;
+
+    private readonly bool[] solution;
+    private readonly CellState[] cells;
+
+    public int Width { get; }
+    public int Height { get; }
+
+    /// <summary>The clues of each row, from left to right. A row with nothing has a single 0.</summary>
+    public int[][] RowClues { get; }
+
+    /// <summary>The clues of each column, from top to bottom. A column with nothing has a single 0.</summary>
+    public int[][] ColumnClues { get; }
+
+    private NonogramPuzzle(int width, int height, bool[] solution)
+    {
+        this.Width = width;
+        this.Height = height;
+        this.solution = solution;
+        this.cells = new CellState[solution.Length];
+
+        this.RowClues = new int[height][];
+        for (int y = 0; y < height; y++)
+            this.RowClues[y] = ComputeClues(solution, y * width, 1, width);
+
+        this.ColumnClues = new int[width][];
+        for (int x = 0; x < width; x++)
+            this.ColumnClues[x] = ComputeClues(solution, x, width, height);
+    }
+
+    /// <summary>
+    /// Builds a puzzle from rows of text, where '#' is a filled cell and '.' is an empty one.
+    /// It refuses a grid which is empty, has uneven rows, is bigger than 25 x 25, has other characters, has no filled
+    /// cell or has no empty cell.
+    /// </summary>
+    public static bool TryCreate(string[]? rows, out NonogramPuzzle? puzzle, out string error)
+    {
+        puzzle = null;
+
+        if (rows is null || rows.Length == 0)
+        {
+            error = "The puzzle has no rows.";
+            return false;
+        }
+
+        int height = rows.Length;
+        int width = rows[0]?.Length ?? 0;
+        if (width == 0)
+        {
+            error = "The puzzle has an empty row.";
+            return false;
+        }
+
+        if (width > MaxSize || height > MaxSize)
+        {
+            error = $"The puzzle is {width} x {height}, and the biggest size is {MaxSize} x {MaxSize}.";
+            return false;
+        }
+
+        var grid = new bool[width * height];
+        int filled = 0;
+        for (int y = 0; y < height; y++)
+        {
+            string? row = rows[y];
+            if (row is null || row.Length != width)
+            {
+                error = $"Row {y + 1} doesn't have {width} cells like the first one.";
+                return false;
+            }
+
+            for (int x = 0; x < width; x++)
+            {
+                char c = row[x];
+                if (c == '#')
+                {
+                    grid[y * width + x] = true;
+                    filled++;
+                }
+                else if (c != '.')
+                {
+                    error = $"Row {y + 1} has the character '{c}', and only '#' and '.' are allowed.";
+                    return false;
+                }
+            }
+        }
+
+        if (filled == 0)
+        {
+            error = "The puzzle has no filled cell.";
+            return false;
+        }
+
+        if (filled == grid.Length)
+        {
+            error = "The puzzle has no empty cell.";
+            return false;
+        }
+
+        puzzle = new NonogramPuzzle(width, height, grid);
+        error = string.Empty;
+        return true;
+    }
+
+    public CellState GetCell(int x, int y)
+    {
+        return this.cells[y * this.Width + x];
+    }
+
+    public void SetCell(int x, int y, CellState state)
+    {
+        this.cells[y * this.Width + x] = state;
+    }
+
+    /// <summary>Whether this cell is filled in the answer. The solver uses it, and the game shouldn't show it.</summary>
+    public bool IsSolutionFilled(int x, int y)
+    {
+        return this.solution[y * this.Width + x];
+    }
+
+    /// <summary>Clears everything the player marked.</summary>
+    public void Reset()
+    {
+        Array.Clear(this.cells, 0, this.cells.Length);
+    }
+
+    /// <summary>
+    /// What the finish button answers. A cell not marked never counts as correct, so one empty cell is always
+    /// <see cref="CheckResult.Incomplete"/>, even if another one is wrong.
+    /// </summary>
+    public CheckResult Check()
+    {
+        bool wrong = false;
+        for (int i = 0; i < this.cells.Length; i++)
+        {
+            CellState state = this.cells[i];
+            if (state == CellState.Empty)
+                return CheckResult.Incomplete;
+
+            if ((state == CellState.Filled) != this.solution[i])
+                wrong = true;
+        }
+
+        return wrong ? CheckResult.Wrong : CheckResult.Correct;
+    }
+
+    /// <summary>The runs of filled cells of a line, or a single 0 if there is none.</summary>
+    private static int[] ComputeClues(bool[] grid, int start, int step, int count)
+    {
+        int runs = 0;
+        bool inRun = false;
+        for (int i = 0; i < count; i++)
+        {
+            bool filled = grid[start + i * step];
+            if (filled && !inRun)
+                runs++;
+            inRun = filled;
+        }
+
+        if (runs == 0)
+            return new[] { 0 };
+
+        var clues = new int[runs];
+        int index = -1;
+        inRun = false;
+        for (int i = 0; i < count; i++)
+        {
+            bool filled = grid[start + i * step];
+            if (filled)
+            {
+                if (!inRun)
+                    index++;
+                clues[index]++;
+            }
+
+            inRun = filled;
+        }
+
+        return clues;
+    }
+}

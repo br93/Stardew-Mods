@@ -29,6 +29,12 @@ internal sealed class ModEntry : Mod
             "Opens the nonogram test screen, without Junimo Kart. Use 'nonogram_open progress' or 'nonogram_open free'. It's the mod's own test command.",
             this.OnOpenCommand
         );
+
+        helper.ConsoleCommands.Add(
+            "nonogram_test",
+            "Runs the checks of the nonogram logic (clues, solver, answer check) and writes the results to the log. It's the mod's own test command.",
+            (_, _) => LogicSelfTest.Run(this.Monitor)
+        );
     }
 
     /// <summary>Changes the title of the machine's question box. It runs only when the game loads that text asset.</summary>
