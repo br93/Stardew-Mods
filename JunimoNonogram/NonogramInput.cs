@@ -19,8 +19,11 @@ internal readonly struct InputSample
     /// <summary>The "does not contain" button of the keyboard or the gamepad.</summary>
     public bool NotContains { get; init; }
 
-    /// <summary>The B button of the gamepad.</summary>
-    public bool Back { get; init; }
+    /// <summary>The Enter key or the Y button of the gamepad: the finish button.</summary>
+    public bool Finish { get; init; }
+
+    /// <summary>Esc, the menu key of the game or the B button of the gamepad.</summary>
+    public bool Leave { get; init; }
 
     public bool MouseLeft { get; init; }
     public bool MouseRight { get; init; }
@@ -39,6 +42,7 @@ internal sealed class NonogramInput
     private readonly Keys[] rightKeys;
     private readonly Keys[] containsKeys;
     private readonly Keys[] notContainsKeys;
+    private readonly Keys[] leaveKeys;
 
     /// <summary>Works out which keys each button has, from the options of the game, once.</summary>
     public NonogramInput()
@@ -49,6 +53,7 @@ internal sealed class NonogramInput
         this.rightKeys = KeysOf(Game1.options.moveRightButton, Keys.Right);
         this.containsKeys = KeysOf(Game1.options.useToolButton);
         this.notContainsKeys = KeysOf(Game1.options.actionButton);
+        this.leaveKeys = KeysOf(Game1.options.menuButton, Keys.Escape);
     }
 
     public InputSample Sample()
@@ -65,7 +70,8 @@ internal sealed class NonogramInput
             Right = AnyDown(keys, this.rightKeys) || pad.IsButtonDown(Buttons.DPadRight) || pad.IsButtonDown(Buttons.LeftThumbstickRight),
             Contains = AnyDown(keys, this.containsKeys) || pad.IsButtonDown(Buttons.X),
             NotContains = AnyDown(keys, this.notContainsKeys) || pad.IsButtonDown(Buttons.A),
-            Back = pad.IsButtonDown(Buttons.B),
+            Finish = keys.IsKeyDown(Keys.Enter) || pad.IsButtonDown(Buttons.Y),
+            Leave = AnyDown(keys, this.leaveKeys) || pad.IsButtonDown(Buttons.B),
             MouseLeft = mouse.LeftButton == ButtonState.Pressed,
             MouseRight = mouse.RightButton == ButtonState.Pressed
         };

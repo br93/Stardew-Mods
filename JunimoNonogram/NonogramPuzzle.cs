@@ -49,12 +49,27 @@ internal sealed class NonogramPuzzle
     /// <summary>The clues of each column, from top to bottom. A column with nothing has a single 0.</summary>
     public int[][] ColumnClues { get; }
 
+    /// <summary>How many cells have no mark. The finish button only works when this is 0.</summary>
+    public int EmptyCount { get; private set; }
+
+    /// <summary>Goes up each time a cell changes, so the screen can tell when to forget a message.</summary>
+    public int Version { get; private set; }
+
+    /// <summary>For each row, whether the cells marked "contains" make exactly the clues of the row. The clues of such a row are faded.</summary>
+    public bool[] RowDone { get; }
+
+    /// <summary>The same for the columns.</summary>
+    public bool[] ColumnDone { get; }
+
     private NonogramPuzzle(int width, int height, bool[] solution)
     {
         this.Width = width;
         this.Height = height;
         this.solution = solution;
         this.cells = new CellState[solution.Length];
+        this.EmptyCount = solution.Length;
+        this.RowDone = new bool[height];
+        this.ColumnDone = new bool[width];
 
         this.RowClues = new int[height][];
         for (int y = 0; y < height; y++)
@@ -63,6 +78,8 @@ internal sealed class NonogramPuzzle
         this.ColumnClues = new int[width][];
         for (int x = 0; x < width; x++)
             this.ColumnClues[x] = ComputeClues(solution, x, width, height);
+
+        this.RefreshAllLines();
     }
 
     /// <summary>
@@ -145,7 +162,21 @@ internal sealed class NonogramPuzzle
 
     public void SetCell(int x, int y, CellState state)
     {
-        this.cells[y * this.Width + x] = state;
+        int index = y * this.Width + x;
+        CellState old = this.cells[index];
+        if (old == state)
+            return;
+
+        this.cells[index] = state;
+        this.Version++;
+        if (old == CellState.Empty)
+            this.EmptyCount--;
+        else if (state == CellState.Empty)
+            this.EmptyCount++;
+
+        // only the row and the column of the cell can change
+        this.RowDone[y] = this.LineMatches(y * this.Width, 1, this.Width, this.RowClues[y]);
+        this.ColumnDone[x] = this.LineMatches(x, this.Width, this.Height, this.ColumnClues[x]);
     }
 
     /// <summary>Whether this cell is filled in the answer. The solver uses it, and the game shouldn't show it.</summary>
@@ -158,6 +189,43 @@ internal sealed class NonogramPuzzle
     public void Reset()
     {
         Array.Clear(this.cells, 0, this.cells.Length);
+        this.EmptyCount = this.cells.Length;
+        this.Version++;
+        this.RefreshAllLines();
+    }
+
+    private void RefreshAllLines()
+    {
+        for (int y = 0; y < this.Height; y++)
+            this.RowDone[y] = this.LineMatches(y * this.Width, 1, this.Width, this.RowClues[y]);
+        for (int x = 0; x < this.Width; x++)
+            this.ColumnDone[x] = this.LineMatches(x, this.Width, this.Height, this.ColumnClues[x]);
+    }
+
+    /// <summary>Whether the runs of cells marked "contains" in a line are exactly its clues. A line with the single clue 0 matches when it has none.</summary>
+    private bool LineMatches(int start, int step, int count, int[] clues)
+    {
+        int found = 0;
+        int run = 0;
+        for (int i = 0; i <= count; i++)
+        {
+            bool filled = i < count && this.cells[start + i * step] == CellState.Filled;
+            if (filled)
+            {
+                run++;
+            }
+            else if (run > 0)
+            {
+                if (found >= clues.Length || clues[found] != run)
+                    return false;
+
+                found++;
+                run = 0;
+            }
+        }
+
+        int expected = clues[0] == 0 ? 0 : clues.Length;
+        return found == expected;
     }
 
     /// <summary>

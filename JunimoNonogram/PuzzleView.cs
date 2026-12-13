@@ -24,6 +24,7 @@ internal sealed class PuzzleView : IDisposable
     private static readonly Color HoverLineColor = new(236, 212, 160);
     private static readonly Color HoverCellColor = new(255, 236, 180);
     private static readonly Color ClueColor = new(60, 40, 25);
+    private static readonly Color FadedClueColor = ClueColor * 0.3f;
 
     // the marks are icons the game already has, read from its own textures when the screen opens:
     // "contains" is only the star of the Special Items & Powers tab (the tab around it is left out), taken from
@@ -117,8 +118,8 @@ internal sealed class PuzzleView : IDisposable
         return screenX >= this.gridX && screenY >= this.gridY && x < this.puzzle.Width && y < this.puzzle.Height;
     }
 
-    /// <summary>Draws everything. The row and column of the cursor are highlighted.</summary>
-    public void Draw(SpriteBatch b, int cursorX, int cursorY)
+    /// <summary>Draws everything. The row and column of the cursor are highlighted (nothing is highlighted when showCursor is false, which is when the buttons are selected). The clues of the lines which are done are faded.</summary>
+    public void Draw(SpriteBatch b, int cursorX, int cursorY, bool showCursor)
     {
         int cell = this.cell;
         int width = this.puzzle.Width;
@@ -134,8 +135,8 @@ internal sealed class PuzzleView : IDisposable
         {
             for (int x = 0; x < width; x++)
             {
-                bool inRow = y == cursorY;
-                bool inColumn = x == cursorX;
+                bool inRow = showCursor && y == cursorY;
+                bool inColumn = showCursor && x == cursorX;
                 Color color = inRow && inColumn ? HoverCellColor : inRow || inColumn ? HoverLineColor : CellColor;
 
                 int left = this.gridX + x * cell + 1;
@@ -167,12 +168,13 @@ internal sealed class PuzzleView : IDisposable
         for (int y = 0; y < this.puzzle.Height; y++)
         {
             int[] clues = this.puzzle.RowClues[y];
+            Color clueColor = this.puzzle.RowDone[y] ? FadedClueColor : ClueColor;
             float textY = this.gridY + y * this.cell + (this.cell - textHeight) / 2f;
             for (int j = 0; j < clues.Length; j++)
             {
                 int slot = this.rowSlots - clues.Length + j;
                 float textX = this.originX + slot * this.cell + (this.cell - this.numberWidth[clues[j]] * this.textScale) / 2f;
-                b.DrawString(Game1.smallFont, this.numberText[clues[j]], new Vector2((float)Math.Round(textX), (float)Math.Round(textY)), ClueColor, 0f, Vector2.Zero, this.textScale, SpriteEffects.None, 0f);
+                b.DrawString(Game1.smallFont, this.numberText[clues[j]], new Vector2((float)Math.Round(textX), (float)Math.Round(textY)), clueColor, 0f, Vector2.Zero, this.textScale, SpriteEffects.None, 0f);
             }
         }
 
@@ -180,12 +182,13 @@ internal sealed class PuzzleView : IDisposable
         for (int x = 0; x < this.puzzle.Width; x++)
         {
             int[] clues = this.puzzle.ColumnClues[x];
+            Color clueColor = this.puzzle.ColumnDone[x] ? FadedClueColor : ClueColor;
             for (int j = 0; j < clues.Length; j++)
             {
                 int slot = this.columnSlots - clues.Length + j;
                 float textX = this.gridX + x * this.cell + (this.cell - this.numberWidth[clues[j]] * this.textScale) / 2f;
                 float textY = this.originY + slot * this.cell + (this.cell - textHeight) / 2f;
-                b.DrawString(Game1.smallFont, this.numberText[clues[j]], new Vector2((float)Math.Round(textX), (float)Math.Round(textY)), ClueColor, 0f, Vector2.Zero, this.textScale, SpriteEffects.None, 0f);
+                b.DrawString(Game1.smallFont, this.numberText[clues[j]], new Vector2((float)Math.Round(textX), (float)Math.Round(textY)), clueColor, 0f, Vector2.Zero, this.textScale, SpriteEffects.None, 0f);
             }
         }
     }

@@ -102,7 +102,52 @@ internal static class LogicSelfTest
         // 7. the cursor and the marking (the part of the controls which doesn't need the game)
         RunControllerChecks(results);
 
+        // 8. what the finish button and the faded clues need
+        RunProgressChecks(results);
+
         results.Finish();
+    }
+
+    private static void RunProgressChecks(Results results)
+    {
+        NonogramPuzzle puzzle = Create(TestPuzzles.Cross)!;
+        results.Expect("Progress: a new puzzle has 25 empty cells", puzzle.EmptyCount == 25);
+
+        int version = puzzle.Version;
+        puzzle.SetCell(2, 0, CellState.Filled);
+        results.Expect("Progress: marking a cell takes one from the empty count and changes the version", puzzle.EmptyCount == 24 && puzzle.Version == version + 1);
+
+        puzzle.SetCell(2, 0, CellState.Filled);
+        results.Expect("Progress: marking a cell with the mark it already has changes nothing", puzzle.EmptyCount == 24 && puzzle.Version == version + 1);
+
+        puzzle.SetCell(2, 0, CellState.Crossed);
+        results.Expect("Progress: changing one mark to the other doesn't change the empty count", puzzle.EmptyCount == 24);
+
+        puzzle.SetCell(2, 0, CellState.Filled);
+        results.Expect("Done lines: one star in the top row fades its clue, and the column is not done yet", puzzle.RowDone[0] && !puzzle.ColumnDone[2]);
+
+        for (int y = 1; y < 5; y++)
+            puzzle.SetCell(2, y, CellState.Filled);
+        results.Expect("Done lines: five stars in the middle column fade its clue (5)", puzzle.ColumnDone[2] && puzzle.RowDone[2]);
+
+        puzzle.SetCell(3, 0, CellState.Filled);
+        results.Expect("Done lines: a row with a run of 2 where the clue is 1 is not done", !puzzle.RowDone[0]);
+
+        puzzle.SetCell(3, 0, CellState.Crossed);
+        results.Expect("Done lines: a cross next to the star doesn't change a done row", puzzle.RowDone[0]);
+
+        puzzle.Reset();
+        results.Expect("Progress: Reset makes every cell empty again and no line done", puzzle.EmptyCount == 25 && !puzzle.RowDone[0] && !puzzle.ColumnDone[2]);
+
+        NonogramPuzzle? wide = Create(TestPuzzles.MakeWideNumbers());
+        results.Expect("Done lines: a line whose clue is 0 starts done, and stops being done with a star",
+            wide != null && wide.RowDone[1] && Mark(wide, 0, 1) && !wide.RowDone[1]);
+    }
+
+    private static bool Mark(NonogramPuzzle puzzle, int x, int y)
+    {
+        puzzle.SetCell(x, y, CellState.Filled);
+        return true;
     }
 
     private static void RunControllerChecks(Results results)

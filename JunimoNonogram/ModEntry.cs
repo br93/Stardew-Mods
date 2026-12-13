@@ -65,7 +65,16 @@ internal sealed class ModEntry : Mod
         string modeKey = kartMode == KartProgressMode ? "test.mode.progress" : kartMode == KartEndlessMode ? "test.mode.free" : "test.mode.unknown";
         ITranslationHelper text = this.Helper.Translation;
         string header = $"{text.Get("test.title")} - {text.Get(modeKey)} - {puzzleName}";
-        return new NonogramMinigame(header, text.Get("test.hint"), puzzle, message => this.Monitor.Log(message, LogLevel.Info));
+        var texts = new GameTexts(
+            text.Get("test.hint"),
+            text.Get("game.finish"),
+            text.Get("game.restart"),
+            text.Get("game.message.wrong"),
+            text.Get("game.message.solved"),
+            text.Get("game.leave.question"),
+            text.Get("game.leave.yes"),
+            text.Get("game.leave.no"));
+        return new NonogramMinigame(header, texts, puzzle, message => this.Monitor.Log(message, LogLevel.Info));
     }
 
     private void OnOpenCommand(string command, string[] args)

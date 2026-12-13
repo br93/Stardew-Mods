@@ -79,7 +79,7 @@ A build error or a log line may show these:
 
 ## Step 3: nonogram logic
 
-Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms. Two checks were added later, in step 4a (dense and wide puzzles), so the command ran 25 checks. Seven more were added in step 4b (the cursor and the marking), so it now runs 32.
+Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms. Two checks were added later, in step 4a (dense and wide puzzles), so the command ran 25 checks. Seven more were added in step 4b (the cursor and the marking), and ten in step 4c (empty cells and done lines), so it now runs 42.
 
 There is still no screen for the nonogram. This step only checks the logic: the clues taken from a drawing, the solver
 which says whether a puzzle can be finished without guessing, and the check of the player's marks. The mod's own
@@ -162,7 +162,7 @@ Preparation: build and copy the mod (see `docs/BUILD.md`), start the game and lo
 
 ### Part 4b: marking the cells
 
-Result: mouse (left button) and keyboard tested and working. The right button was fixed and tested. The gamepad skipped cells and its buttons didn't mark, so the input was rewritten (see below); it needs a new test of everything, because all the devices now go through the same code.
+Result: all tests passed (mouse, keyboard and gamepad), after the input was rewritten to read the real devices each tick.
 
 You can now mark cells. There is still no finish button (that is 4c), so nothing says whether you solved the puzzle,
 except one line in the log when you leave. The mouse, the keyboard and the gamepad share one cursor (the highlighted
@@ -213,9 +213,57 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 - Whether a button down when the screen opens (the machine is opened with the use button) marks a cell. I start those
   as "down", so it shouldn't.
 
-### Parts 4c and 4d
+### Part 4c: the finish button, restart and leaving
 
-Not written yet: 4c the finish button and the warnings; 4d sounds, music and the reveal of the picture.
+Result: waiting for a test.
+
+From this part on, **Esc no longer leaves at once**: it asks "Leave this puzzle?" first (see test 11). In the older tests of
+4a and 4b, "press Esc" now means "press Esc, then choose Leave".
+
+What is new: a **Finish** button and a **Restart** button under the grid; the clues of a row or column fade when its
+stars make exactly its clues; the answer to Finish; and the question before leaving.
+
+| What | Mouse | Keyboard | Gamepad |
+|---|---|---|---|
+| Select a button | Move over it | Down from the last row, then left and right (up goes back to the grid) | The same with the D-pad |
+| Press the selected button | Left click | Enter, or the mark keys | Y, or X or A |
+| Finish (from the grid) | Click the button | Enter | Y |
+| Leave question | Esc | Esc (or the menu key of the game) | B |
+
+The rules: Finish is dimmed until every cell has a mark, and then it answers "Solved!" or says something is wrong
+(without saying where or how many). The answer goes away as soon as a cell changes. Restart clears every mark and works at
+any time. A row or column fades its clues when its stars make exactly its clues (the crosses don't count), even if other
+cells of the grid are wrong.
+
+Preparation: build and copy the mod, start the game, load a save and run `nonogram_open progress cross`.
+
+| # | What to do | What should happen |
+|---|---|---|
+| 1 | Build the mod | The build passes. If it fails, send me the error |
+| 2 | Run `nonogram_test` in the SMAPI console | 42 passed, 0 failed |
+| 3 | Look at the Finish button, then mark all cells but one, then mark the last one | Finish is dimmed at the start and while one cell is empty. It is bright when every cell has a mark. Pressing it while dimmed does nothing |
+| 4 | Stars on the 9 cells of the cross (the middle row and the middle column), X on the other 16. Click Finish | A green "Solved!" above the buttons, and the log says "[test] Finish pressed: the puzzle is Correct." Mark or clear any cell: the message goes away |
+| 5 | Change one cell to the wrong mark and press Finish | A red text: "Something isn't right yet. Fix it and press Finish again, or restart." and the log says "... is Wrong." It doesn't say where the mistake is. Fix the cell without Restart and press Finish again: "Solved!" |
+| 6 | Clear everything (Restart). Put a star at the top of the middle column (cell 3 of the top row) | The clue of the top row (1) fades. The column is not done yet. Fill the 5 cells of the middle column with stars: its clue (5) fades, and the middle row's too. Put a star next to the first one in the top row: the top row's clue stops being faded. Change that star to an X: it fades again |
+| 7 | Run `nonogram_open progress wide`. Look at the second row | Its clue (0) is faded from the start, because there is nothing to mark. Put a star in that row: it stops being faded |
+| 8 | Keyboard: move the cursor to the last row and press the down arrow once. Then left and right. Then up | The Finish button gets a yellow outline and the grid highlight disappears. Left and right change between Finish and Restart. Up goes back to the grid, on the same cell as before. Holding down at the last row doesn't jump to the buttons: you need a new press |
+| 9 | Keyboard, with a button selected: press C, then X, then Enter (on Restart and on Finish, in turn) | Each one presses the selected button. With the grid selected, Enter presses Finish (when all cells are marked) |
+| 10 | Mouse: move over the buttons and back over the grid, click Finish and Restart, right click a button | Moving over a button selects it (yellow outline) and moving over the grid goes back to the cells. Left click presses. Right click on a button does nothing. A click on a button never marks a cell |
+| 11 | Press Esc | A dark layer and a box "Leave this puzzle?" with Stay and Leave, Stay selected. Marks don't work while it is open. Esc again closes it. Open it again: left and right choose; Enter on Stay stays; with Leave selected Enter leaves, and the log shows the "[test] The puzzle check when leaving says: ..." line. Do it also by clicking Stay and Leave |
+| 12 | Gamepad (if you have one): D-pad down from the last row, left, right, up; X or A on a button; Y; B | The same as the keyboard. Y presses Finish (or Restart if it is selected). B opens the question, B again closes it. Choose Leave with the D-pad and X or A |
+| 13 | Run `nonogram_open progress big`, `... dense` and `... wide`; make the window small and big | The grid, the message line, the buttons and the hint never overlap and are inside the window. The question box is in the middle. It's still smooth |
+
+#### Not verified before writing the code (part 4c)
+
+- The wording of the new texts (Finish, Restart, the answers, the question before leaving): they are only first drafts.
+- Whether the box of the game's menu (the one used for the panel) looks right as a button, and the yellow outline.
+- Whether Enter or Y (or the menu key of the game, E by default, which now also opens the leave question) clash with something
+  of the game while the screen is open.
+- That the mouse position of the game (`Game1.getMouseX/Y`) matches the buttons, like it matched the grid.
+
+### Part 4d
+
+Not written yet: sounds, music and the reveal of the picture.
 
 ## Step 5: sprite scan tool
 

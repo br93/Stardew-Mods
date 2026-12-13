@@ -3,6 +3,13 @@
   "test.mode.progress": "Progress Mode",
   "test.mode.free": "Free Play",
   "test.mode.unknown": "Unknown mode",
-  "test.hint": "This is a test screen. Press Esc to leave.",
-  "game.name": "Junimo Nonogram"
+  "test.hint": "This is a test screen. Esc leaves, Enter finishes.",
+  "game.name": "Junimo Nonogram",
+  "game.finish": "Finish",
+  "game.restart": "Restart",
+  "game.message.wrong": "Something isn't right yet. Fix it and press Finish again, or restart.",
+  "game.message.solved": "Solved!",
+  "game.leave.question": "Leave this puzzle?",
+  "game.leave.yes": "Leave",
+  "game.leave.no": "Stay"
 }
