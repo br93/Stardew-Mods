@@ -17,7 +17,6 @@ internal sealed class PuzzleView : IDisposable
     private const int MaxCell = 56;
     private const int Margin = 24;
     private const int Padding = 16;
-    private const int ThickEvery = 5;
 
     private static readonly Color LineColor = new(92, 60, 34);
     private static readonly Color CellColor = new(214, 186, 138);
@@ -45,6 +44,9 @@ internal sealed class PuzzleView : IDisposable
 
     // the colors of the picture, one per cell, for the reveal (null: every cell takes one plain color)
     private readonly Color[]? revealColors;
+    // where the thick lines are, made once
+    private readonly int[] columnLines;
+    private readonly int[] rowLines;
     private readonly int rowSlots;
     private readonly int columnSlots;
 
@@ -74,6 +76,8 @@ internal sealed class PuzzleView : IDisposable
     {
         this.puzzle = puzzle;
         this.revealColors = revealColors;
+        this.columnLines = GridGroups.Lines(puzzle.Width);
+        this.rowLines = GridGroups.Lines(puzzle.Height);
         this.pixel = pixel;
 
         this.lineHeight = Game1.smallFont.LineSpacing;
@@ -160,10 +164,10 @@ internal sealed class PuzzleView : IDisposable
             }
         }
 
-        // a thicker line at the border and at every 5 cells
-        for (int x = 0; x <= width; x += ThickEvery)
+        // a thicker line at the border and between the groups (see GridGroups)
+        foreach (int x in this.columnLines)
             b.Draw(this.pixel, new Rectangle(this.gridX + x * cell - this.lineThickness / 2, this.gridY - this.lineThickness / 2, this.lineThickness, height * cell + this.lineThickness), LineColor);
-        for (int y = 0; y <= height; y += ThickEvery)
+        foreach (int y in this.rowLines)
             b.Draw(this.pixel, new Rectangle(this.gridX - this.lineThickness / 2, this.gridY + y * cell - this.lineThickness / 2, width * cell + this.lineThickness, this.lineThickness), LineColor);
 
         this.DrawClues(b);

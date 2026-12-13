@@ -105,7 +105,36 @@ internal static class LogicSelfTest
         // 8. what the finish button and the faded clues need
         RunProgressChecks(results);
 
+        // 9. the groups of the thick lines
+        RunGroupChecks(results);
+
         results.Finish();
+    }
+
+    private static void RunGroupChecks(Results results)
+    {
+        results.Expect("Groups: 16 is 4 4 4 4 (not 5 5 5 1)", string.Join(" ", GridGroups.Sizes(16)) == "4 4 4 4");
+        results.Expect("Groups: 11 is 4 4 3, 9 is 5 4, 25 is 5 5 5 5 5 and 5 is a single group of 5",
+            string.Join(" ", GridGroups.Sizes(11)) == "4 4 3" && string.Join(" ", GridGroups.Sizes(9)) == "5 4"
+            && string.Join(" ", GridGroups.Sizes(25)) == "5 5 5 5 5" && string.Join(" ", GridGroups.Sizes(5)) == "5");
+        results.Expect("Groups: the thick lines of 11 are at 0, 4, 8 and 11", string.Join(" ", GridGroups.Lines(11)) == "0 4 8 11");
+
+        bool fine = true;
+        for (int side = 1; side <= NonogramPuzzle.MaxSize; side++)
+        {
+            int total = 0;
+            foreach (int size in GridGroups.Sizes(side))
+            {
+                total += size;
+                if (size > 5 || (side >= 6 && size < 3))
+                    fine = false;
+            }
+
+            if (total != side)
+                fine = false;
+        }
+
+        results.Expect("Groups: for every side from 1 to 25 the groups add up, none is above 5, and from 6 on none is below 3", fine);
     }
 
     private static void RunProgressChecks(Results results)
