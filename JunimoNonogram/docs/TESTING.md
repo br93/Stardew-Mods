@@ -310,7 +310,9 @@ the texture and the exact cut of each thing), not from guessing cuts in sheets.
 
 ### Part 5a: the items
 
-Result: waiting for a test.
+Result: the build passed and the scan ran with the item registry names I used. First run: 2468 sprites, 911 accepted (19 of them
+from mods, which are now left out), 449 with the same silhouette as another, 783 bigger than 25 x 25, 253 which line logic can't
+solve, 49 full rectangles, 23 with nothing opaque, 0 failed.
 
 The command `nonogram_scan` goes through **every item of the game** (objects, big craftables, furniture, weapons, tools, hats,
 shirts, pants, boots, wallpapers and floors, and so on), reads each sprite alone, cuts it to its opaque pixels and keeps the
@@ -345,10 +347,40 @@ Preparation: build and copy the mod, start the game and load a save.
 - The 50% opacity limit, and that shadows of sprites don't count as picture.
 - The file is written in the mod folder inside `Mods/`, so installing the mod again may delete it: copy it first.
 
-### Part 5b: animals, buildings, characters and monsters
+### Part 5b: animals, buildings and characters, and no mods
 
-Not written yet. They have bigger sprites, which the harder levels will need. `Data/FarmAnimals` gives the width and height of
-each animal sprite; the other sources need their own checks.
+Result: waiting for a test.
+
+The same command now goes through more than the items:
+
+- **Animals:** the first frame of each farm animal (`Data/FarmAnimals`: texture and sprite size).
+- **Buildings:** each building as the game draws it (`Data/Buildings`: texture and source rectangle). Most are bigger than 25 x 25
+  and will only be counted as such.
+- **Characters:** the characters which are in the locations of the world when you run it, with the frame they are showing. This
+  depends on the save: it only takes characters which are in a location at that moment.
+- **Left out:** everything whose texture or name starts with `Mods/`, so the file doesn't depend on the mods you have. For a clean
+  result, **run the scan with no other mod installed** (only SMAPI and this mod): a mod which changes the vanilla sprites or
+  adds items with the game's own textures can't be told apart.
+- **Not included:** monsters (their sprite sizes are inside the game code, not in data, so I can't cut them right), crops and
+  trees.
+
+Preparation: take the other mods out of the `Mods` folder (leave this one), build and copy the mod, start the game and load a save.
+
+| # | What to do | What should happen |
+|---|---|---|
+| 1 | Build the mod | The build passes. If it fails, send me the error (the data classes of animals and buildings are the part I couldn't verify) |
+| 2 | Run `nonogram_scan` and wait | The same summary as before, with a new line "from mods (left out)" (0 if you have no other mod), then "accepted from item / animal / building / npc: N", then the sizes. If something fails to read, the first 8 are written in the log with the reason |
+| 3 | Open `scan-result.json` and search for `animal:`, `building:` and `npc:` | There are entries for each kind (animals and characters should be there; buildings may be few or none). The name is the one the game uses |
+| 4 | Look for entries with a Width or Height of 17 to 25 | They exist (animals, characters and furniture). Tell me how many "accepted from" each kind has |
+| 5 | Send me the summary lines of the log and the `scan-result.json` file | With them I choose the 30 puzzles of the Progress Mode (step 6) |
+
+#### Not verified before writing the code (part 5b)
+
+- The data classes: `FarmAnimalData` (`Texture`, `SpriteWidth`, `SpriteHeight`) and `BuildingData` (`Texture`, `SourceRect`) from the
+  namespaces `StardewValley.GameData.FarmAnimals` and `StardewValley.GameData.Buildings`, and the asset names `Data/FarmAnimals`
+  and `Data/Buildings`. The wiki documents these fields for the data files, not the C# names.
+- For characters: `Game1.locations`, `location.characters`, `npc.Sprite.textureName.Value`, `npc.Sprite.Texture`, `npc.Sprite.SourceRect`.
+- That each animal's first frame is the one which looks down and shows the whole animal.
 
 ## Step 6: Progress Mode and Free Play, with the rewards
 

@@ -38,7 +38,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add(
             "nonogram_scan",
-            "Goes through the sprites of the game's items, finds the ones which make solvable puzzles and writes scan-result.json in the mod folder. It can take a few seconds. It's the mod's own tool.",
+            "Goes through the sprites of the game's items, animals, buildings and characters, finds the ones which make solvable puzzles and writes scan-result.json in the mod folder. It can take a few seconds. It's the mod's own tool.",
             (_, _) => this.OnScanCommand()
         );
     }
@@ -92,10 +92,12 @@ internal sealed class ModEntry : Mod
             return;
         }
 
-        this.Monitor.Log("Scanning the sprites of the items, this can take a few seconds...", LogLevel.Info);
+        this.Monitor.Log("Scanning the sprites of the game (without the mods' content), this can take a few seconds...", LogLevel.Info);
         ScanFile result = new SpriteScanner().Run(message => this.Monitor.Log(message, LogLevel.Info));
         foreach (var pair in result.Summary)
             this.Monitor.Log($"  {pair.Key}: {pair.Value}", LogLevel.Info);
+        foreach (var pair in result.AcceptedByKind)
+            this.Monitor.Log($"  accepted from {pair.Key}: {pair.Value}", LogLevel.Info);
         foreach (var pair in result.AcceptedBySize)
             this.Monitor.Log($"  accepted with the biggest side {pair.Key}: {pair.Value}", LogLevel.Info);
 

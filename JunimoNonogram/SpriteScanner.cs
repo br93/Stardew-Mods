@@ -4,6 +4,8 @@ using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
+using StardewValley.GameData.Buildings;
+using StardewValley.GameData.FarmAnimals;
 using StardewValley.ItemTypeDefinitions;
 
 namespace JunimoNonogram;
@@ -11,7 +13,7 @@ namespace JunimoNonogram;
 /// <summary>One sprite the scan accepted. It holds only where to find the sprite, never its pixels.</summary>
 internal sealed class ScanEntry
 {
-    /// <summary>The qualified item id, like (O)74.</summary>
+    /// <summary>Where the sprite comes from: a qualified item id like (O)74, or animal:, building: and npc: followed by the name the game uses.</summary>
     public string Source { get; set; } = "";
 
     public string Name { get; set; } = "";
@@ -48,19 +50,25 @@ internal sealed class ScanFile
     public string GameVersion { get; set; } = "";
     public Dictionary<string, int> Summary { get; set; } = new();
     public Dictionary<string, int> AcceptedBySize { get; set; } = new();
+    public Dictionary<string, int> AcceptedByKind { get; set; } = new();
     public List<ScanEntry> Entries { get; set; } = new();
 }
 
 /// <summary>
-/// The scan tool: goes through the items of the game (every item type, with the sprite the game itself gives for each), turns
-/// the sprite into a grid and keeps the ones which line logic can solve. It runs only when the console command is used,
+/// The scan tool: goes through the items, the farm animals, the buildings and the characters of the game (always with the
+/// sprite the game itself gives for each), turns the sprite into a grid and keeps the ones which line logic can solve.
+/// Sprites from mods are left out, so that the result is the same for every player: run it with no other mod installed. It runs only when the console command is used,
 /// never while playing. Each sprite is read alone, so it never holds a whole sheet as an array.
-/// NOT VERIFIED: the names of the item registry members used here (ItemRegistry.ItemTypes, GetAllIds, GetData, ParsedItemData members).
+/// The item registry names were checked by the first run. NOT VERIFIED: the data classes of animals and buildings, and the
+/// sprite members of a character.
 /// </summary>
 internal sealed class SpriteScanner
 {
     /// <summary>A pixel counts as part of the picture from this alpha on.</summary>
     private const int OpaqueAlpha = 128;
+
+    /// <summary>Sprites with more pixels than this are not read.</summary>
+    private const int MaxReadArea = 128 * 128;
 
     private static readonly int[] SizeLimits = { 5, 8, 12, 16, 20, NonogramPuzzle.MaxSize };
 
@@ -75,6 +83,7 @@ internal sealed class SpriteScanner
             ["sprites"] = 0,
             ["accepted"] = 0,
             ["same silhouette as another"] = 0,
+            ["from mods (left out)"] = 0,
             ["no texture or error item"] = 0,
             ["nothing opaque"] = 0,
             ["bigger than 25 x 25"] = 0,
@@ -84,47 +93,125 @@ internal sealed class SpriteScanner
         };
         foreach (int limit in SizeLimits)
             file.AcceptedBySize[SizeName(limit)] = 0;
+        foreach (string kind in new[] { "item", "animal", "building", "npc" })
+            file.AcceptedByKind[kind] = 0;
 
-        var seen = new Dictionary<string, ScanEntry>();
-        int errorsLogged = 0;
+        var scan = new ScanState(file, counts, new Dictionary<string, ScanEntry>(), log);
 
         foreach (IItemDataDefinition type in ItemRegistry.ItemTypes)
         {
             foreach (string id in type.GetAllIds())
-            {
-                counts["sprites"]++;
-                try
-                {
-                    this.ScanOne(type, id, file, counts, seen);
-                }
-                catch (Exception ex)
-                {
-                    counts["failed to read"]++;
-                    if (errorsLogged++ < 5)
-                        log($"Couldn't read {type.Identifier}{id}: {ex.Message}");
-                }
-            }
+                scan.Try($"{type.Identifier}{id}", () => this.ScanItem(type, id, scan));
         }
+
+        scan.Try("animals", () => this.ScanAnimals(scan));
+        scan.Try("buildings", () => this.ScanBuildings(scan));
+        scan.Try("characters", () => this.ScanCharacters(scan));
 
         file.Summary = counts;
         log($"Scan finished in {watch.ElapsedMilliseconds} ms.");
         return file;
     }
 
-    private void ScanOne(IItemDataDefinition type, string id, ScanFile file, Dictionary<string, int> counts, Dictionary<string, ScanEntry> seen)
+    private void ScanItem(IItemDataDefinition type, string id, ScanState scan)
     {
+        scan.Counts["sprites"]++;
         ParsedItemData data = type.GetData(id);
         if (data is null || data.IsErrorItem)
+        {
+            scan.Counts["no texture or error item"]++;
+            return;
+        }
+
+        if (IsFromMods(data.TextureName))
+        {
+            scan.Counts["from mods (left out)"]++;
+            return;
+        }
+
+        this.Process(scan, "item", data.QualifiedItemId, data.DisplayName, data.TextureName, data.GetTexture(), data.GetSourceRect());
+    }
+
+    /// <summary>The first frame of each farm animal: the one which looks down.</summary>
+    private void ScanAnimals(ScanState scan)
+    {
+        var animals = Game1.content.Load<Dictionary<string, FarmAnimalData>>("Data\\FarmAnimals");
+        foreach (KeyValuePair<string, FarmAnimalData> pair in animals)
+        {
+            scan.Counts["sprites"]++;
+            FarmAnimalData animal = pair.Value;
+            if (IsFromMods(animal.Texture) || IsFromMods(pair.Key))
+            {
+                scan.Counts["from mods (left out)"]++;
+                continue;
+            }
+
+            scan.Try($"animal {pair.Key}", () => this.Process(scan, "animal", "animal:" + pair.Key, pair.Key, animal.Texture, Game1.content.Load<Texture2D>(animal.Texture), new Rectangle(0, 0, animal.SpriteWidth, animal.SpriteHeight)));
+        }
+    }
+
+    /// <summary>Each building as the game draws it (most are bigger than 25 x 25 and are counted as such).</summary>
+    private void ScanBuildings(ScanState scan)
+    {
+        var buildings = Game1.content.Load<Dictionary<string, BuildingData>>("Data\\Buildings");
+        foreach (KeyValuePair<string, BuildingData> pair in buildings)
+        {
+            scan.Counts["sprites"]++;
+            BuildingData building = pair.Value;
+            if (IsFromMods(building.Texture) || IsFromMods(pair.Key))
+            {
+                scan.Counts["from mods (left out)"]++;
+                continue;
+            }
+
+            scan.Try($"building {pair.Key}", () =>
+            {
+                Texture2D texture = Game1.content.Load<Texture2D>(building.Texture);
+                Rectangle area = building.SourceRect.IsEmpty ? new Rectangle(0, 0, texture.Width, texture.Height) : building.SourceRect;
+                this.Process(scan, "building", "building:" + pair.Key, pair.Key, building.Texture, texture, area);
+            });
+        }
+    }
+
+    /// <summary>The characters which are in the locations of the world (the villagers, and others), with the frame they are showing.</summary>
+    private void ScanCharacters(ScanState scan)
+    {
+        var done = new HashSet<string>();
+        foreach (GameLocation location in Game1.locations)
+        {
+            foreach (NPC npc in location.characters)
+            {
+                if (npc.Sprite is null || !done.Add(npc.Name))
+                    continue;
+
+                scan.Counts["sprites"]++;
+                string textureName = npc.Sprite.textureName.Value ?? "";
+                if (IsFromMods(textureName) || IsFromMods(npc.Name))
+                {
+                    scan.Counts["from mods (left out)"]++;
+                    continue;
+                }
+
+                NPC current = npc;
+                scan.Try($"npc {npc.Name}", () => this.Process(scan, "npc", "npc:" + current.Name, current.Name, textureName, current.Sprite.Texture, current.Sprite.SourceRect));
+            }
+        }
+    }
+
+    /// <summary>Turns one sprite into a puzzle and keeps it if it is good.</summary>
+    private void Process(ScanState scan, string kind, string source, string name, string textureName, Texture2D texture, Rectangle area)
+    {
+        Dictionary<string, int> counts = scan.Counts;
+        if (texture is null || area.Width <= 0 || area.Height <= 0)
         {
             counts["no texture or error item"]++;
             return;
         }
 
-        Texture2D texture = data.GetTexture();
-        Rectangle area = data.GetSourceRect();
-        if (texture is null || area.Width <= 0 || area.Height <= 0)
+        // a sprite this big can't shrink to 25 x 25 by taking away its transparent edges, so it isn't even read
+        if (area.Width * area.Height > MaxReadArea)
         {
-            counts["no texture or error item"]++;
+            counts["bigger than 25 x 25"]++;
             return;
         }
 
@@ -191,7 +278,7 @@ internal sealed class SpriteScanner
         }
 
         string key = string.Join("|", rows);
-        if (seen.TryGetValue(key, out ScanEntry? first))
+        if (scan.Seen.TryGetValue(key, out ScanEntry? first))
         {
             first.SameSilhouette++;
             counts["same silhouette as another"]++;
@@ -206,9 +293,9 @@ internal sealed class SpriteScanner
 
         var entry = new ScanEntry
         {
-            Source = data.QualifiedItemId,
-            Name = data.DisplayName,
-            Texture = data.TextureName,
+            Source = source,
+            Name = name,
+            Texture = textureName,
             SheetX = area.X,
             SheetY = area.Y,
             SheetWidth = area.Width,
@@ -220,10 +307,51 @@ internal sealed class SpriteScanner
             FillPercent = filled * 100 / (width * height),
             ClueCount = clues
         };
-        seen[key] = entry;
-        file.Entries.Add(entry);
+        scan.Seen[key] = entry;
+        scan.File.Entries.Add(entry);
         counts["accepted"]++;
-        file.AcceptedBySize[SizeName(SizeBucket(Math.Max(width, height)))]++;
+        scan.File.AcceptedBySize[SizeName(SizeBucket(Math.Max(width, height)))]++;
+        scan.File.AcceptedByKind[kind]++;
+    }
+
+    /// <summary>Textures which mods add start with "Mods/" (or "Mods\\"), and so do the ids of their content.</summary>
+    private static bool IsFromMods(string? name)
+    {
+        return name is not null && name.Length > 5 && name.StartsWith("Mods", StringComparison.OrdinalIgnoreCase) && (name[4] == '/' || name[4] == '\\');
+    }
+
+    /// <summary>What a scan keeps while it runs.</summary>
+    private sealed class ScanState
+    {
+        private readonly Action<string> log;
+        private int errorsLogged;
+
+        public ScanState(ScanFile file, Dictionary<string, int> counts, Dictionary<string, ScanEntry> seen, Action<string> log)
+        {
+            this.File = file;
+            this.Counts = counts;
+            this.Seen = seen;
+            this.log = log;
+        }
+
+        public ScanFile File { get; }
+        public Dictionary<string, int> Counts { get; }
+        public Dictionary<string, ScanEntry> Seen { get; }
+
+        /// <summary>Runs one piece of the scan. A failure is counted and the first few are written to the log, and the scan goes on.</summary>
+        public void Try(string what, Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                this.Counts["failed to read"]++;
+                if (this.errorsLogged++ < 8)
+                    this.log($"Couldn't read {what}: {ex.Message}");
+            }
+        }
     }
 
     private static int SizeBucket(int side)
