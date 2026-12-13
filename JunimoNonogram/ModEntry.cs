@@ -35,6 +35,12 @@ internal sealed class ModEntry : Mod
             "Runs the checks of the nonogram logic (clues, solver, answer check) and writes the results to the log. It's the mod's own test command.",
             (_, _) => LogicSelfTest.Run(this.Monitor)
         );
+
+        helper.ConsoleCommands.Add(
+            "nonogram_scan",
+            "Goes through the sprites of the game's items, finds the ones which make solvable puzzles and writes scan-result.json in the mod folder. It can take a few seconds. It's the mod's own tool.",
+            (_, _) => this.OnScanCommand()
+        );
     }
 
     /// <summary>Changes the title of the machine's question box. It runs only when the game loads that text asset.</summary>
@@ -76,6 +82,25 @@ internal sealed class ModEntry : Mod
             text.Get("game.leave.yes"),
             text.Get("game.leave.no"));
         return new NonogramMinigame(header, texts, puzzle, puzzleName, message => this.Monitor.Log(message, LogLevel.Info));
+    }
+
+    private void OnScanCommand()
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        this.Monitor.Log("Scanning the sprites of the items, this can take a few seconds...", LogLevel.Info);
+        ScanFile result = new SpriteScanner().Run(message => this.Monitor.Log(message, LogLevel.Info));
+        foreach (var pair in result.Summary)
+            this.Monitor.Log($"  {pair.Key}: {pair.Value}", LogLevel.Info);
+        foreach (var pair in result.AcceptedBySize)
+            this.Monitor.Log($"  accepted with the biggest side {pair.Key}: {pair.Value}", LogLevel.Info);
+
+        this.Helper.Data.WriteJsonFile("scan-result.json", result);
+        this.Monitor.Log("Wrote scan-result.json in the mod folder.", LogLevel.Info);
     }
 
     private void OnOpenCommand(string command, string[] args)

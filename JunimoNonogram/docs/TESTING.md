@@ -263,7 +263,7 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 
 ### Part 4d: music and the reveal
 
-Result: waiting for a test.
+Result: all tests passed.
 
 What is new: the music of Junimo Kart plays while the puzzle is open; and solving the puzzle shows the picture. No sound
 effects were added (you asked for none).
@@ -305,7 +305,50 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 
 ## Step 5: sprite scan tool
 
-Not written yet.
+Step 5 is done in parts, because "all the assets of the game" is a lot. Sprites come from the data of the game (which tells
+the texture and the exact cut of each thing), not from guessing cuts in sheets.
+
+### Part 5a: the items
+
+Result: waiting for a test.
+
+The command `nonogram_scan` goes through **every item of the game** (objects, big craftables, furniture, weapons, tools, hats,
+shirts, pants, boots, wallpapers and floors, and so on), reads each sprite alone, cuts it to its opaque pixels and keeps the
+ones which line logic can solve. It writes `scan-result.json` in the mod folder. The file has only where each sprite is
+(item id, name, texture, cut and size, fill percentage, number of clues), never pixels. It runs only when you use the
+command, never while playing.
+
+How a sprite is judged: a pixel counts as part of the picture when its opacity is 50% or more. The grid is the box around
+those pixels. The percentage of filled cells is only written down (it will help to choose the difficulty); it doesn't
+refuse anything. What is refused: nothing opaque, bigger than 25 x 25, no empty cell (a full rectangle), and puzzles which
+line logic can't solve. Sprites with the same silhouette are listed once, with a count of the others.
+
+Preparation: build and copy the mod, start the game and load a save.
+
+| # | What to do | What should happen |
+|---|---|---|
+| 1 | Build the mod | The build passes. If it fails, send me the error (the item registry names are the part I couldn't verify) |
+| 2 | Run `nonogram_scan` in the SMAPI console and wait | The log says it is scanning, then "Scan finished in ... ms", then a list: sprites, accepted, same silhouette as another, no texture or error item, nothing opaque, bigger than 25 x 25, full rectangle, line logic can't solve, failed to read; then how many were accepted for each size (1-5, 6-8, 9-12, 13-16, 17-20, 21-25), and "Wrote scan-result.json". The game keeps running. Write down how long it took |
+| 3 | Look in the mod folder (`Mods/JunimoNonogram/`) | There is a `scan-result.json` (some hundreds of KB). Open it: each entry has Source (like `(O)74`), Name, Texture, the sprite cut, Width, Height, FillPercent, ClueCount |
+| 4 | Check three entries you know (for example a gem or a tool) | The name is right and the size looks right for the sprite |
+| 5 | Run `nonogram_scan` a second time | The same numbers, and the game doesn't use more and more memory (watch the process once) |
+| 6 | Send me the lines of the summary from the SMAPI log and the `scan-result.json` file | I use them to see if each level has enough puzzles (and if some sizes need the bigger sprites of part 5b) |
+
+#### Not verified before writing the code (part 5a)
+
+- The names in the item registry: `ItemRegistry.ItemTypes`, `GetAllIds()`, `GetData(id)`, `IsErrorItem`, `GetTexture()`,
+  `GetSourceRect()`, `QualifiedItemId`, `DisplayName`, `TextureName`, and `Game1.version`. The idea comes from the wiki
+  (every item type has a data definition with an id like `(O)`), but I couldn't check the C# names. If the build fails
+  there, send me the error.
+- Whether reading a sprite of the game's texture with `GetData` works for every item type (some sheets may be in another
+  format). Items which fail are counted in "failed to read" and the first five are written in the log.
+- The 50% opacity limit, and that shadows of sprites don't count as picture.
+- The file is written in the mod folder inside `Mods/`, so installing the mod again may delete it: copy it first.
+
+### Part 5b: animals, buildings, characters and monsters
+
+Not written yet. They have bigger sprites, which the harder levels will need. `Data/FarmAnimals` gives the width and height of
+each animal sprite; the other sources need their own checks.
 
 ## Step 6: Progress Mode and Free Play, with the rewards
 
