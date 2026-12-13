@@ -8,7 +8,7 @@
     <EnableHarmony>true</EnableHarmony>
 
     <!-- never deploy or zip the art and puzzle drafts -->
-    <IgnoreModFilePatterns>^preview[/\\]</IgnoreModFilePatterns>
+    <IgnoreModFilePatterns>^preview[/\\],^tools[/\\]</IgnoreModFilePatterns>
   </PropertyGroup>
 
   <!-- the build package copies manifest.json, i18n and assets by itself -->

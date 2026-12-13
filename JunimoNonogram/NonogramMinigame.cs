@@ -99,7 +99,7 @@ internal sealed class NonogramMinigame : IMinigame
     private double repeatHeldMs;
     private double repeatNextMs;
 
-    public NonogramMinigame(string header, GameTexts texts, NonogramPuzzle puzzle, string puzzleName, Action<string> log)
+    public NonogramMinigame(string header, GameTexts texts, NonogramPuzzle puzzle, string puzzleName, Action<string> log, Color[]? colors = null)
     {
         this.puzzle = puzzle;
         this.puzzleName = puzzleName;
@@ -123,7 +123,7 @@ internal sealed class NonogramMinigame : IMinigame
         this.pixel = new Texture2D(Game1.graphics.GraphicsDevice, 1, 1);
         this.pixel.SetData(new[] { Color.White });
 
-        this.view = new PuzzleView(puzzle, this.pixel);
+        this.view = new PuzzleView(puzzle, this.pixel, colors);
         this.UpdateLayout();
         this.music.Start(log);
     }

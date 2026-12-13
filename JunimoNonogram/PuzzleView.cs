@@ -24,7 +24,7 @@ internal sealed class PuzzleView : IDisposable
     private static readonly Color HoverLineColor = new(236, 212, 160);
     private static readonly Color HoverCellColor = new(255, 236, 180);
     private static readonly Color ClueColor = new(60, 40, 25);
-    // the color the cells of the picture take when the puzzle is solved (the real colors of the sprite come with the scan tool, step 5)
+    // the color the cells of the picture take when the puzzle is solved and the puzzle has no colors of its own (the test puzzles)
     private static readonly Color RevealColor = new(110, 190, 110);
     private static readonly Color FadedClueColor = ClueColor * 0.3f;
 
@@ -42,6 +42,9 @@ internal sealed class PuzzleView : IDisposable
 
     private readonly NonogramPuzzle puzzle;
     private readonly Texture2D pixel;
+
+    // the colors of the picture, one per cell, for the reveal (null: every cell takes one plain color)
+    private readonly Color[]? revealColors;
     private readonly int rowSlots;
     private readonly int columnSlots;
 
@@ -67,9 +70,10 @@ internal sealed class PuzzleView : IDisposable
     private int gridY;
     private Rectangle panel;
 
-    public PuzzleView(NonogramPuzzle puzzle, Texture2D pixel)
+    public PuzzleView(NonogramPuzzle puzzle, Texture2D pixel, Color[]? revealColors)
     {
         this.puzzle = puzzle;
+        this.revealColors = revealColors;
         this.pixel = pixel;
 
         this.lineHeight = Game1.smallFont.LineSpacing;
@@ -142,7 +146,7 @@ internal sealed class PuzzleView : IDisposable
                 bool inColumn = showCursor && x == cursorX;
                 Color color = inRow && inColumn ? HoverCellColor : inRow || inColumn ? HoverLineColor : CellColor;
                 if (reveal > 0f && this.puzzle.IsSolutionFilled(x, y))
-                    color = Color.Lerp(color, RevealColor, reveal);
+                    color = Color.Lerp(color, this.revealColors is null ? RevealColor : this.revealColors[y * width + x], reveal);
 
                 int left = this.gridX + x * cell + 1;
                 int top = this.gridY + y * cell + 1;

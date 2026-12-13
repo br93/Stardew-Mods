@@ -310,7 +310,7 @@ the texture and the exact cut of each thing), not from guessing cuts in sheets.
 
 ### Part 5a: the items
 
-Result: the build passed and the scan ran with the item registry names I used. First run: 2468 sprites, 911 accepted (19 of them
+Result: all tests passed. First run: 2468 sprites, 911 accepted (19 of them
 from mods, which are now left out), 449 with the same silhouette as another, 783 bigger than 25 x 25, 253 which line logic can't
 solve, 49 full rectangles, 23 with nothing opaque, 0 failed.
 
@@ -384,7 +384,47 @@ Preparation: take the other mods out of the `Mods` folder (leave this one), buil
 
 ## Step 6: Progress Mode and Free Play, with the rewards
 
-Not written yet.
+Step 6 is done in parts: 6a the puzzles from the sprites, 6b the Progress Mode and its rewards, 6c the Free Play (the menu with a
+random puzzle and a list, the score, the leaderboard and the Qi order).
+
+### Part 6a: the pool of puzzles and reading the sprites
+
+Result: waiting for a test.
+
+The players never run the scan. The scan command is a tool of the author: its result was turned into `assets/puzzles.json`, which is
+part of the mod (the list has only where each sprite is in the game: texture, cut, size, number of clues; never pixels). When a puzzle is
+played, the mod reads that one sprite from the game's own texture, makes the grid and takes the colors of the picture for the reveal.
+`tools/make_pool.py` makes the list again from a `scan-result.json` when needed; it isn't part of the installed mod.
+
+The pool, as decided: each level has its band of sizes (the biggest side of the picture): level 1: 6 to 8; level 2: 9 to 11; level 3:
+12 and 13; level 4: 14 and 15; level 5: 16 to 20; level 6: 21 to 25. Shirts, pants, boots, wallpapers, floors and thin shapes (a side
+under 5) are only for the Free Play. **Level 1 has only 11 puzzles** (I said 45 before, but most of those were thin ones).
+Free Play uses the whole list (911). When the Progress Mode comes (6b), each run draws 5 puzzles per level from the level's list,
+easiest first (fewest clues), and avoids the ones of the last run.
+
+At the moment the machine of the Saloon still opens the test cross. The new commands below open puzzles from the pool.
+
+Preparation: build and copy the mod, start the game and load a save.
+
+| # | What to do | What should happen |
+|---|---|---|
+| 1 | Build the mod | The build passes. If it fails, send me the error |
+| 2 | Run `nonogram_pool` | "The pool has 911 puzzles", "only Free Play: 62", and level 1: 11, level 2: 66, level 3: 131, level 4: 245, level 5: 303, level 6: 93 |
+| 3 | Run `nonogram_pool check` | It builds every puzzle from the sprites. "Built 911 of 911 puzzles in ... ms (0 failed)". If some fail, the log says which and why: send me those lines. Write down the time |
+| 4 | Run `nonogram_open progress pool 1` | A puzzle of 6 to 8 cells on its biggest side. The header has the name of the item. Solve it (the clues are enough) and press Finish |
+| 5 | Look at the reveal | The picture appears **in the colors of the sprite**, in about half a second, not in plain green. It looks like the item (compare it with the item in the game) |
+| 6 | Run the same command five times, leaving each time (Esc, then Leave) | Different puzzles appear. They are all small |
+| 7 | Run `nonogram_open progress pool 3`, `pool 5` and `pool 6` | Bigger and bigger grids, with their clues. The level 6 grid fits in the window. Marking is as smooth as before |
+| 8 | Run `nonogram_open free pool` a few times | Puzzles of any size, including clothes and furniture |
+| 9 | Solve a puzzle of a level 6 sprite (a machine or an animal) | The colors of the reveal are those of the sprite, and the Solved message has the name of the item |
+
+#### Not verified before writing the code (part 6a)
+
+- That the texture of each entry loads by the name written in the list (`Game1.content.Load<Texture2D>`), for items, hats, furniture,
+  animals and characters. The `check` command shows which ones fail.
+- That the colors are right: the texture keeps them multiplied by the opacity and I divide them again. Test 5 shows it.
+- That the sprites of the characters (a frame the scan saw) are still the same frame when read again: a frame which changed is skipped.
+- That the game's textures are read fast enough: the `check` time (911 sprites) tells me.
 
 ## Step 7: puzzles of the player (`custom-puzzles/`)
 
