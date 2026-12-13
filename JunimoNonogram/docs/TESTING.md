@@ -79,7 +79,7 @@ A build error or a log line may show these:
 
 ## Step 3: nonogram logic
 
-Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms. Two checks were added later, in step 4a (dense and wide puzzles), so the command now runs 25 checks.
+Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms. Two checks were added later, in step 4a (dense and wide puzzles), so the command ran 25 checks. Seven more were added in step 4b (the cursor and the marking), so it now runs 32.
 
 There is still no screen for the nonogram. This step only checks the logic: the clues taken from a drawing, the solver
 which says whether a puzzle can be finished without guessing, and the check of the player's marks. The mod's own
@@ -96,9 +96,9 @@ each result to the SMAPI log. Nothing here changes how the game plays.
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes. If it fails, send me the error |
-| 2 | Type `nonogram_test` in the SMAPI console | The log shows 25 lines starting with `[PASS]` and then "Nonogram logic: 25 passed, 0 failed." No line starts with `[FAIL]` |
+| 2 | Type `nonogram_test` in the SMAPI console | The log shows 32 lines starting with `[PASS]` and then "Nonogram logic: 32 passed, 0 failed." No line starts with `[FAIL]` |
 | 3 | Look at the line "Solving the 25 x 25 frame took ... ms" | It shows a time. Tell me the number (it should be a few milliseconds at most; I don't know the speed of the 1 GB device, so this number is for you to compare) |
-| 4 | Type `nonogram_test` a second time | The same 25 passed again, with no error: running it twice doesn't break anything |
+| 4 | Type `nonogram_test` a second time | The same 32 passed again, with no error: running it twice doesn't break anything |
 
 If a line starts with `[FAIL]`, send me that line and the ones around it.
 
@@ -113,7 +113,7 @@ The interface is built in parts (4a to 4d), and each part has its own tests.
 
 ### Part 4a: drawing the puzzle
 
-Result: not tested.
+Result: all tests passed.
 
 The test screen now shows a puzzle: the panel, the grid with a thicker line at every 5 cells, the clues, the marks (icons of the game) and
 the highlight under the cursor. You can't mark cells yet (that is part 4b). The puzzles are plain test shapes, not game
@@ -140,7 +140,7 @@ Preparation: build and copy the mod (see `docs/BUILD.md`), start the game and lo
 | 5b | Run `nonogram_open progress dense` | The grid shrinks to make room for 13 numbers on each side. Everything is still inside the window and the panel, no number is cut or over the grid. Tell me if the numbers are readable |
 | 5c | Run `nonogram_open progress wide` | The row clues "11 11" (two digits) fit in their cells without touching the grid or each other. The empty rows and columns show a 0 |
 | 6 | Open any of them and move the mouse over the grid | The row and the column under the cursor get a lighter color, and the cell under the cursor an even lighter one. The highlight is on the cell where the cursor really is. If it is shifted, tell me by how much and your UI scale option |
-| 7 | Move the mouse outside the grid | No highlight |
+| 7 | Move the mouse outside the grid | (Changed in part 4b: the highlight now stays on the last cell, because the keyboard and the gamepad use the same cursor.) |
 | 8 | Run `debug minegame` | The screen opens with the cross, header "Progress Mode - Cross (5 x 5)". Esc leaves |
 | 9 | If you play in a window: open one of them and drag the window edge to resize it | The puzzle fits the new size. If you play in full screen, skip this test |
 | 10 | Leave with Esc, and with B on a gamepad | The game goes back to normal |
@@ -160,10 +160,62 @@ Preparation: build and copy the mod (see `docs/BUILD.md`), start the game and lo
 - That the game calls `unload` when the screen closes, which frees the one-pixel texture. If not, nothing breaks, it
   only keeps a texture of one pixel for each time the screen was opened.
 
-### Parts 4b, 4c and 4d
+### Part 4b: marking the cells
 
-Not written yet: 4b marking cells with mouse, keyboard and gamepad; 4c the finish button and the warnings; 4d sounds,
-music and the reveal of the picture.
+Result: mouse (left button) and keyboard tested and working. The right button was fixed and tested. The gamepad skipped cells and its buttons didn't mark, so the input was rewritten (see below); it needs a new test of everything, because all the devices now go through the same code.
+
+You can now mark cells. There is still no finish button (that is 4c), so nothing says whether you solved the puzzle,
+except one line in the log when you leave. The mouse, the keyboard and the gamepad share one cursor (the highlighted
+cell). Controls, as the game has them set in its options:
+
+| What | Mouse | Keyboard | Gamepad |
+|---|---|---|---|
+| Move the cursor | Move the mouse | Arrows or WASD (the move keys of the game) | D-pad or left stick |
+| "Contains" (the star) | Left click | The use tool key (C by default) | X |
+| "Does not contain" (the X) | Right click | The action key (X by default) | A |
+| Leave | | Esc | B |
+
+The rules: marking a cell with the mark it already has clears it; the other mark replaces it. Holding a mark button
+and moving paints every cell passed over (a button held from a cell which already had that mark clears the cells
+with the same mark instead). The cursor stops at the edges. Holding a direction repeats the step after 0.3 seconds,
+and then every 0.08 seconds. The keys can't be changed yet (that is step 8, but they follow the game's own options).
+
+Preparation: build and copy the mod, start the game, load a save and run `nonogram_open progress cross`.
+
+| # | What to do | What should happen |
+|---|---|---|
+| 1 | Build the mod | The build passes. If it fails, send me the error |
+| 2 | Run `nonogram_test` in the SMAPI console | 32 passed, 0 failed |
+| 3 | With the mouse: left click an empty cell, then the same cell again; right click an empty cell, then the same cell again; left click a cell with an X | The first click puts a star and the second clears it. Right click puts an X and the second clears it. Left click over an X replaces it with a star |
+| 4 | Hold the left button and drag over several cells (also in a diagonal), then release and keep moving | Every cell passed over gets a star. After releasing, moving paints nothing. Do the same with the right button: X |
+| 5 | Make a row of stars, then hold the left button starting on one of the stars and drag along the row. Put an X in the middle of the path first | The stars are cleared. The X stays |
+| 6 | Click outside the grid (on the clues, on the panel, on the dark background) | Nothing changes |
+| 7 | Keyboard: press the arrows and WASD | The highlighted cursor moves one cell for each press and stops at the edges. Hold one: it waits a moment and then moves steadily. Release: it stops at once. Hold one direction and press another |
+| 8 | Keyboard: press the use tool key and the action key (C and X by default, or what you set in the game) | Star and X, with the same toggle rules as the mouse. Hold C and move with the arrows: stars are painted along the path |
+| 9 | Move the mouse over a cell after using the keyboard, then use the arrows | The cursor goes to the cell under the mouse, and the arrows continue from there |
+| 10 | Gamepad (if you have one): press the D-pad once, then each of A, X, and B. Then hold X and move with the D-pad. Then push the left stick once | One D-pad press moves exactly one cell (no skipping). Holding it repeats like the keyboard. X puts a star and A puts an X, on the cell where the cursor is, and the cursor doesn't jump. Pressing the same button again clears. Hold X and move: paints. B leaves. One push of the left stick moves one cell, and the cursor doesn't move by itself. Pressing A or X to open the game marks nothing |
+| 11 | Mark every cell of the cross right: stars on the 9 cells of the cross, X on all the others. Press Esc | The SMAPI log shows "[test] The puzzle check when leaving says: Correct." |
+| 12 | Open it again and press Esc at once. Then mark all cells but change one to the wrong mark and press Esc. Then leave one cell empty | The log says Incomplete (nothing marked). Then Wrong. Then Incomplete |
+| 13 | Run `nonogram_open progress dense` and `nonogram_open progress big`, mark and drag a few cells | It works the same way in the biggest grids, with no delay |
+
+#### Not verified before writing the code (part 4b)
+
+- The names of the key options of the game (`moveUpButton`, `moveDownButton`, `moveLeftButton`, `moveRightButton`,
+  `useToolButton`, `actionButton`) and that `doesInputListContain` works with them. If the build fails there, send me
+  the error.
+- The game also sends a key press (and a click) to a minigame for a gamepad button; that was my guess for the skipped cells.
+  I no longer use those events to move or mark. Each tick the mod reads what is really held (the keyboard, the gamepad
+  and the mouse buttons) and looks for the changes, like the Moonlit Confections minigame does with its pad. Only leaving
+  (Esc, the menu key) still uses the event of the game. If the cursor still skips or the marks still fail, tell me which
+  device and which button.
+- Whether the left stick moves the game's own mouse pointer: then the cursor would follow that pointer too. Test 10.
+- The gamepad: `Buttons.LeftThumbstick*`, `Buttons.DPad*`, and that A and X are the buttons I think. Test 10.
+- Whether a button down when the screen opens (the machine is opened with the use button) marks a cell. I start those
+  as "down", so it shouldn't.
+
+### Parts 4c and 4d
+
+Not written yet: 4c the finish button and the warnings; 4d sounds, music and the reveal of the picture.
 
 ## Step 5: sprite scan tool
 

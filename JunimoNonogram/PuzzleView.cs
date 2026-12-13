@@ -109,7 +109,16 @@ internal sealed class PuzzleView : IDisposable
         this.panel = new Rectangle(this.originX - Padding, this.originY - Padding, totalWidth + 2 * Padding, totalHeight + 2 * Padding);
     }
 
-    public void Draw(SpriteBatch b, int mouseX, int mouseY)
+    /// <summary>The cell under a point of the screen, if the point is on the grid.</summary>
+    public bool TryGetCellAt(int screenX, int screenY, out int x, out int y)
+    {
+        x = (screenX - this.gridX) / this.cell;
+        y = (screenY - this.gridY) / this.cell;
+        return screenX >= this.gridX && screenY >= this.gridY && x < this.puzzle.Width && y < this.puzzle.Height;
+    }
+
+    /// <summary>Draws everything. The row and column of the cursor are highlighted.</summary>
+    public void Draw(SpriteBatch b, int cursorX, int cursorY)
     {
         int cell = this.cell;
         int width = this.puzzle.Width;
@@ -118,10 +127,6 @@ internal sealed class PuzzleView : IDisposable
         // NOT VERIFIED: this overload and the source rectangle of the standard menu box
         IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), this.panel.X, this.panel.Y, this.panel.Width, this.panel.Height, Color.White, 1f, false);
 
-        // the cell under the cursor, if any
-        int hoverX = mouseX >= this.gridX && mouseX < this.gridX + width * cell ? (mouseX - this.gridX) / cell : -1;
-        int hoverY = mouseY >= this.gridY && mouseY < this.gridY + height * cell ? (mouseY - this.gridY) / cell : -1;
-
         // the grid lines are the background, and the cells are drawn inside them
         b.Draw(this.pixel, new Rectangle(this.gridX, this.gridY, width * cell + 1, height * cell + 1), LineColor);
 
@@ -129,8 +134,8 @@ internal sealed class PuzzleView : IDisposable
         {
             for (int x = 0; x < width; x++)
             {
-                bool inRow = y == hoverY;
-                bool inColumn = x == hoverX;
+                bool inRow = y == cursorY;
+                bool inColumn = x == cursorX;
                 Color color = inRow && inColumn ? HoverCellColor : inRow || inColumn ? HoverLineColor : CellColor;
 
                 int left = this.gridX + x * cell + 1;

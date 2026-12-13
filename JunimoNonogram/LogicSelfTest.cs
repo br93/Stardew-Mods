@@ -99,7 +99,78 @@ internal static class LogicSelfTest
         results.Expect("Wide: the first row has clues 11 11, the second has 0, and the first column has 13 clues",
             wide != null && FormatClues(new[] { wide.RowClues[0], wide.RowClues[1] }) == "11 11 | 0" && wide.ColumnClues[0].Length == 13);
 
+        // 7. the cursor and the marking (the part of the controls which doesn't need the game)
+        RunControllerChecks(results);
+
         results.Finish();
+    }
+
+    private static void RunControllerChecks(Results results)
+    {
+        NonogramPuzzle puzzle = Create(TestPuzzles.Cross)!;
+        var controller = new PuzzleController(puzzle);
+
+        controller.BeginMark(CellState.Filled);
+        controller.EndMark(CellState.Filled);
+        results.Expect("Marks: 'contains' on an empty cell fills it", puzzle.GetCell(0, 0) == CellState.Filled);
+
+        controller.BeginMark(CellState.Filled);
+        controller.EndMark(CellState.Filled);
+        results.Expect("Marks: 'contains' again on the same cell clears it", puzzle.GetCell(0, 0) == CellState.Empty);
+
+        controller.BeginMark(CellState.Filled);
+        controller.EndMark(CellState.Filled);
+        controller.BeginMark(CellState.Crossed);
+        controller.EndMark(CellState.Crossed);
+        results.Expect("Marks: 'does not contain' on a 'contains' cell replaces it", puzzle.GetCell(0, 0) == CellState.Crossed);
+
+        // dragging with 'contains' from (0, 1) to (3, 1)
+        puzzle.Reset();
+        controller.MoveCursorTo(0, 1);
+        controller.BeginMark(CellState.Filled);
+        controller.MoveCursorBy(1, 0);
+        controller.MoveCursorBy(1, 0);
+        controller.MoveCursorBy(1, 0);
+        controller.EndMark(CellState.Filled);
+        controller.MoveCursorBy(1, 0);
+        results.Expect("Drag: 'contains' marks every cell passed over, and stops when the button is released",
+            puzzle.GetCell(0, 1) == CellState.Filled && puzzle.GetCell(1, 1) == CellState.Filled && puzzle.GetCell(2, 1) == CellState.Filled
+            && puzzle.GetCell(3, 1) == CellState.Filled && puzzle.GetCell(4, 1) == CellState.Empty);
+
+        // dragging from a marked cell clears only the cells with the same mark
+        puzzle.Reset();
+        puzzle.SetCell(0, 2, CellState.Filled);
+        puzzle.SetCell(1, 2, CellState.Filled);
+        puzzle.SetCell(2, 2, CellState.Crossed);
+        puzzle.SetCell(3, 2, CellState.Filled);
+        controller.MoveCursorTo(0, 2);
+        controller.BeginMark(CellState.Filled);
+        controller.MoveCursorBy(1, 0);
+        controller.MoveCursorBy(1, 0);
+        controller.MoveCursorBy(1, 0);
+        controller.EndMark(CellState.Filled);
+        results.Expect("Drag: starting on a marked cell clears the cells with the same mark and leaves the other mark",
+            puzzle.GetCell(0, 2) == CellState.Empty && puzzle.GetCell(1, 2) == CellState.Empty
+            && puzzle.GetCell(2, 2) == CellState.Crossed && puzzle.GetCell(3, 2) == CellState.Empty);
+
+        // dragging over the other mark replaces it
+        puzzle.Reset();
+        puzzle.SetCell(1, 3, CellState.Crossed);
+        controller.MoveCursorTo(0, 3);
+        controller.BeginMark(CellState.Filled);
+        controller.MoveCursorBy(1, 0);
+        controller.EndMark(CellState.Filled);
+        results.Expect("Drag: 'contains' over a 'does not contain' cell replaces it", puzzle.GetCell(1, 3) == CellState.Filled);
+
+        // the cursor stops at the edges
+        controller.MoveCursorTo(0, 0);
+        bool movedLeft = controller.MoveCursorBy(-1, 0);
+        bool movedUp = controller.MoveCursorBy(0, -1);
+        controller.MoveCursorTo(puzzle.Width - 1, puzzle.Height - 1);
+        bool movedRight = controller.MoveCursorBy(1, 0);
+        bool movedDown = controller.MoveCursorBy(0, 1);
+        results.Expect("Cursor: it stops at the four edges and doesn't wrap",
+            !movedLeft && !movedUp && !movedRight && !movedDown && controller.CursorX == puzzle.Width - 1 && controller.CursorY == puzzle.Height - 1);
     }
 
     private static NonogramPuzzle? Create(string[] rows)
