@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 
 namespace JunimoNonogram;
@@ -108,7 +109,29 @@ internal static class LogicSelfTest
         // 9. the groups of the thick lines
         RunGroupChecks(results);
 
+        // 10. how a sprite becomes cells
+        RunSpriteCutChecks(results);
+
         results.Finish();
+    }
+
+    private static void RunSpriteCutChecks(Results results)
+    {
+        // a sprite of 4 x 1: black, white, black, transparent
+        Color[] sprite = { new Color(0, 0, 0, 255), new Color(255, 255, 255, 255), new Color(0, 0, 0, 255), Color.Transparent };
+        int threshold = SpriteCut.FindThreshold(sprite);
+        string dark = SpriteCut.MakeRows(sprite, 4, 1, SpriteMode.Dark, threshold, out int darkCount)[0];
+        string light = SpriteCut.MakeRows(sprite, 4, 1, SpriteMode.Light, threshold, out _)[0];
+        string silhouette = SpriteCut.MakeRows(sprite, 4, 1, SpriteMode.Silhouette, 0, out _)[0];
+        results.Expect("Sprite cut: the dark parts of black, white, black, transparent are #.#. and the light parts are .#..", dark == "#.#." && light == ".#.." && darkCount == 2);
+        results.Expect("Sprite cut: the silhouette of the same sprite is ###. (the transparent pixel is always empty)", silhouette == "###.");
+
+        Color[] plain = { new Color(90, 90, 90, 255), new Color(90, 90, 90, 255), Color.Transparent };
+        results.Expect("Sprite cut: pixels all of the same lightness have no threshold (nothing to split)", SpriteCut.FindThreshold(plain) == -1);
+
+        Color[] colors = SpriteCut.MakeColors(sprite);
+        results.Expect("Sprite cut: the colors for the reveal keep the whole sprite and leave the transparent pixel transparent",
+            colors[1] == new Color(255, 255, 255, 255) && colors[3].A == 0);
     }
 
     private static void RunGroupChecks(Results results)

@@ -24,6 +24,11 @@ internal sealed class PoolEntry
     public int FillPercent { get; set; }
     public int ClueCount { get; set; }
 
+    /// <summary>How the cells are taken from the sprite (see SpriteMode), and the lightness which splits dark from light.</summary>
+    public int Mode { get; set; }
+
+    public int Threshold { get; set; }
+
     /// <summary>The level of the Progress Mode (1 to 6), or 0 when the puzzle is only for Free Play.</summary>
     public int Level { get; set; }
 }
@@ -35,7 +40,7 @@ internal sealed class PoolFile
     public List<PoolEntry> Entries { get; set; } = new();
 }
 
-/// <summary>A puzzle ready to play, with the colors of its picture (null for the cells which are empty in the picture).</summary>
+/// <summary>A puzzle ready to play, with the colors of its picture (transparent where the sprite is transparent).</summary>
 internal sealed class PuzzleImage
 {
     public PuzzleImage(NonogramPuzzle puzzle, string name, Color[] colors)
@@ -48,7 +53,7 @@ internal sealed class PuzzleImage
     public NonogramPuzzle Puzzle { get; }
     public string Name { get; }
 
-    /// <summary>One color per cell, row by row. Only the cells of the picture are used.</summary>
+    /// <summary>One color per cell, row by row: the whole sprite. Where the sprite is transparent the color is transparent.</summary>
     public Color[] Colors { get; }
 }
 
@@ -61,8 +66,6 @@ internal sealed class PuzzlePool
 {
     public const int Levels = 6;
     public const int PuzzlesPerLevel = 5;
-
-    private const int OpaqueAlpha = 128;
 
     private readonly List<PoolEntry> all;
     private readonly List<PoolEntry>[] byLevel = new List<PoolEntry>[Levels + 1];
@@ -161,28 +164,8 @@ internal sealed class PuzzlePool
             var pixels = new Color[entry.Width * entry.Height];
             texture.GetData(0, cut, pixels, 0, pixels.Length);
 
-            var rows = new string[entry.Height];
-            var line = new char[entry.Width];
-            var colors = new Color[pixels.Length];
-            int filled = 0;
-            for (int y = 0; y < entry.Height; y++)
-            {
-                for (int x = 0; x < entry.Width; x++)
-                {
-                    Color pixel = pixels[y * entry.Width + x];
-                    bool opaque = pixel.A >= OpaqueAlpha;
-                    line[x] = opaque ? '#' : '.';
-                    if (opaque)
-                    {
-                        filled++;
-
-                        // the texture keeps the colors multiplied by the opacity, so they are divided again
-                        colors[y * entry.Width + x] = new Color(Math.Min(255, pixel.R * 255 / pixel.A), Math.Min(255, pixel.G * 255 / pixel.A), Math.Min(255, pixel.B * 255 / pixel.A));
-                    }
-                }
-
-                rows[y] = new string(line);
-            }
+            string[] rows = SpriteCut.MakeRows(pixels, entry.Width, entry.Height, entry.Mode, entry.Threshold, out int filled);
+            Color[] colors = SpriteCut.MakeColors(pixels);
 
             if (filled * 100 / (entry.Width * entry.Height) != entry.FillPercent)
             {

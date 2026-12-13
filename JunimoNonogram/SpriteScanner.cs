@@ -41,6 +41,12 @@ internal sealed class ScanEntry
     /// <summary>The numbers in all the clues: more numbers is a harder puzzle.</summary>
     public int ClueCount { get; set; }
 
+    /// <summary>How the cells are taken from the sprite: 0 silhouette, 1 the dark pixels, 2 the light pixels (see SpriteMode).</summary>
+    public int Mode { get; set; }
+
+    /// <summary>The lightness which splits dark from light, for modes 1 and 2.</summary>
+    public int Threshold { get; set; }
+
     /// <summary>How many other sprites have exactly the same silhouette (they are not listed).</summary>
     public int SameSilhouette { get; set; }
 }
@@ -64,9 +70,6 @@ internal sealed class ScanFile
 /// </summary>
 internal sealed class SpriteScanner
 {
-    /// <summary>A pixel counts as part of the picture from this alpha on.</summary>
-    private const int OpaqueAlpha = 128;
-
     /// <summary>Sprites with more pixels than this are not read.</summary>
     private const int MaxReadArea = 128 * 128;
 
@@ -88,6 +91,9 @@ internal sealed class SpriteScanner
             ["nothing opaque"] = 0,
             ["bigger than 25 x 25"] = 0,
             ["full rectangle"] = 0,
+            ["  made from the dark parts"] = 0,
+            ["  made from the light parts"] = 0,
+            ["  made from the silhouette"] = 0,
             ["line logic can't solve"] = 0,
             ["failed to read"] = 0
         };
@@ -215,65 +221,62 @@ internal sealed class SpriteScanner
             return;
         }
 
-        var pixels = new Color[area.Width * area.Height];
-        texture.GetData(0, area, pixels, 0, pixels.Length);
+        var sheetPixels = new Color[area.Width * area.Height];
+        texture.GetData(0, area, sheetPixels, 0, sheetPixels.Length);
 
         // the box around the opaque pixels is the puzzle
-        int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1;
-        for (int y = 0; y < area.Height; y++)
-        {
-            for (int x = 0; x < area.Width; x++)
-            {
-                if (pixels[y * area.Width + x].A < OpaqueAlpha)
-                    continue;
-
-                minX = Math.Min(minX, x);
-                minY = Math.Min(minY, y);
-                maxX = Math.Max(maxX, x);
-                maxY = Math.Max(maxY, y);
-            }
-        }
-
-        if (maxX < 0)
+        if (!SpriteCut.TryGetBounds(sheetPixels, area.Width, area.Height, out Rectangle box))
         {
             counts["nothing opaque"]++;
             return;
         }
 
-        int width = maxX - minX + 1;
-        int height = maxY - minY + 1;
-        if (width > NonogramPuzzle.MaxSize || height > NonogramPuzzle.MaxSize)
+        if (box.Width > NonogramPuzzle.MaxSize || box.Height > NonogramPuzzle.MaxSize)
         {
             counts["bigger than 25 x 25"]++;
             return;
         }
 
-        var rows = new string[height];
-        var line = new char[width];
+        var pixels = new Color[box.Width * box.Height];
+        for (int y = 0; y < box.Height; y++)
+            Array.Copy(sheetPixels, (box.Y + y) * area.Width + box.X, pixels, y * box.Width, box.Width);
+
+        // the way to make the cells: the dark parts of the sprite, then the light parts, and the silhouette only if neither works
+        string[] silhouette = SpriteCut.MakeRows(pixels, box.Width, box.Height, SpriteMode.Silhouette, 0, out _);
+        int threshold = SpriteCut.FindThreshold(pixels);
+        string[]? rows = null;
+        NonogramPuzzle? puzzle = null;
+        int mode = SpriteMode.Silhouette;
         int filled = 0;
-        for (int y = 0; y < height; y++)
+        bool anyCreated = false;
+        foreach (int tryMode in new[] { SpriteMode.Dark, SpriteMode.Light, SpriteMode.Silhouette })
         {
-            for (int x = 0; x < width; x++)
-            {
-                bool opaque = pixels[(minY + y) * area.Width + minX + x].A >= OpaqueAlpha;
-                line[x] = opaque ? '#' : '.';
-                if (opaque)
-                    filled++;
-            }
+            if (tryMode != SpriteMode.Silhouette && threshold < 0)
+                continue;
 
-            rows[y] = new string(line);
+            string[] candidate = SpriteCut.MakeRows(pixels, box.Width, box.Height, tryMode, threshold, out int candidateFilled);
+
+            // a split which gives the same as the silhouette is the silhouette
+            if (tryMode != SpriteMode.Silhouette && string.Join("|", candidate) == string.Join("|", silhouette))
+                continue;
+
+            if (!NonogramPuzzle.TryCreate(candidate, out NonogramPuzzle? created, out _) || created is null)
+                continue;
+
+            anyCreated = true;
+            if (!this.solver.CanSolve(created))
+                continue;
+
+            rows = candidate;
+            puzzle = created;
+            mode = tryMode;
+            filled = candidateFilled;
+            break;
         }
 
-        if (!NonogramPuzzle.TryCreate(rows, out NonogramPuzzle? puzzle, out _) || puzzle is null)
+        if (rows is null || puzzle is null)
         {
-            // the only thing it refuses here, after the checks above, is a picture with no empty cell
-            counts["full rectangle"]++;
-            return;
-        }
-
-        if (!this.solver.CanSolve(puzzle))
-        {
-            counts["line logic can't solve"]++;
+            counts[anyCreated ? "line logic can't solve" : "full rectangle"]++;
             return;
         }
 
@@ -300,17 +303,20 @@ internal sealed class SpriteScanner
             SheetY = area.Y,
             SheetWidth = area.Width,
             SheetHeight = area.Height,
-            CutX = minX,
-            CutY = minY,
-            Width = width,
-            Height = height,
-            FillPercent = filled * 100 / (width * height),
-            ClueCount = clues
+            CutX = box.X,
+            CutY = box.Y,
+            Width = box.Width,
+            Height = box.Height,
+            FillPercent = filled * 100 / (box.Width * box.Height),
+            ClueCount = clues,
+            Mode = mode,
+            Threshold = mode == SpriteMode.Silhouette ? 0 : threshold
         };
         scan.Seen[key] = entry;
         scan.File.Entries.Add(entry);
         counts["accepted"]++;
-        scan.File.AcceptedBySize[SizeName(SizeBucket(Math.Max(width, height)))]++;
+        counts[mode == SpriteMode.Dark ? "  made from the dark parts" : mode == SpriteMode.Light ? "  made from the light parts" : "  made from the silhouette"]++;
+        scan.File.AcceptedBySize[SizeName(SizeBucket(Math.Max(box.Width, box.Height)))]++;
         scan.File.AcceptedByKind[kind]++;
     }
 

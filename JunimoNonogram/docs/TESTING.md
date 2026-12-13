@@ -79,7 +79,7 @@ A build error or a log line may show these:
 
 ## Step 3: nonogram logic
 
-Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms. Two checks were added later, in step 4a (dense and wide puzzles), so the command ran 25 checks. Seven more were added in step 4b (the cursor and the marking), ten in step 4c (empty cells and done lines), and four for the groups of the thick lines, so it now runs 46.
+Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms. Two checks were added later, in step 4a (dense and wide puzzles), so the command ran 25 checks. Seven more were added in step 4b (the cursor and the marking), ten in step 4c (empty cells and done lines), four for the groups of the thick lines, and four for how a sprite becomes cells, so it now runs 50.
 
 There is still no screen for the nonogram. This step only checks the logic: the clues taken from a drawing, the solver
 which says whether a puzzle can be finished without guessing, and the check of the player's marks. The mod's own
@@ -240,7 +240,7 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes. If it fails, send me the error |
-| 2 | Run `nonogram_test` in the SMAPI console | 46 passed, 0 failed |
+| 2 | Run `nonogram_test` in the SMAPI console | 50 passed, 0 failed |
 | 3 | Look at the Finish button, then mark all cells but one, then mark the last one | Finish is dimmed at the start and while one cell is empty. It is bright when every cell has a mark. Pressing it while dimmed does nothing |
 | 4 | Stars on the 9 cells of the cross (the middle row and the middle column), X on the other 16. Click Finish | A green "Solved!" above the buttons, and the log says "[test] Finish pressed: the puzzle is Correct." Mark or clear any cell: the message goes away |
 | 5 | Change one cell to the wrong mark and press Finish | A red text: "Something isn't right yet. Fix it and press Finish again, or restart." and the log says "... is Wrong." It doesn't say where the mistake is. Fix the cell without Restart and press Finish again: "Solved!" |
@@ -281,7 +281,7 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes. If it fails, send me the error (the music calls are the part I couldn't verify) |
-| 2 | Run `nonogram_test` in the SMAPI console | 46 passed, 0 failed |
+| 2 | Run `nonogram_test` in the SMAPI console | 50 passed, 0 failed |
 | 3 | Run `nonogram_open progress cross` and listen. Check the SMAPI log | One of the Junimo Kart tracks plays. The log shows "[test] Music: junimoKart_... (before: ...)" |
 | 4 | Leave (Esc, then Leave) | The music that was playing before comes back (or silence, if there was none), and the log shows "[test] Music: put back ..." |
 | 5 | Open and leave five times | The track changes between openings (it never repeats the last one) |
@@ -391,8 +391,30 @@ random puzzle and a list, the score, the leaderboard and the Qi order).
 
 The thick lines of the grid used to be every 5 cells, which left a lone row or column in a side like 16 (5, 5, 5, 1). They now cut each side
 into groups as equal as possible, never above 5 and, from a side of 6, never below 3 (16 is 4, 4, 4, 4; 11 is 4, 4, 3; 9 is 5, 4; 25 is five
-groups of 5). The bigger groups come first (top and left). To test: `nonogram_test` shows 46 passed, and `nonogram_open progress pool` on
+groups of 5). The bigger groups come first (top and left). To test: `nonogram_test` shows 50 passed, and `nonogram_open progress pool` on
 different sizes shows the thick lines between even groups. Result: waiting for a test.
+
+### Change to how the puzzle is made from a sprite (made during 6a)
+
+The first puzzles were the silhouette of the sprite (opaque is "contains"), which gives long solid runs like "24" and is easy and dull. Now
+the cells come from the **detail inside the sprite**: the dark pixels are "contains" (outline, eyes, shadows) and the light pixels are
+empty, with a lightness limit worked out for each sprite (the split which separates the two groups the most). The transparent pixels are
+always empty. If the dark parts don't make a puzzle which line logic can solve, the light parts are tried, and only if neither works is the
+silhouette used. The reveal after solving shows the **whole sprite** in its colors, not only the marked cells. This is for every level and for Free Play.
+
+The scan command does this too, and writes for each puzzle how it was made (`Mode`: 1 dark parts, 2 light parts, 0 silhouette) and the limit. Its
+summary has three new lines showing how many puzzles came from each way. The difficulty of each puzzle changes, so the levels have to be set
+again from the new scan (the next step with you).
+
+| # | What to do | What should happen |
+|---|---|---|
+| 1 | Build the mod | The build passes |
+| 2 | Run `nonogram_test` | 50 passed, 0 failed |
+| 3 | Take the other mods out of `Mods`, load a save and run `nonogram_scan` | The summary shows "accepted" and below it "made from the dark parts", "made from the light parts" and "made from the silhouette". Most should come from the dark or light parts |
+| 4 | Send me the summary lines and the new `scan-result.json` | With the new data I set the levels again by number of clues, and I make a new `puzzles.json` |
+
+The new scan was done and the new `puzzles.json` is made from it (see the pool below): 1374 puzzles were accepted (647 from the dark parts, 448 from
+the light parts, 279 silhouettes). The silhouettes, the clothes, the wallpapers and the floors were left out of the game, as decided.
 
 ### Part 6a: the pool of puzzles and reading the sprites
 
@@ -403,11 +425,12 @@ part of the mod (the list has only where each sprite is in the game: texture, cu
 played, the mod reads that one sprite from the game's own texture, makes the grid and takes the colors of the picture for the reveal.
 `tools/make_pool.py` makes the list again from a `scan-result.json` when needed; it isn't part of the installed mod.
 
-The pool, as decided: each level has its band of sizes (the biggest side of the picture): level 1: 6 to 8; level 2: 9 to 11; level 3:
-12 and 13; level 4: 14 and 15; level 5: 16 to 20; level 6: 21 to 25. Shirts, pants, boots, wallpapers, floors and thin shapes (a side
-under 5) are only for the Free Play. **Level 1 has only 11 puzzles** (I said 45 before, but most of those were thin ones).
-Free Play uses the whole list (911). When the Progress Mode comes (6b), each run draws 5 puzzles per level from the level's list,
-easiest first (fewest clues), and avoids the ones of the last run.
+The pool, as decided: 841 puzzles, all made from the dark or the light parts of a sprite (no silhouettes, no clothes, wallpapers or floors).
+The level of a puzzle comes from its **difficulty = the numbers in all its clues + its cells divided by 8**, which grows with the gaps in the
+lines and with the size of the grid: level 1 below 36, level 2 from 36, level 3 from 48, level 4 from 60, level 5 from 74 and level 6 from 95.
+A puzzle with a side under 5 is only for Free Play. Counts: level 1: 42, level 2: 82, level 3: 116, level 4: 150, level 5: 202, level 6: 240,
+only Free Play: 9. When the Progress Mode comes (6b), each run draws 5 puzzles per level from the level's list, easiest first, and avoids the
+ones of the last run. Free Play uses the whole list.
 
 At the moment the machine of the Saloon still opens the test cross. The new commands below open puzzles from the pool.
 
@@ -416,13 +439,13 @@ Preparation: build and copy the mod, start the game and load a save.
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes. If it fails, send me the error |
-| 2 | Run `nonogram_pool` | "The pool has 911 puzzles", "only Free Play: 62", and level 1: 11, level 2: 66, level 3: 131, level 4: 245, level 5: 303, level 6: 93 |
-| 3 | Run `nonogram_pool check` | It builds every puzzle from the sprites. "Built 911 of 911 puzzles in ... ms (0 failed)". If some fail, the log says which and why: send me those lines. Write down the time |
-| 4 | Run `nonogram_open progress pool 1` | A puzzle of 6 to 8 cells on its biggest side. The header has the name of the item. Solve it (the clues are enough) and press Finish |
-| 5 | Look at the reveal | The picture appears **in the colors of the sprite**, in about half a second, not in plain green. It looks like the item (compare it with the item in the game) |
+| 2 | Run `nonogram_pool` | "The pool has 841 puzzles", "only Free Play: 9", and level 1: 42, level 2: 82, level 3: 116, level 4: 150, level 5: 202, level 6: 240 |
+| 3 | Run `nonogram_pool check` | It builds every puzzle from the sprites. "Built 841 of 841 puzzles in ... ms (0 failed)". If some fail, the log says which and why: send me those lines. Write down the time |
+| 4 | Run `nonogram_open progress pool 1` | A small, easy puzzle (about 6 to 13 cells on its biggest side, with few numbers in the clues). The header has the name of the item. Solve it (the clues are enough) and press Finish |
+| 5 | Look at the reveal | The **whole sprite** appears in its colors, in about half a second, not in plain green. It looks like the item (compare it with the item in the game) |
 | 6 | Run the same command five times, leaving each time (Esc, then Leave) | Different puzzles appear. They are all small |
-| 7 | Run `nonogram_open progress pool 3`, `pool 5` and `pool 6` | Bigger and bigger grids, with their clues. The level 6 grid fits in the window. Marking is as smooth as before |
-| 8 | Run `nonogram_open free pool` a few times | Puzzles of any size, including clothes and furniture |
+| 7 | Run `nonogram_open progress pool 3`, `pool 5` and `pool 6` | Harder and harder: more numbers in each clue line and bigger grids (level 6 is around 16 x 16 with many numbers). Check that the lines now have several gaps and not long solid runs like "24". The level 6 grid fits in the window. Marking is as smooth as before |
+| 8 | Run `nonogram_open free pool` a few times | Puzzles of any level, with no clothes and no plain silhouettes |
 | 9 | Solve a puzzle of a level 6 sprite (a machine or an animal) | The colors of the reveal are those of the sprite, and the Solved message has the name of the item |
 
 #### Not verified before writing the code (part 6a)
@@ -431,7 +454,7 @@ Preparation: build and copy the mod, start the game and load a save.
   animals and characters. The `check` command shows which ones fail.
 - That the colors are right: the texture keeps them multiplied by the opacity and I divide them again. Test 5 shows it.
 - That the sprites of the characters (a frame the scan saw) are still the same frame when read again: a frame which changed is skipped.
-- That the game's textures are read fast enough: the `check` time (911 sprites) tells me.
+- That the game's textures are read fast enough: the `check` time (841 sprites) tells me.
 
 ## Step 7: puzzles of the player (`custom-puzzles/`)
 

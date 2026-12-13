@@ -149,8 +149,19 @@ internal sealed class PuzzleView : IDisposable
                 bool inRow = showCursor && y == cursorY;
                 bool inColumn = showCursor && x == cursorX;
                 Color color = inRow && inColumn ? HoverCellColor : inRow || inColumn ? HoverLineColor : CellColor;
-                if (reveal > 0f && this.puzzle.IsSolutionFilled(x, y))
-                    color = Color.Lerp(color, this.revealColors is null ? RevealColor : this.revealColors[y * width + x], reveal);
+                if (reveal > 0f)
+                {
+                    // with the colors of a sprite, every pixel of the sprite shows; without them, only the cells of the answer, in one color
+                    if (this.revealColors is null)
+                    {
+                        if (this.puzzle.IsSolutionFilled(x, y))
+                            color = Color.Lerp(color, RevealColor, reveal);
+                    }
+                    else if (this.revealColors[y * width + x].A > 0)
+                    {
+                        color = Color.Lerp(color, this.revealColors[y * width + x], reveal);
+                    }
+                }
 
                 int left = this.gridX + x * cell + 1;
                 int top = this.gridY + y * cell + 1;
