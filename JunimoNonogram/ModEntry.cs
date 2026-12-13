@@ -68,13 +68,14 @@ internal sealed class ModEntry : Mod
         var texts = new GameTexts(
             text.Get("test.hint"),
             text.Get("game.finish"),
+            text.Get("game.continue"),
             text.Get("game.restart"),
             text.Get("game.message.wrong"),
             text.Get("game.message.solved"),
             text.Get("game.leave.question"),
             text.Get("game.leave.yes"),
             text.Get("game.leave.no"));
-        return new NonogramMinigame(header, texts, puzzle, message => this.Monitor.Log(message, LogLevel.Info));
+        return new NonogramMinigame(header, texts, puzzle, puzzleName, message => this.Monitor.Log(message, LogLevel.Info));
     }
 
     private void OnOpenCommand(string command, string[] args)

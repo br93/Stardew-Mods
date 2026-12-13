@@ -44,9 +44,12 @@ internal sealed class NonogramMinigame : IMinigame
     private readonly PuzzleController controller;
     private readonly NonogramPuzzle puzzle;
     private readonly Action<string> log;
+    private readonly string puzzleName;
     private readonly NonogramInput input;
+    private readonly MinigameMusic music = new();
 
     private readonly UiButton finishButton;
+    private readonly UiButton continueButton;
     private readonly UiButton restartButton;
     private readonly UiButton stayButton;
     private readonly UiButton leaveButton;
@@ -64,6 +67,11 @@ internal sealed class NonogramMinigame : IMinigame
     private bool confirmLeaveSelected;
 
     private Focus focus = Focus.Grid;
+
+    // the puzzle was solved: the marks are locked, the picture shows (reveal goes from 0 to 1) and Finish becomes Continue
+    private const double RevealMs = 500;
+    private bool solved;
+    private float reveal;
 
     // the answer of the finish button, until a cell changes (null when there is none)
     private string? message;
@@ -91,9 +99,10 @@ internal sealed class NonogramMinigame : IMinigame
     private double repeatHeldMs;
     private double repeatNextMs;
 
-    public NonogramMinigame(string header, GameTexts texts, NonogramPuzzle puzzle, Action<string> log)
+    public NonogramMinigame(string header, GameTexts texts, NonogramPuzzle puzzle, string puzzleName, Action<string> log)
     {
         this.puzzle = puzzle;
+        this.puzzleName = puzzleName;
         this.log = log;
         this.controller = new PuzzleController(puzzle);
         this.input = new NonogramInput();
@@ -105,6 +114,7 @@ internal sealed class NonogramMinigame : IMinigame
         this.questionSize = Game1.smallFont.MeasureString(texts.LeaveQuestion);
 
         this.finishButton = new UiButton(texts.Finish);
+        this.continueButton = new UiButton(texts.Continue);
         this.restartButton = new UiButton(texts.Restart);
         this.stayButton = new UiButton(texts.LeaveNo);
         this.leaveButton = new UiButton(texts.LeaveYes);
@@ -115,6 +125,7 @@ internal sealed class NonogramMinigame : IMinigame
 
         this.view = new PuzzleView(puzzle, this.pixel);
         this.UpdateLayout();
+        this.music.Start(log);
     }
 
     /// <summary>Called every tick. Returning true ends the minigame.</summary>
@@ -130,6 +141,9 @@ internal sealed class NonogramMinigame : IMinigame
             this.ReadLeaveQuestion(now, before);
         else
             this.ReadPlaying(now, before, time.ElapsedGameTime.TotalMilliseconds);
+
+        if (this.solved && this.reveal < 1f)
+            this.reveal = (float)Math.Min(1.0, this.reveal + time.ElapsedGameTime.TotalMilliseconds / RevealMs);
 
         // the answer of the finish button goes away as soon as a cell changes
         if (this.message is not null && this.puzzle.Version != this.messageVersion)
@@ -181,7 +195,7 @@ internal sealed class NonogramMinigame : IMinigame
                 if (mark == CellState.Filled)
                     this.Restart();
             }
-            else if (this.view.TryGetCellAt(mouseX, mouseY, out int x, out int y))
+            else if (!this.solved && this.view.TryGetCellAt(mouseX, mouseY, out int x, out int y))
             {
                 this.focus = Focus.Grid;
                 this.controller.MoveCursorTo(x, y);
@@ -214,6 +228,9 @@ internal sealed class NonogramMinigame : IMinigame
 
             return;
         }
+
+        if (this.solved)
+            return;
 
         if (containsPressed)
             this.controller.BeginMark(CellState.Filled);
@@ -318,6 +335,14 @@ internal sealed class NonogramMinigame : IMinigame
     /// <summary>The answer to the finish button. It does nothing while a cell is empty (the button is dimmed then).</summary>
     private void Finish()
     {
+        if (this.solved)
+        {
+            // Continue: for now it only leaves (the next puzzle comes with the modes, step 6)
+            this.log("[test] Continue pressed.");
+            this.leaving = true;
+            return;
+        }
+
         if (this.puzzle.EmptyCount > 0)
             return;
 
@@ -328,7 +353,9 @@ internal sealed class NonogramMinigame : IMinigame
         CheckResult result = this.puzzle.Check();
         if (result == CheckResult.Correct)
         {
-            this.ShowMessage(this.texts.Solved, true);
+            this.solved = true;
+            this.reveal = 0f;
+            this.ShowMessage($"{this.texts.Solved} - {this.puzzleName}", true);
             this.log("[test] Finish pressed: the puzzle is Correct.");
         }
         else
@@ -353,6 +380,8 @@ internal sealed class NonogramMinigame : IMinigame
         this.controller.EndMark(CellState.Crossed);
         this.puzzle.Reset();
         this.message = null;
+        this.solved = false;
+        this.reveal = 0f;
     }
 
     private void ToggleLeaveQuestion()
@@ -450,8 +479,8 @@ internal sealed class NonogramMinigame : IMinigame
         float headerX = (screen.Width - this.headerSize.X * this.headerScale) / 2f;
         b.DrawString(Game1.dialogueFont, this.header, new Vector2(headerX, Margin), HeaderColor, 0f, Vector2.Zero, this.headerScale, SpriteEffects.None, 0f);
 
-        bool onGrid = this.focus == Focus.Grid || this.confirming;
-        this.view.Draw(b, this.controller.CursorX, this.controller.CursorY, onGrid);
+        bool onGrid = (this.focus == Focus.Grid || this.confirming) && !this.solved;
+        this.view.Draw(b, this.controller.CursorX, this.controller.CursorY, onGrid, this.reveal);
 
         if (this.message is not null)
         {
@@ -461,7 +490,8 @@ internal sealed class NonogramMinigame : IMinigame
         }
 
         bool buttonsActive = !this.confirming;
-        this.finishButton.Draw(b, this.pixel, this.puzzle.EmptyCount == 0, buttonsActive && this.focus == Focus.Finish);
+        UiButton mainButton = this.solved ? this.continueButton : this.finishButton;
+        mainButton.Draw(b, this.pixel, this.solved || this.puzzle.EmptyCount == 0, buttonsActive && this.focus == Focus.Finish);
         this.restartButton.Draw(b, this.pixel, true, buttonsActive && this.focus == Focus.Restart);
 
         float hintX = (screen.Width - this.hintSize.X) / 2f;
@@ -499,9 +529,10 @@ internal sealed class NonogramMinigame : IMinigame
         int bottom = screen.Height - this.messageY + 4;
         this.view.Layout(screen.Width, screen.Height, top, bottom);
 
-        int buttonWidth = Math.Max(this.finishButton.NaturalWidth, this.restartButton.NaturalWidth);
+        int buttonWidth = Math.Max(Math.Max(this.finishButton.NaturalWidth, this.continueButton.NaturalWidth), this.restartButton.NaturalWidth);
         int rowX = (screen.Width - 2 * buttonWidth - ButtonGap) / 2;
         this.finishButton.Place(rowX, buttonsY, buttonWidth);
+        this.continueButton.Place(rowX, buttonsY, buttonWidth);
         this.restartButton.Place(rowX + buttonWidth + ButtonGap, buttonsY, buttonWidth);
 
         // the question before leaving, in the middle of the screen
@@ -519,12 +550,14 @@ internal sealed class NonogramMinigame : IMinigame
 
     public void unload()
     {
+        this.music.Stop(this.log);
         this.view.Dispose();
         this.pixel.Dispose();
     }
 
     public bool forceQuit()
     {
+        this.music.Stop(this.log);
         this.leaving = true;
         return true;
     }

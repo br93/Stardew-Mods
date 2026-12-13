@@ -4,6 +4,7 @@ namespace JunimoNonogram;
 internal sealed record GameTexts(
     string Hint,
     string Finish,
+    string Continue,
     string Restart,
     string Wrong,
     string Solved,

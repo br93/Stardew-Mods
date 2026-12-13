@@ -215,7 +215,7 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 
 ### Part 4c: the finish button, restart and leaving
 
-Result: waiting for a test.
+Result: all tests passed.
 
 From this part on, **Esc no longer leaves at once**: it asks "Leave this puzzle?" first (see test 11). In the older tests of
 4a and 4b, "press Esc" now means "press Esc, then choose Leave".
@@ -261,9 +261,47 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
   of the game while the screen is open.
 - That the mouse position of the game (`Game1.getMouseX/Y`) matches the buttons, like it matched the grid.
 
-### Part 4d
+### Part 4d: music and the reveal
 
-Not written yet: sounds, music and the reveal of the picture.
+Result: waiting for a test.
+
+What is new: the music of Junimo Kart plays while the puzzle is open; and solving the puzzle shows the picture. No sound
+effects were added (you asked for none).
+
+- **Music:** when the screen opens, one of the four level tracks of Junimo Kart plays (`junimoKart_ghostMusic`,
+  `junimoKart_mushroomMusic`, `junimoKart_slimeMusic`, `junimoKart_whaleMusic`), never the same as the last puzzle.
+  When the screen closes, the track which was playing before comes back. The log says which one was chosen.
+- **Solved:** the marks fade out in about half a second and the cells of the picture take a color (one plain green for
+  now, because the real colors of the sprites come with the scan tool, step 5). The marks are locked, the message says
+  "Solved! - " and the name of the puzzle, and the Finish button becomes **Continue**, which for now only leaves (the
+  next puzzle comes in step 6). Restart still works and unlocks the puzzle.
+
+Preparation: build and copy the mod, start the game, load a save and run `nonogram_open progress cross`.
+
+| # | What to do | What should happen |
+|---|---|---|
+| 1 | Build the mod | The build passes. If it fails, send me the error (the music calls are the part I couldn't verify) |
+| 2 | Run `nonogram_test` in the SMAPI console | 42 passed, 0 failed |
+| 3 | Run `nonogram_open progress cross` and listen. Check the SMAPI log | One of the Junimo Kart tracks plays. The log shows "[test] Music: junimoKart_... (before: ...)" |
+| 4 | Leave (Esc, then Leave) | The music that was playing before comes back (or silence, if there was none), and the log shows "[test] Music: put back ..." |
+| 5 | Open and leave five times | The track changes between openings (it never repeats the last one) |
+| 6 | Solve the cross (stars on the 9 cells of the cross, X on the others) and press Finish | The marks fade out and the 9 cells of the cross become green, in about half a second. The message says "Solved! - Cross (5 x 5)". The Finish button now reads "Continue". No cell highlight is shown |
+| 7 | After solving, try to mark cells with the mouse, the keyboard and the gamepad | Nothing changes. You can still move to the buttons and press them |
+| 8 | Press Restart after solving | The grid goes back to empty, the message goes away, the button is Finish again and the marks work |
+| 9 | Solve again and press Continue (mouse, then Enter, then the gamepad) | The screen closes and the log shows "[test] Continue pressed." and then the check line. The music comes back |
+| 10 | Run `nonogram_open progress frame` and solve it (the clues tell you the frame: the whole top and bottom rows, and the first and last column) | The same reveal on a wider grid: the cells of the frame turn green, the others show no mark, and it is smooth |
+| 11 | Open the machine in the Saloon with the Skull Key (see Step 2) and play and leave | Same music behavior as with the command. Back in the Saloon, its music returns |
+
+#### Not verified before writing the code (part 4d)
+
+- The names of the four cues come from the modding wiki, and I couldn't check them in the game files. If one is wrong, the
+  game logs an error or plays nothing: tell me which.
+- `Game1.changeMusicTrack(name)` and `Game1.getMusicTrackName()`: the one-argument form is the one the game's mine code is quoted
+  using on the wiki. The first version used a `MusicContext` parameter and failed to build (the type isn't in the namespaces I
+  imported), so I removed it. Whether the music keeps playing without the location taking over, and whether the Saloon's music
+  really comes back, are tests 3, 4 and 11.
+- That the game calls `unload` when the screen closes (it is also done in `forceQuit`).
+- Which track is played in the end isn't final: in step 6 each level of the Progress Mode may use its own track.
 
 ## Step 5: sprite scan tool
 

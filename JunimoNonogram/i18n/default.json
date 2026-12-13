@@ -6,6 +6,7 @@
   "test.hint": "This is a test screen. Esc leaves, Enter finishes.",
   "game.name": "Junimo Nonogram",
   "game.finish": "Finish",
+  "game.continue": "Continue",
   "game.restart": "Restart",
   "game.message.wrong": "Something isn't right yet. Fix it and press Finish again, or restart.",
   "game.message.solved": "Solved!",

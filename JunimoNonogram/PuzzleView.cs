@@ -24,6 +24,8 @@ internal sealed class PuzzleView : IDisposable
     private static readonly Color HoverLineColor = new(236, 212, 160);
     private static readonly Color HoverCellColor = new(255, 236, 180);
     private static readonly Color ClueColor = new(60, 40, 25);
+    // the color the cells of the picture take when the puzzle is solved (the real colors of the sprite come with the scan tool, step 5)
+    private static readonly Color RevealColor = new(110, 190, 110);
     private static readonly Color FadedClueColor = ClueColor * 0.3f;
 
     // the marks are icons the game already has, read from its own textures when the screen opens:
@@ -118,12 +120,13 @@ internal sealed class PuzzleView : IDisposable
         return screenX >= this.gridX && screenY >= this.gridY && x < this.puzzle.Width && y < this.puzzle.Height;
     }
 
-    /// <summary>Draws everything. The row and column of the cursor are highlighted (nothing is highlighted when showCursor is false, which is when the buttons are selected). The clues of the lines which are done are faded.</summary>
-    public void Draw(SpriteBatch b, int cursorX, int cursorY, bool showCursor)
+    /// <summary>Draws everything. The row and column of the cursor are highlighted (nothing is highlighted when showCursor is false, which is when the buttons are selected). The clues of the lines which are done are faded. When the puzzle is solved, reveal goes from 0 to 1: the marks fade out and the cells of the picture take its color.</summary>
+    public void Draw(SpriteBatch b, int cursorX, int cursorY, bool showCursor, float reveal)
     {
         int cell = this.cell;
         int width = this.puzzle.Width;
         int height = this.puzzle.Height;
+        Color markTint = Color.White * (1f - reveal);
 
         // NOT VERIFIED: this overload and the source rectangle of the standard menu box
         IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), this.panel.X, this.panel.Y, this.panel.Width, this.panel.Height, Color.White, 1f, false);
@@ -138,6 +141,8 @@ internal sealed class PuzzleView : IDisposable
                 bool inRow = showCursor && y == cursorY;
                 bool inColumn = showCursor && x == cursorX;
                 Color color = inRow && inColumn ? HoverCellColor : inRow || inColumn ? HoverLineColor : CellColor;
+                if (reveal > 0f && this.puzzle.IsSolutionFilled(x, y))
+                    color = Color.Lerp(color, RevealColor, reveal);
 
                 int left = this.gridX + x * cell + 1;
                 int top = this.gridY + y * cell + 1;
@@ -145,9 +150,9 @@ internal sealed class PuzzleView : IDisposable
 
                 CellState state = this.puzzle.GetCell(x, y);
                 if (state == CellState.Filled)
-                    this.DrawStar(b, left, top);
+                    this.DrawStar(b, left, top, markTint);
                 else if (state == CellState.Crossed)
-                    this.DrawCross(b, left, top);
+                    this.DrawCross(b, left, top, markTint);
             }
         }
 
@@ -194,32 +199,32 @@ internal sealed class PuzzleView : IDisposable
     }
 
     /// <summary>The star ("contains"), centered in the cell whose top left corner is given.</summary>
-    private void DrawStar(SpriteBatch b, int left, int top)
+    private void DrawStar(SpriteBatch b, int left, int top, Color tint)
     {
-        this.DrawSymbol(b, left, top, this.starSymbol, this.starWidth, this.starHeight, StarFill, Game1.mouseCursors_1_6, StarSheetArea);
+        this.DrawSymbol(b, left, top, this.starSymbol, this.starWidth, this.starHeight, StarFill, Game1.mouseCursors_1_6, StarSheetArea, tint);
     }
 
     /// <summary>The X ("does not contain"), centered in the cell whose top left corner is given.</summary>
-    private void DrawCross(SpriteBatch b, int left, int top)
+    private void DrawCross(SpriteBatch b, int left, int top, Color tint)
     {
-        this.DrawSymbol(b, left, top, this.crossSymbol, this.crossWidth, this.crossHeight, CrossFill, Game1.mouseCursors, CrossSheetArea);
+        this.DrawSymbol(b, left, top, this.crossSymbol, this.crossWidth, this.crossHeight, CrossFill, Game1.mouseCursors, CrossSheetArea, tint);
     }
 
-    private void DrawSymbol(SpriteBatch b, int left, int top, Texture2D? symbol, int symbolWidth, int symbolHeight, float fill, Texture2D fallbackSheet, Rectangle fallbackArea)
+    private void DrawSymbol(SpriteBatch b, int left, int top, Texture2D? symbol, int symbolWidth, int symbolHeight, float fill, Texture2D fallbackSheet, Rectangle fallbackArea, Color tint)
     {
         int free = this.cell - 1;
         if (symbol is null)
         {
             // the symbol couldn't be cut out, so the whole sprite is drawn
             int inset = Math.Max(1, this.cell / 10);
-            b.Draw(fallbackSheet, new Rectangle(left + inset, top + inset, free - 2 * inset, free - 2 * inset), fallbackArea, Color.White);
+            b.Draw(fallbackSheet, new Rectangle(left + inset, top + inset, free - 2 * inset, free - 2 * inset), fallbackArea, tint);
             return;
         }
 
         float scale = free * fill / Math.Max(symbolWidth, symbolHeight);
         int width = Math.Max(1, (int)(symbolWidth * scale));
         int height = Math.Max(1, (int)(symbolHeight * scale));
-        b.Draw(symbol, new Rectangle(left + (free - width) / 2, top + (free - height) / 2, width, height), Color.White);
+        b.Draw(symbol, new Rectangle(left + (free - width) / 2, top + (free - height) / 2, width, height), tint);
     }
 
     /// <summary>
