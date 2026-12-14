@@ -77,7 +77,10 @@ internal static class TestPuzzles
         return rows;
     }
 
-    /// <summary>Builds the test puzzle with this name: "cross", "frame", "big", "dense" or "wide". The display name is only for tests.</summary>
+    /// <summary>A small puzzle whose middle row and middle column have the clue 0.</summary>
+    public static readonly string[] Holes = { "##.##", "##.##", ".....", "##.##", "##.##" };
+
+    /// <summary>Builds the test puzzle with this name: "cross", "frame", "holes", "big", "dense" or "wide". The display name is only for tests.</summary>
     public static bool TryCreate(string name, out NonogramPuzzle? puzzle, out string displayName)
     {
         string[] rows;
@@ -101,6 +104,11 @@ internal static class TestPuzzles
             case "dense":
                 rows = MakeCheckerboard(NonogramPuzzle.MaxSize, NonogramPuzzle.MaxSize);
                 displayName = "Checkerboard (25 x 25, 13 clues per line)";
+                break;
+
+            case "holes":
+                rows = Holes;
+                displayName = "Holes (5 x 5, an empty row and an empty column)";
                 break;
 
             case "wide":

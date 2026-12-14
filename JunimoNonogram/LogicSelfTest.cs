@@ -58,7 +58,7 @@ internal static class LogicSelfTest
         cross.Reset();
         results.Expect("Check: Reset clears the marks", cross.Check() == CheckResult.Incomplete && cross.GetCell(2, 2) == CellState.Empty);
 
-        // only "contains" marked is not enough: the others must be marked "does not contain"
+        // marking only the "contains" cells finishes every line, and the game crosses out the rest
         for (int y = 0; y < cross.Height; y++)
         {
             for (int x = 0; x < cross.Width; x++)
@@ -68,7 +68,7 @@ internal static class LogicSelfTest
             }
         }
 
-        results.Expect("Check: only the 'contains' cells marked is Incomplete", cross.Check() == CheckResult.Incomplete);
+        results.Expect("Check: only the 'contains' cells marked is Correct, because the finished lines get their crosses by themselves", cross.Check() == CheckResult.Correct);
 
         // 4. what is refused
         results.Expect("Refused: more than 25 cells wide", !NonogramPuzzle.TryCreate(new[] { new string('#', 25) + "." }, out _, out _));
@@ -112,10 +112,50 @@ internal static class LogicSelfTest
         // 9b. single numbers of a clue that are already settled
         RunClueNumberChecks(results);
 
+        // 9c. crosses put in by the game
+        RunAutoCrossChecks(results);
+
         // 10. how a sprite becomes cells
         RunSpriteCutChecks(results);
 
         results.Finish();
+    }
+
+    private static void RunAutoCrossChecks(Results results)
+    {
+        NonogramPuzzle? holes = Create(TestPuzzles.Holes);
+        NonogramPuzzle? cross = Create(TestPuzzles.Cross);
+        if (holes is null || cross is null)
+        {
+            results.Expect("Auto crosses: the test puzzles could be made", false);
+            return;
+        }
+
+        bool zeroLinesCrossed = true;
+        for (int i = 0; i < 5; i++)
+            zeroLinesCrossed &= holes.GetCell(i, 2) == CellState.Crossed && holes.GetCell(2, i) == CellState.Crossed;
+        results.Expect("Auto crosses: the row and the column with the clue 0 start full of crosses (9 cells), and the other cells are untouched",
+            zeroLinesCrossed && holes.EmptyCount == 16 && holes.GetCell(0, 0) == CellState.Empty);
+
+        cross.SetCell(2, 0, CellState.Filled);
+        results.Expect("Auto crosses: a star in the top row of the cross finishes the row (clue 1), so its 4 other cells get crosses",
+            cross.RowDone[0] && cross.GetCell(0, 0) == CellState.Crossed && cross.GetCell(4, 0) == CellState.Crossed
+            && cross.GetCell(0, 1) == CellState.Empty && cross.EmptyCount == 20);
+
+        cross.SetCell(0, 0, CellState.Empty);
+        results.Expect("Auto crosses: clearing one of those crosses is respected, it isn't crossed again", cross.GetCell(0, 0) == CellState.Empty);
+
+        cross.SetCell(0, 2, CellState.Filled);
+        results.Expect("Auto crosses: a star in the first column finishes it (clue 1), so it crosses the empty cells above and below, and the star stays",
+            cross.ColumnDone[0] && cross.GetCell(0, 0) == CellState.Crossed && cross.GetCell(0, 3) == CellState.Crossed
+            && cross.GetCell(0, 2) == CellState.Filled && cross.GetCell(1, 2) == CellState.Empty);
+
+        cross.Reset();
+        results.Expect("Auto crosses: Reset clears everything the player marked", cross.EmptyCount == 25);
+        holes.SetCell(0, 0, CellState.Filled);
+        holes.Reset();
+        results.Expect("Auto crosses: Reset brings back the crosses of the lines with the clue 0 and clears the rest",
+            holes.EmptyCount == 16 && holes.GetCell(2, 2) == CellState.Crossed && holes.GetCell(0, 0) == CellState.Empty);
     }
 
     private static void RunClueNumberChecks(Results results)
@@ -198,14 +238,15 @@ internal static class LogicSelfTest
         NonogramPuzzle puzzle = Create(TestPuzzles.Cross)!;
         results.Expect("Progress: a new puzzle has 25 empty cells", puzzle.EmptyCount == 25);
 
+        // the middle cell: its row and column have the clue 5, so one star doesn't finish a line
         int version = puzzle.Version;
-        puzzle.SetCell(2, 0, CellState.Filled);
+        puzzle.SetCell(2, 2, CellState.Filled);
         results.Expect("Progress: marking a cell takes one from the empty count and changes the version", puzzle.EmptyCount == 24 && puzzle.Version == version + 1);
 
-        puzzle.SetCell(2, 0, CellState.Filled);
+        puzzle.SetCell(2, 2, CellState.Filled);
         results.Expect("Progress: marking a cell with the mark it already has changes nothing", puzzle.EmptyCount == 24 && puzzle.Version == version + 1);
 
-        puzzle.SetCell(2, 0, CellState.Crossed);
+        puzzle.SetCell(2, 2, CellState.Crossed);
         results.Expect("Progress: changing one mark to the other doesn't change the empty count", puzzle.EmptyCount == 24);
 
         puzzle.SetCell(2, 0, CellState.Filled);
@@ -213,7 +254,7 @@ internal static class LogicSelfTest
 
         for (int y = 1; y < 5; y++)
             puzzle.SetCell(2, y, CellState.Filled);
-        results.Expect("Done lines: five stars in the middle column fade its clue (5)", puzzle.ColumnDone[2] && puzzle.RowDone[2]);
+        results.Expect("Done lines: five stars in the middle column fade its clue (5)", puzzle.ColumnDone[2] && puzzle.RowDone[1]);
 
         puzzle.SetCell(3, 0, CellState.Filled);
         results.Expect("Done lines: a row with a run of 2 where the clue is 1 is not done", !puzzle.RowDone[0]);
@@ -237,7 +278,8 @@ internal static class LogicSelfTest
 
     private static void RunControllerChecks(Results results)
     {
-        NonogramPuzzle puzzle = Create(TestPuzzles.Cross)!;
+        // every clue is 4 or 5, so the few marks of these tests never finish a line (finished lines get crosses by themselves)
+        NonogramPuzzle puzzle = Create(new[] { "#####", "#####", "#####", "#####", "####." })!;
         var controller = new PuzzleController(puzzle);
 
         controller.BeginMark(CellState.Filled);

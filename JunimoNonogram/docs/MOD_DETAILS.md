@@ -33,7 +33,8 @@ The rewards and marks of Junimo Kart are the same. Journey of the Prairie King i
   suggests resetting the puzzle. It doesn't say where, or how many.
 - There is no penalty, no timer and no lives.
 - Leaving with Esc (or the cancel button), in any puzzle, restarts the whole sequence.
-- The clues of a finished row or column fade, which shows only that the count closed, not that it is right.
+- The clues of a finished row or column fade, which shows only that the count closed, not that it is right. A single number fades as soon as its block of stars is closed by crosses (or the edge) and the numbers before it are settled too.
+- When the stars of a row or column become what its clue says, its empty cells get crosses by themselves (only at that moment, so you can clear them), and lines whose clue is 0 start full of crosses.
 - When a puzzle is solved, its squares take the colors of the picture and its name shows.
 
 ## 4. The puzzles

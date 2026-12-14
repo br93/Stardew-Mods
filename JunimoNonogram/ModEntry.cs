@@ -31,7 +31,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add(
             "nonogram_open",
-            "Opens a test puzzle, without Junimo Kart. Use 'nonogram_open [progress|free] [cross|frame|big|dense|wide] [demo]'. It's the mod's own test command.",
+            "Opens a test puzzle, without Junimo Kart. Use 'nonogram_open [progress|free] [cross|frame|holes|big|dense|wide] [demo]'. It's the mod's own test command.",
             this.OnOpenCommand
         );
 
@@ -201,7 +201,7 @@ internal sealed class ModEntry : Mod
 
         if (!TestPuzzles.TryCreate(puzzleName, out NonogramPuzzle? puzzle, out string displayName))
         {
-            this.Monitor.Log($"There is no test puzzle called '{puzzleName}'. Use cross, frame, big, dense or wide.", LogLevel.Warn);
+            this.Monitor.Log($"There is no test puzzle called '{puzzleName}'. Use cross, frame, holes, big, dense or wide.", LogLevel.Warn);
             return;
         }
 

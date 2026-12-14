@@ -97,6 +97,7 @@ internal sealed class NonogramPuzzle
             this.ColumnClueDone[x] = new bool[this.ColumnClues[x].Length];
 
         this.RefreshAllLines();
+        this.CrossOutDoneLines();
     }
 
     /// <summary>
@@ -192,8 +193,16 @@ internal sealed class NonogramPuzzle
             this.EmptyCount++;
 
         // only the row and the column of the cell can change
+        bool rowWasDone = this.RowDone[y];
+        bool columnWasDone = this.ColumnDone[x];
         this.RefreshRow(y);
         this.RefreshColumn(x);
+
+        // a line which has just become done gets a cross in each of its empty cells (only on that moment: the player can clear them later)
+        if (this.RowDone[y] && !rowWasDone)
+            this.CrossOutRow(y);
+        if (this.ColumnDone[x] && !columnWasDone)
+            this.CrossOutColumn(x);
     }
 
     /// <summary>Whether this cell is filled in the answer. The solver uses it, and the game shouldn't show it.</summary>
@@ -209,6 +218,54 @@ internal sealed class NonogramPuzzle
         this.EmptyCount = this.cells.Length;
         this.Version++;
         this.RefreshAllLines();
+        this.CrossOutDoneLines();
+    }
+
+    /// <summary>Puts crosses in the empty cells of every done line. At the start that is only the lines whose clue is 0.</summary>
+    private void CrossOutDoneLines()
+    {
+        for (int y = 0; y < this.Height; y++)
+        {
+            if (this.RowDone[y])
+                this.CrossOutRow(y);
+        }
+
+        for (int x = 0; x < this.Width; x++)
+        {
+            if (this.ColumnDone[x])
+                this.CrossOutColumn(x);
+        }
+    }
+
+    // The stars don't change, so no line becomes done by this. The crossing lines only need their clue numbers worked out again.
+    private void CrossOutRow(int y)
+    {
+        for (int x = 0; x < this.Width; x++)
+        {
+            int index = y * this.Width + x;
+            if (this.cells[index] != CellState.Empty)
+                continue;
+
+            this.cells[index] = CellState.Crossed;
+            this.EmptyCount--;
+            this.Version++;
+            this.RefreshColumn(x);
+        }
+    }
+
+    private void CrossOutColumn(int x)
+    {
+        for (int y = 0; y < this.Height; y++)
+        {
+            int index = y * this.Width + x;
+            if (this.cells[index] != CellState.Empty)
+                continue;
+
+            this.cells[index] = CellState.Crossed;
+            this.EmptyCount--;
+            this.Version++;
+            this.RefreshRow(y);
+        }
     }
 
     private void RefreshAllLines()
