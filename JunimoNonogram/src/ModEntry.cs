@@ -22,10 +22,16 @@ internal sealed class ModEntry : Mod
     private const int KartEndlessMode = 2;
     private const int KartProgressMode = 3;
 
-    // the text of the question box of the machine
-    private const string MenuAsset = "Strings/Locations";
-    private const string MenuTitleKey = "Saloon_Arcade_Minecart_Menu";
+    // the name of the game in the texts of the game, with a space and (in the letter and in the strings) without it
     private const string KartName = "Junimo Kart";
+    private const string KartNameJoined = "JunimoKart";
+
+    // the text assets which can name Junimo Kart: the "Strings" folder (the machine's question box, the name and the description of the
+    // home machine, the Qi order, the jukebox, the message to the players), the letters, the quests, the events, the festivals and the dialogues
+    private const string MailAsset = "Data/mail";
+    private const string QuestsAsset = "Data/Quests";
+    private const string StringsFolder = "Strings";
+    private static readonly string[] OtherTextFolders = { "Characters/Dialogue", "Data/Events", "Data/Festivals" };
 
     // what Junimo Kart does when Progress Mode is beaten: a letter for tomorrow (once) and a message to all players. The same
     // key names both
@@ -74,20 +80,66 @@ internal sealed class ModEntry : Mod
         );
     }
 
-    /// <summary>Changes the title of the machine's question box. It runs only when the game loads that text asset.</summary>
+    /// <summary>Puts the name of this game in the place of "Junimo Kart" in the game's texts. It runs only when the game loads a text asset.</summary>
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
     {
-        if (!e.NameWithoutLocale.IsEquivalentTo(MenuAsset))
+        if (e.DataType != typeof(Dictionary<string, string>))
             return;
 
-        e.Edit(asset =>
+        IAssetName name = e.NameWithoutLocale;
+        bool joinedToo = name.IsEquivalentTo(MailAsset) || name.StartsWith(StringsFolder, allowPartialWord: false);
+        if (!joinedToo && !IsOtherText(name))
+            return;
+
+        e.Edit(asset => this.RenameKart(asset, joinedToo), AssetEditPriority.Late);
+    }
+
+    private static bool IsOtherText(IAssetName name)
+    {
+        if (name.IsEquivalentTo(QuestsAsset))
+            return true;
+
+        foreach (string folder in OtherTextFolders)
         {
-            var data = asset.AsDictionary<string, string>().Data;
-            if (data.TryGetValue(MenuTitleKey, out string? title) && title.Contains(KartName))
-                data[MenuTitleKey] = title.Replace(KartName, this.Helper.Translation.Get("game.name").ToString());
-            else
-                this.Monitor.Log($"The title '{MenuTitleKey}' wasn't found in {MenuAsset}, or it has no '{KartName}', so the machine's menu keeps its name.", LogLevel.Warn);
-        });
+            if (name.StartsWith(folder, allowPartialWord: false))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void RenameKart(IAssetData asset, bool joinedToo)
+    {
+        var data = asset.AsDictionary<string, string>().Data;
+
+        // the keys are collected first and the texts changed after, so the list is only made when something has to change
+        List<string>? keys = null;
+        foreach (var pair in data)
+        {
+            if (pair.Value is not null && NamesKart(pair.Value, joinedToo))
+                (keys ??= new List<string>()).Add(pair.Key);
+        }
+
+        if (keys is null)
+            return;
+
+        string gameName = this.Helper.Translation.Get("game.name").ToString();
+        foreach (string key in keys)
+        {
+            data[key] = ReplaceKart(data[key], gameName, joinedToo);
+            this.Monitor.Log($"The name of the game was changed in {asset.Name} ({key}).", LogLevel.Debug);
+        }
+    }
+
+    private static bool NamesKart(string text, bool joinedToo)
+    {
+        return text.Contains(KartName, StringComparison.Ordinal) || (joinedToo && text.Contains(KartNameJoined, StringComparison.Ordinal));
+    }
+
+    private static string ReplaceKart(string text, string gameName, bool joinedToo)
+    {
+        text = text.Replace(KartName, gameName, StringComparison.Ordinal);
+        return joinedToo ? text.Replace(KartNameJoined, gameName, StringComparison.Ordinal) : text;
     }
 
     /// <summary>The game the machine opens: a Progress Mode run, or (until Free Play comes, step 6c) the test cross.</summary>
