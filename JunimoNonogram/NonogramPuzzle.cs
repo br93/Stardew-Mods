@@ -61,6 +61,16 @@ internal sealed class NonogramPuzzle
     /// <summary>The same for the columns.</summary>
     public bool[] ColumnDone { get; }
 
+    /// <summary>
+    /// For each clue number of each row, whether the marks already settle it: a run of "contains" cells of the right length, closed at both
+    /// ends by "does not contain" cells or the edge of the grid, with everything before it (from the start, or from the end) settled too.
+    /// Such a number is faded, even if the rest of the line isn't finished.
+    /// </summary>
+    public bool[][] RowClueDone { get; }
+
+    /// <summary>The same for the columns.</summary>
+    public bool[][] ColumnClueDone { get; }
+
     private NonogramPuzzle(int width, int height, bool[] solution)
     {
         this.Width = width;
@@ -78,6 +88,13 @@ internal sealed class NonogramPuzzle
         this.ColumnClues = new int[width][];
         for (int x = 0; x < width; x++)
             this.ColumnClues[x] = ComputeClues(solution, x, width, height);
+
+        this.RowClueDone = new bool[height][];
+        for (int y = 0; y < height; y++)
+            this.RowClueDone[y] = new bool[this.RowClues[y].Length];
+        this.ColumnClueDone = new bool[width][];
+        for (int x = 0; x < width; x++)
+            this.ColumnClueDone[x] = new bool[this.ColumnClues[x].Length];
 
         this.RefreshAllLines();
     }
@@ -175,8 +192,8 @@ internal sealed class NonogramPuzzle
             this.EmptyCount++;
 
         // only the row and the column of the cell can change
-        this.RowDone[y] = this.LineMatches(y * this.Width, 1, this.Width, this.RowClues[y]);
-        this.ColumnDone[x] = this.LineMatches(x, this.Width, this.Height, this.ColumnClues[x]);
+        this.RefreshRow(y);
+        this.RefreshColumn(x);
     }
 
     /// <summary>Whether this cell is filled in the answer. The solver uses it, and the game shouldn't show it.</summary>
@@ -197,9 +214,84 @@ internal sealed class NonogramPuzzle
     private void RefreshAllLines()
     {
         for (int y = 0; y < this.Height; y++)
-            this.RowDone[y] = this.LineMatches(y * this.Width, 1, this.Width, this.RowClues[y]);
+            this.RefreshRow(y);
         for (int x = 0; x < this.Width; x++)
-            this.ColumnDone[x] = this.LineMatches(x, this.Width, this.Height, this.ColumnClues[x]);
+            this.RefreshColumn(x);
+    }
+
+    private void RefreshRow(int y)
+    {
+        this.RowDone[y] = this.LineMatches(y * this.Width, 1, this.Width, this.RowClues[y]);
+        this.RefreshClues(y * this.Width, 1, this.Width, this.RowClues[y], this.RowClueDone[y], this.RowDone[y]);
+    }
+
+    private void RefreshColumn(int x)
+    {
+        this.ColumnDone[x] = this.LineMatches(x, this.Width, this.Height, this.ColumnClues[x]);
+        this.RefreshClues(x, this.Width, this.Height, this.ColumnClues[x], this.ColumnClueDone[x], this.ColumnDone[x]);
+    }
+
+    /// <summary>
+    /// Works out which numbers of a line are settled. From the start of the line: skip the "does not contain" cells, and if a run of
+    /// "contains" cells comes next which is closed on its far side and as long as the next clue, that clue is settled; go on until something
+    /// isn't sure (an empty cell, or a run of another length). Then the same from the end of the line for the clues still open.
+    /// </summary>
+    private void RefreshClues(int start, int step, int count, int[] clues, bool[] done, bool lineDone)
+    {
+        Array.Clear(done, 0, done.Length);
+        if (lineDone)
+        {
+            // every star is where the clues say, so all the numbers are settled (this is also the line with the single clue 0)
+            Array.Fill(done, true);
+            return;
+        }
+
+        if (clues[0] == 0)
+            return;
+
+        int first = 0;
+        int p = 0;
+        while (first < clues.Length)
+        {
+            while (p < count && this.cells[start + p * step] == CellState.Crossed)
+                p++;
+
+            if (p >= count || this.cells[start + p * step] != CellState.Filled)
+                break;
+
+            int q = p;
+            while (q < count && this.cells[start + q * step] == CellState.Filled)
+                q++;
+
+            if ((q < count && this.cells[start + q * step] != CellState.Crossed) || q - p != clues[first])
+                break;
+
+            done[first] = true;
+            first++;
+            p = q;
+        }
+
+        int last = clues.Length - 1;
+        int r = count - 1;
+        while (last >= first)
+        {
+            while (r >= 0 && this.cells[start + r * step] == CellState.Crossed)
+                r--;
+
+            if (r < 0 || this.cells[start + r * step] != CellState.Filled)
+                break;
+
+            int q = r;
+            while (q >= 0 && this.cells[start + q * step] == CellState.Filled)
+                q--;
+
+            if ((q >= 0 && this.cells[start + q * step] != CellState.Crossed) || r - q != clues[last])
+                break;
+
+            done[last] = true;
+            last--;
+            r = q;
+        }
     }
 
     /// <summary>Whether the runs of cells marked "contains" in a line are exactly its clues. A line with the single clue 0 matches when it has none.</summary>

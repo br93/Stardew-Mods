@@ -192,10 +192,11 @@ internal sealed class PuzzleView : IDisposable
         for (int y = 0; y < this.puzzle.Height; y++)
         {
             int[] clues = this.puzzle.RowClues[y];
-            Color clueColor = this.puzzle.RowDone[y] ? FadedClueColor : ClueColor;
+            bool[] done = this.puzzle.RowClueDone[y];
             float textY = this.gridY + y * this.cell + (this.cell - textHeight) / 2f;
             for (int j = 0; j < clues.Length; j++)
             {
+                Color clueColor = done[j] ? FadedClueColor : ClueColor;
                 int slot = this.rowSlots - clues.Length + j;
                 float textX = this.originX + slot * this.cell + (this.cell - this.numberWidth[clues[j]] * this.textScale) / 2f;
                 b.DrawString(Game1.smallFont, this.numberText[clues[j]], new Vector2((float)Math.Round(textX), (float)Math.Round(textY)), clueColor, 0f, Vector2.Zero, this.textScale, SpriteEffects.None, 0f);
@@ -206,9 +207,10 @@ internal sealed class PuzzleView : IDisposable
         for (int x = 0; x < this.puzzle.Width; x++)
         {
             int[] clues = this.puzzle.ColumnClues[x];
-            Color clueColor = this.puzzle.ColumnDone[x] ? FadedClueColor : ClueColor;
+            bool[] done = this.puzzle.ColumnClueDone[x];
             for (int j = 0; j < clues.Length; j++)
             {
+                Color clueColor = done[j] ? FadedClueColor : ClueColor;
                 int slot = this.columnSlots - clues.Length + j;
                 float textX = this.gridX + x * this.cell + (this.cell - this.numberWidth[clues[j]] * this.textScale) / 2f;
                 float textY = this.originY + slot * this.cell + (this.cell - textHeight) / 2f;

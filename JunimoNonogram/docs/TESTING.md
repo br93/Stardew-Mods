@@ -79,7 +79,7 @@ A build error or a log line may show these:
 
 ## Step 3: nonogram logic
 
-Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms. Two checks were added later, in step 4a (dense and wide puzzles), so the command ran 25 checks. Seven more were added in step 4b (the cursor and the marking), ten in step 4c (empty cells and done lines), four for the groups of the thick lines, and four for how a sprite becomes cells, so it now runs 50.
+Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms. Two checks were added later, in step 4a (dense and wide puzzles), so the command ran 25 checks. Seven more were added in step 4b (the cursor and the marking), ten in step 4c (empty cells and done lines), four for the groups of the thick lines, and four for how a sprite becomes cells, and four for settled clue numbers, so it now runs 54.
 
 There is still no screen for the nonogram. This step only checks the logic: the clues taken from a drawing, the solver
 which says whether a puzzle can be finished without guessing, and the check of the player's marks. The mod's own
@@ -240,7 +240,7 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes. If it fails, send me the error |
-| 2 | Run `nonogram_test` in the SMAPI console | 50 passed, 0 failed |
+| 2 | Run `nonogram_test` in the SMAPI console | 54 passed, 0 failed |
 | 3 | Look at the Finish button, then mark all cells but one, then mark the last one | Finish is dimmed at the start and while one cell is empty. It is bright when every cell has a mark. Pressing it while dimmed does nothing |
 | 4 | Stars on the 9 cells of the cross (the middle row and the middle column), X on the other 16. Click Finish | A green "Solved!" above the buttons, and the log says "[test] Finish pressed: the puzzle is Correct." Mark or clear any cell: the message goes away |
 | 5 | Change one cell to the wrong mark and press Finish | A red text: "Something isn't right yet. Fix it and press Finish again, or restart." and the log says "... is Wrong." It doesn't say where the mistake is. Fix the cell without Restart and press Finish again: "Solved!" |
@@ -281,7 +281,7 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes. If it fails, send me the error (the music calls are the part I couldn't verify) |
-| 2 | Run `nonogram_test` in the SMAPI console | 50 passed, 0 failed |
+| 2 | Run `nonogram_test` in the SMAPI console | 54 passed, 0 failed |
 | 3 | Run `nonogram_open progress cross` and listen. Check the SMAPI log | One of the Junimo Kart tracks plays. The log shows "[test] Music: junimoKart_... (before: ...)" |
 | 4 | Leave (Esc, then Leave) | The music that was playing before comes back (or silence, if there was none), and the log shows "[test] Music: put back ..." |
 | 5 | Open and leave five times | The track changes between openings (it never repeats the last one) |
@@ -391,7 +391,7 @@ random puzzle and a list, the score, the leaderboard and the Qi order).
 
 The thick lines of the grid used to be every 5 cells, which left a lone row or column in a side like 16 (5, 5, 5, 1). They now cut each side
 into groups as equal as possible, never above 5 and, from a side of 6, never below 3 (16 is 4, 4, 4, 4; 11 is 4, 4, 3; 9 is 5, 4; 25 is five
-groups of 5). The bigger groups come first (top and left). To test: `nonogram_test` shows 50 passed, and `nonogram_open progress pool` on
+groups of 5). The bigger groups come first (top and left). To test: `nonogram_test` shows 54 passed, and `nonogram_open progress pool` on
 different sizes shows the thick lines between even groups. Result: waiting for a test.
 
 ### Change to how the puzzle is made from a sprite (made during 6a)
@@ -409,12 +409,22 @@ again from the new scan (the next step with you).
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes |
-| 2 | Run `nonogram_test` | 50 passed, 0 failed |
+| 2 | Run `nonogram_test` | 54 passed, 0 failed |
 | 3 | Take the other mods out of `Mods`, load a save and run `nonogram_scan` | The summary shows "accepted" and below it "made from the dark parts", "made from the light parts" and "made from the silhouette". Most should come from the dark or light parts |
 | 4 | Send me the summary lines and the new `scan-result.json` | With the new data I set the levels again by number of clues, and I make a new `puzzles.json` |
 
 The new scan was done and the new `puzzles.json` is made from it (see the pool below): 1374 puzzles were accepted (647 from the dark parts, 448 from
 the light parts, 279 silhouettes). The silhouettes, the clothes, the wallpapers and the floors were left out of the game, as decided.
+
+### Change to the faded clues (made during 6a)
+
+A single number of a clue now fades as soon as the marks settle it, not only when the whole line is finished. A number is settled when a run of
+stars of that length is closed at both ends by crosses or by the edge of the grid, and every number before it (counting from the start, or from
+the end for the last ones) is settled too. Example from the test: a column with the clues 2 and 3, with crosses above and below a run of 3 stars
+at the bottom: the 3 fades and the 2 doesn't. A run which has an empty cell next to it doesn't settle anything yet, because it could still grow.
+How to test: `nonogram_test` shows 54 passed; then, on any puzzle, put a run of stars at the end of a row or column, close it with crosses, and
+check that the matching last number fades; do the same at the start, and with a run in the middle after the first numbers are settled.
+Result: waiting for a test.
 
 ### Part 6a: the pool of puzzles and reading the sprites
 

@@ -109,10 +109,43 @@ internal static class LogicSelfTest
         // 9. the groups of the thick lines
         RunGroupChecks(results);
 
+        // 9b. single numbers of a clue that are already settled
+        RunClueNumberChecks(results);
+
         // 10. how a sprite becomes cells
         RunSpriteCutChecks(results);
 
         results.Finish();
+    }
+
+    private static void RunClueNumberChecks(Results results)
+    {
+        // column 0 is # # . # # # (clues 2 3), and column 1 has the other cells
+        NonogramPuzzle? puzzle = Create(new[] { "#.", "#.", ".#", "##", "##", "##" });
+        if (puzzle is null)
+        {
+            results.Expect("Clue numbers: the test puzzle could be made", false);
+            return;
+        }
+
+        puzzle.SetCell(0, 2, CellState.Crossed);
+        puzzle.SetCell(0, 3, CellState.Filled);
+        puzzle.SetCell(0, 4, CellState.Filled);
+        puzzle.SetCell(0, 5, CellState.Filled);
+        results.Expect("Clue numbers: a run of 3 stars closed by a cross and the edge settles the last number (3) and not the first (2)",
+            !puzzle.ColumnClueDone[0][0] && puzzle.ColumnClueDone[0][1] && !puzzle.ColumnDone[0]);
+
+        puzzle.SetCell(0, 2, CellState.Empty);
+        results.Expect("Clue numbers: the same run with an empty cell above it settles nothing (it is not closed)", !puzzle.ColumnClueDone[0][0] && !puzzle.ColumnClueDone[0][1]);
+
+        puzzle.SetCell(0, 2, CellState.Crossed);
+        puzzle.SetCell(0, 0, CellState.Filled);
+        puzzle.SetCell(0, 1, CellState.Filled);
+        results.Expect("Clue numbers: with the first run marked too, both numbers and the column are settled",
+            puzzle.ColumnClueDone[0][0] && puzzle.ColumnClueDone[0][1] && puzzle.ColumnDone[0]);
+
+        puzzle.SetCell(0, 1, CellState.Crossed);
+        results.Expect("Clue numbers: a run of 1 star where the first number is 2 doesn't settle it", !puzzle.ColumnClueDone[0][0] && puzzle.ColumnClueDone[0][1]);
     }
 
     private static void RunSpriteCutChecks(Results results)
