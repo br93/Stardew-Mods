@@ -1,7 +1,7 @@
 using System;
 using Microsoft.Xna.Framework;
 
-namespace JunimoNonogram;
+namespace JunimoNonogram.Pool;
 
 /// <summary>How the cells of a puzzle are taken from a sprite.</summary>
 internal static class SpriteMode

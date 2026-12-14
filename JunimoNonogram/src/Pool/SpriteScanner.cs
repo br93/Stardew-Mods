@@ -7,8 +7,9 @@ using StardewValley;
 using StardewValley.GameData.Buildings;
 using StardewValley.GameData.FarmAnimals;
 using StardewValley.ItemTypeDefinitions;
+using JunimoNonogram.Puzzle;
 
-namespace JunimoNonogram;
+namespace JunimoNonogram.Pool;
 
 /// <summary>One sprite the scan accepted. It holds only where to find the sprite, never its pixels.</summary>
 internal sealed class ScanEntry
@@ -65,8 +66,6 @@ internal sealed class ScanFile
 /// sprite the game itself gives for each), turns the sprite into a grid and keeps the ones which line logic can solve.
 /// Sprites from mods are left out, so that the result is the same for every player: run it with no other mod installed. It runs only when the console command is used,
 /// never while playing. Each sprite is read alone, so it never holds a whole sheet as an array.
-/// The item registry names were checked by the first run. NOT VERIFIED: the data classes of animals and buildings, and the
-/// sprite members of a character.
 /// </summary>
 internal sealed class SpriteScanner
 {

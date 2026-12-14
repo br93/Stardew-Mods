@@ -12,5 +12,14 @@
   "game.message.solved": "Solved!",
   "game.leave.question": "Leave this puzzle?",
   "game.leave.yes": "Leave",
-  "game.leave.no": "Stay"
+  "game.leave.no": "Stay",
+  "game.level": "Level {0}",
+  "credits.title": "Junimo Nonogram",
+  "credits.solved": "You solved all {0} puzzles!",
+  "credits.pictures": "Every picture came from the world of Stardew Valley.",
+  "credits.thanks": "Thank you for playing.",
+  "credits.author": "A mod by br93",
+  "resume.question": "Continue your run?",
+  "resume.continue": "Continue",
+  "resume.startover": "Start over"
 }

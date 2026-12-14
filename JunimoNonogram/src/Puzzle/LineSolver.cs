@@ -1,4 +1,6 @@
-namespace JunimoNonogram;
+
+
+namespace JunimoNonogram.Puzzle;
 
 /// <summary>
 /// Tells whether a puzzle can be finished by line logic alone, which means with no guessing. It looks at one row or

@@ -5,7 +5,7 @@ using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Minigames;
 
-namespace JunimoNonogram;
+namespace JunimoNonogram.Patches;
 
 /// <summary>The only patch of the mod: it takes Junimo Kart's place the first time the game ticks it.</summary>
 internal static class KartPatch
@@ -19,7 +19,7 @@ internal static class KartPatch
         monitor = log;
         createGame = create;
 
-        // NOT VERIFIED: the name of this field, and that tick takes a GameTime and returns bool, in version 1.6.15
+        // the field which holds the kart mode (2 endless, 3 progress)
         modeField = AccessTools.Field(typeof(MineCart), "gameMode");
         if (modeField is null)
             monitor.Log("The field 'gameMode' of Junimo Kart wasn't found, so the kart mode will be unknown.", LogLevel.Warn);

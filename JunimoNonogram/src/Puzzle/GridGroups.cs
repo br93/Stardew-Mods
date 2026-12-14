@@ -1,4 +1,6 @@
-namespace JunimoNonogram;
+
+
+namespace JunimoNonogram.Puzzle;
 
 /// <summary>
 /// How a side of the grid is cut into groups by the thick lines. The groups are as equal as possible, never bigger than 5,

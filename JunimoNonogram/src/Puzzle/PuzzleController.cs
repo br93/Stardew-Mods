@@ -1,4 +1,6 @@
-namespace JunimoNonogram;
+
+
+namespace JunimoNonogram.Puzzle;
 
 /// <summary>
 /// The cursor and the marking of a puzzle, with no code of the game, so it can be tested alone. The mouse, the keyboard

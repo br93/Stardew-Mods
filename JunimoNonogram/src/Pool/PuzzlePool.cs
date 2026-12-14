@@ -4,8 +4,9 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
+using JunimoNonogram.Puzzle;
 
-namespace JunimoNonogram;
+namespace JunimoNonogram.Pool;
 
 /// <summary>One puzzle of the pool: where its sprite is. It never holds pixels.</summary>
 internal sealed class PoolEntry
@@ -70,6 +71,7 @@ internal sealed class PuzzlePool
     private readonly List<PoolEntry> all;
     private readonly List<PoolEntry>[] byLevel = new List<PoolEntry>[Levels + 1];
     private readonly LineSolver solver = new();
+    private readonly Dictionary<string, PoolEntry> bySource = new();
 
     private PuzzlePool(List<PoolEntry> entries)
     {
@@ -78,14 +80,26 @@ internal sealed class PuzzlePool
             this.byLevel[i] = new List<PoolEntry>();
         foreach (PoolEntry entry in entries)
         {
+            this.bySource.TryAdd(entry.Source, entry);
             if (entry.Level >= 0 && entry.Level <= Levels)
                 this.byLevel[entry.Level].Add(entry);
         }
     }
 
+    /// <summary>A pool made from a list in memory (for the checks which run without the game).</summary>
+    public static PuzzlePool FromEntries(List<PoolEntry> entries) => new(entries);
+
     public int Count => this.all.Count;
 
     public IReadOnlyList<PoolEntry> All => this.all;
+
+    /// <summary>The puzzle with this source (the id of its sprite), if the list has it.</summary>
+    public bool TryGetBySource(string source, out PoolEntry? entry)
+    {
+        bool found = this.bySource.TryGetValue(source, out PoolEntry? value);
+        entry = value;
+        return found;
+    }
 
     public int CountForLevel(int level) => this.byLevel[level].Count;
 
@@ -106,9 +120,9 @@ internal sealed class PuzzlePool
     /// The 30 puzzles of a Progress Mode run: 5 for each level, drawn from the puzzles of that level, easiest first (by number of clues).
     /// The puzzles in <paramref name="avoid"/> (the ones of the last run) are only used if a level has too few others.
     /// </summary>
-    public PoolEntry[] DrawProgressRun(Random random, ICollection<string>? avoid)
+    public PoolEntry?[] DrawProgressRun(Random random, ICollection<string>? avoid)
     {
-        var run = new PoolEntry[Levels * PuzzlesPerLevel];
+        var run = new PoolEntry?[Levels * PuzzlesPerLevel];
         for (int level = 1; level <= Levels; level++)
         {
             var candidates = new List<PoolEntry>(this.byLevel[level].Count);
@@ -136,6 +150,21 @@ internal sealed class PuzzlePool
         }
 
         return run;
+    }
+
+    /// <summary>A random puzzle of one level which isn't in <paramref name="used"/>, or null if there is none.</summary>
+    public PoolEntry? PickOther(Random random, int level, ICollection<string> used)
+    {
+        List<PoolEntry> list = this.byLevel[level];
+        int start = random.Next(list.Count);
+        for (int i = 0; i < list.Count; i++)
+        {
+            PoolEntry entry = list[(start + i) % list.Count];
+            if (!used.Contains(entry.Source))
+                return entry;
+        }
+
+        return null;
     }
 
     /// <summary>A random puzzle of one level (1 to 6), or of the whole pool when the level is 0.</summary>

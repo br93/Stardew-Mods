@@ -1,6 +1,6 @@
 using System;
 
-namespace JunimoNonogram;
+namespace JunimoNonogram.Puzzle;
 
 /// <summary>What the player marked on a cell.</summary>
 internal enum CellState : byte

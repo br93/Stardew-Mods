@@ -3,8 +3,9 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Menus;
+using JunimoNonogram.Puzzle;
 
-namespace JunimoNonogram;
+namespace JunimoNonogram.Screen;
 
 /// <summary>
 /// Draws a puzzle: the panel, the grid, the clues, the marks (icons of the game) and the highlight under the cursor. The size of the
@@ -30,8 +31,7 @@ internal sealed class PuzzleView : IDisposable
     // the marks are icons the game already has, read from its own textures when the screen opens:
     // "contains" is only the star of the Special Items & Powers tab (the tab around it is left out), taken from
     // Cursors_1_6, and "does not contain" is only the X of the menu close button (the button around it is left out),
-    // taken from Cursors. NOT VERIFIED: the position of the star sprite comes from a modding wiki, and the 12 x 12
-    // sprite of the X is the one the game uses for the close button
+    // taken from Cursors
     private static readonly Rectangle StarSheetArea = new(216, 494, 16, 16);
     private static readonly Rectangle CrossSheetArea = new(337, 494, 12, 12);
 
@@ -136,7 +136,7 @@ internal sealed class PuzzleView : IDisposable
         int height = this.puzzle.Height;
         Color markTint = Color.White * (1f - reveal);
 
-        // NOT VERIFIED: this overload and the source rectangle of the standard menu box
+        // the standard menu box
         IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), this.panel.X, this.panel.Y, this.panel.Width, this.panel.Height, Color.White, 1f, false);
 
         // the grid lines are the background, and the cells are drawn inside them

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework.Input;
 using StardewValley;
 
-namespace JunimoNonogram;
+namespace JunimoNonogram.Screen;
 
 /// <summary>What is held down at a moment, by the real devices.</summary>
 internal readonly struct InputSample

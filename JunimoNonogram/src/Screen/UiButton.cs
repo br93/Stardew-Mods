@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Menus;
 
-namespace JunimoNonogram;
+namespace JunimoNonogram.Screen;
 
 /// <summary>A button of the puzzle screen. The text is measured once, and drawing makes nothing new.</summary>
 internal sealed class UiButton
@@ -44,7 +44,7 @@ internal sealed class UiButton
         if (focused)
             b.Draw(pixel, new Rectangle(area.X - OutlineThickness, area.Y - OutlineThickness, area.Width + 2 * OutlineThickness, area.Height + 2 * OutlineThickness), FocusColor);
 
-        // NOT VERIFIED: this overload and the source rectangle of the standard menu box (the same ones the puzzle panel uses)
+        // the standard menu box, the same one the puzzle panel uses
         IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), area.X, area.Y, area.Width, area.Height, enabled ? Color.White : Color.Gray * 0.7f, 1f, false);
 
         float textX = area.X + (area.Width - this.textSize.X) / 2f;

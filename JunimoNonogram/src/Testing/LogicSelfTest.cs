@@ -1,9 +1,15 @@
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
+using JunimoNonogram.Pool;
+using JunimoNonogram.Puzzle;
+using JunimoNonogram.Run;
+using JunimoNonogram.Screen;
 
-namespace JunimoNonogram;
+namespace JunimoNonogram.Testing;
 
 /// <summary>
 /// The checks of the nonogram logic, run by the console command <c>nonogram_test</c>. It uses plain test shapes
@@ -115,6 +121,9 @@ internal static class LogicSelfTest
         // 9c. crosses put in by the game
         RunAutoCrossChecks(results);
 
+        // 9d. the 30 puzzles of a Progress Mode run
+        RunProgressRunChecks(results);
+
         // 10. how a sprite becomes cells
         RunSpriteCutChecks(results);
 
@@ -156,6 +165,128 @@ internal static class LogicSelfTest
         holes.Reset();
         results.Expect("Auto crosses: Reset brings back the crosses of the lines with the clue 0 and clears the rest",
             holes.EmptyCount == 16 && holes.GetCell(2, 2) == CellState.Crossed && holes.GetCell(0, 0) == CellState.Empty);
+    }
+
+    private static List<PoolEntry> MakeEntries(int perLevel)
+    {
+        var list = new List<PoolEntry>();
+        for (int level = 1; level <= PuzzlePool.Levels; level++)
+        {
+            for (int i = 0; i < perLevel; i++)
+            {
+                // different clue counts inside a level, in no order
+                list.Add(new PoolEntry { Source = $"s{level}_{i}", Level = level, ClueCount = (i * 7) % 8 + level });
+            }
+        }
+
+        return list;
+    }
+
+    private static void RunProgressRunChecks(Results results)
+    {
+        results.Expect("Run: the puzzles 0, 4, 5 and 29 are level 1 place 1, level 1 place 5, level 2 place 1 and level 6 place 5",
+            ProgressRun.LevelOf(0) == 1 && ProgressRun.StepOf(0) == 1 && ProgressRun.LevelOf(4) == 1 && ProgressRun.StepOf(4) == 5
+            && ProgressRun.LevelOf(5) == 2 && ProgressRun.StepOf(5) == 1 && ProgressRun.LevelOf(29) == 6 && ProgressRun.StepOf(29) == 5);
+
+        PuzzlePool pool = PuzzlePool.FromEntries(MakeEntries(8));
+        var random = new Random(7);
+        PoolEntry?[] drawn = pool.DrawProgressRun(random, null);
+
+        bool shape = drawn.Length == ProgressRun.Total;
+        var sources = new HashSet<string>();
+        bool sorted = true;
+        for (int i = 0; i < drawn.Length && shape; i++)
+        {
+            PoolEntry? entry = drawn[i];
+            if (entry is null || entry.Level != ProgressRun.LevelOf(i))
+            {
+                shape = false;
+                break;
+            }
+
+            sources.Add(entry.Source);
+            if (i % PuzzlePool.PuzzlesPerLevel != 0 && drawn[i - 1]!.ClueCount > entry.ClueCount)
+                sorted = false;
+        }
+
+        results.Expect("Run: the draw gives 30 puzzles, and the 5 of each place belong to that level", shape);
+        results.Expect("Run: the 30 puzzles of a draw are all different", sources.Count == ProgressRun.Total);
+        results.Expect("Run: inside each level the 5 puzzles go from the fewest clues to the most", sorted);
+
+        var avoid = new HashSet<string>();
+        for (int level = 1; level <= PuzzlePool.Levels; level++)
+        {
+            for (int i = 0; i < 3; i++)
+                avoid.Add($"s{level}_{i}");
+        }
+
+        PoolEntry?[] other = pool.DrawProgressRun(random, avoid);
+        bool noneAvoided = true;
+        foreach (PoolEntry? entry in other)
+            noneAvoided &= entry is not null && !avoid.Contains(entry.Source);
+        results.Expect("Run: puzzles of the last run are left out when each level has 5 others", noneAvoided);
+
+        PuzzlePool smallPool = PuzzlePool.FromEntries(MakeEntries(6));
+        PoolEntry?[] forced = smallPool.DrawProgressRun(random, avoid);
+        var forcedSources = new HashSet<string>();
+        bool complete = true;
+        foreach (PoolEntry? entry in forced)
+        {
+            complete &= entry is not null;
+            if (entry is not null)
+                forcedSources.Add(entry.Source);
+        }
+
+        results.Expect("Run: when a level has fewer than 5 others, puzzles of the last run are used again and the run is still 30 different puzzles", complete && forcedSources.Count == ProgressRun.Total);
+
+        bool fixedLevels = MinigameMusic.CueForLevel(1, random) == "EarthMine" && MinigameMusic.CueForLevel(2, random) == "FrostMine"
+            && MinigameMusic.CueForLevel(4, random) == "junimoKart_ghostMusic" && MinigameMusic.CueForLevel(6, random) == "nightTime";
+        results.Expect("Music: levels 1, 2, 4 and 6 always have the track of the kart (mine, frozen mine, ghost ship, sunset)", fixedLevels);
+
+        bool slime = false;
+        bool whale = false;
+        bool mushroom = false;
+        bool lava = false;
+        bool onlyThose = true;
+        for (int i = 0; i < 60; i++)
+        {
+            string three = MinigameMusic.CueForLevel(3, random);
+            string five = MinigameMusic.CueForLevel(5, random);
+            slime |= three == "junimoKart_slimeMusic";
+            whale |= three == "junimoKart_whaleMusic";
+            mushroom |= five == "junimoKart_mushroomMusic";
+            lava |= five == "tribal";
+            onlyThose &= (three == "junimoKart_slimeMusic" || three == "junimoKart_whaleMusic") && (five == "junimoKart_mushroomMusic" || five == "tribal");
+        }
+
+        results.Expect("Music: level 3 is the slime or the whale track and level 5 the mushroom or the lava one, and 60 draws gave both of each", slime && whale && mushroom && lava && onlyThose);
+
+        var run = new ProgressRun(pool, drawn, random, _ => { }, 0);
+        int advanced = 0;
+        while (run.Advance())
+            advanced++;
+        results.Expect("Run: it advances 29 times and then stops at level 6 place 5, the last puzzle", advanced == 29 && run.IsLast && run.Level == 6 && run.Step == 5 && !run.Advance());
+
+        // the saved run
+        string saved = RunProgressStore.Format(new ProgressRun(pool, drawn, random, _ => { }, 0).SourcesSnapshot(), 7);
+        bool parsed = RunProgressStore.TryParse(saved, out string[] savedSources, out int savedNext);
+        results.Expect("Saved run: the text keeps the next puzzle (7) and the 30 sources, and reads back the same",
+            parsed && savedNext == 7 && savedSources.Length == ProgressRun.Total && savedSources[0] == drawn[0]!.Source && savedSources[29] == drawn[29]!.Source);
+
+        string[] parts = saved.Split('\t');
+        string wrongVersion = "2" + saved.Substring(1);
+        string noNext = RunProgressStore.Format(new ProgressRun(pool, drawn, random, _ => { }, 0).SourcesSnapshot(), 0);
+        string tooShort = string.Join("\t", parts, 0, parts.Length - 1);
+        results.Expect("Saved run: another version, a next puzzle of 0, or 29 sources are refused",
+            !RunProgressStore.TryParse(wrongVersion, out _, out _) && !RunProgressStore.TryParse(noNext, out _, out _) && !RunProgressStore.TryParse(tooShort, out _, out _));
+
+        bool resolved = RunProgressStore.Resolve(saved, pool, out PoolEntry?[] savedEntries, out int resolvedNext);
+        results.Expect("Saved run: with the same list of puzzles it finds all 30 and the next puzzle", resolved && resolvedNext == 7 && savedEntries.Length == ProgressRun.Total && savedEntries[12] == drawn[12]);
+
+        PuzzlePool changedPool = PuzzlePool.FromEntries(MakeEntries(2));
+        parts[2 + 20] = "s1_0";
+        results.Expect("Saved run: a puzzle which is gone from the list, or is of another level than its place, makes it refuse the whole run",
+            !RunProgressStore.Resolve(saved, changedPool, out _, out _) && !RunProgressStore.Resolve(string.Join("\t", parts), pool, out _, out _));
     }
 
     private static void RunClueNumberChecks(Results results)

@@ -1,7 +1,8 @@
 using System;
 using System.Text;
+using JunimoNonogram.Puzzle;
 
-namespace JunimoNonogram;
+namespace JunimoNonogram.Testing;
 
 /// <summary>
 /// Plain shapes used to test the mod (the logic checks and the test screens). They are not game art and they aren't

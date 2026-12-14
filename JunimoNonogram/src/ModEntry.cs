@@ -1,0 +1,457 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using Microsoft.Xna.Framework;
+using StardewModdingAPI;
+using StardewModdingAPI.Events;
+using StardewValley;
+using StardewValley.Minigames;
+using JunimoNonogram.Patches;
+using JunimoNonogram.Pool;
+using JunimoNonogram.Puzzle;
+using JunimoNonogram.Run;
+using JunimoNonogram.Screen;
+using JunimoNonogram.Testing;
+
+namespace JunimoNonogram;
+
+/// <summary>Replaces the Junimo Kart minigame with the nonogram.</summary>
+internal sealed class ModEntry : Mod
+{
+    // the modes of Junimo Kart: it is built with 2 for Endless Mode and 3 for Progress Mode
+    private const int KartEndlessMode = 2;
+    private const int KartProgressMode = 3;
+
+    // the text of the question box of the machine
+    private const string MenuAsset = "Strings/Locations";
+    private const string MenuTitleKey = "Saloon_Arcade_Minecart_Menu";
+    private const string KartName = "Junimo Kart";
+
+    // what Junimo Kart does when Progress Mode is beaten: a letter for tomorrow (once) and a message to all players. The same
+    // key names both
+    private const string KartWinKey = "JunimoKart";
+
+    // the puzzles made from the sprites of the game (read when they are first needed)
+    private PuzzlePool? pool;
+    private bool poolLoaded;
+
+    // the puzzles of the last run of Progress Mode, so the next run tries other ones (kept only while the game is open)
+    private readonly HashSet<string> lastRunSources = new();
+
+    public override void Entry(IModHelper helper)
+    {
+        helper.Events.Content.AssetRequested += this.OnAssetRequested;
+        KartPatch.Apply(new Harmony(this.ModManifest.UniqueID), this.Monitor, this.CreateGame);
+
+        helper.ConsoleCommands.Add(
+            "nonogram_open",
+            "Opens a test puzzle, without Junimo Kart. Use 'nonogram_open [progress|free] [cross|frame|holes|big|dense|wide] [demo]', 'nonogram_open progress pool [level 1-6]', or 'nonogram_open progress run [level 1-6|skip]' for a whole Progress Mode run (skip starts at the last puzzle). It's the mod's own test command.",
+            this.OnOpenCommand
+        );
+
+        helper.ConsoleCommands.Add(
+            "nonogram_progress",
+            "Shows the saved Progress Mode run of this save. 'nonogram_progress clear' erases it, and 'nonogram_progress break' saves a run which doesn't match the puzzle list, to test that the run then starts from zero. It's the mod's own test command.",
+            this.OnProgressCommand
+        );
+
+        helper.ConsoleCommands.Add(
+            "nonogram_test",
+            "Runs the checks of the nonogram logic (clues, solver, answer check) and writes the results to the log. It's the mod's own test command.",
+            (_, _) => LogicSelfTest.Run(this.Monitor)
+        );
+
+        helper.ConsoleCommands.Add(
+            "nonogram_pool",
+            "Shows how many puzzles each level has in assets/puzzles.json. With 'check' it also builds every puzzle from the game's sprites and reports the ones which fail. It's the mod's own test command.",
+            this.OnPoolCommand
+        );
+
+        helper.ConsoleCommands.Add(
+            "nonogram_scan",
+            "Goes through the sprites of the game's items, animals, buildings and characters, finds the ones which make solvable puzzles and writes scan-result.json in the mod folder. It can take a few seconds. It's the mod's own tool.",
+            (_, _) => this.OnScanCommand()
+        );
+    }
+
+    /// <summary>Changes the title of the machine's question box. It runs only when the game loads that text asset.</summary>
+    private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
+    {
+        if (!e.NameWithoutLocale.IsEquivalentTo(MenuAsset))
+            return;
+
+        e.Edit(asset =>
+        {
+            var data = asset.AsDictionary<string, string>().Data;
+            if (data.TryGetValue(MenuTitleKey, out string? title) && title.Contains(KartName))
+                data[MenuTitleKey] = title.Replace(KartName, this.Helper.Translation.Get("game.name").ToString());
+            else
+                this.Monitor.Log($"The title '{MenuTitleKey}' wasn't found in {MenuAsset}, or it has no '{KartName}', so the machine's menu keeps its name.", LogLevel.Warn);
+        });
+    }
+
+    /// <summary>The game the machine opens: a Progress Mode run, or (until Free Play comes, step 6c) the test cross.</summary>
+    private IMinigame CreateGame(int kartMode)
+    {
+        if (kartMode == KartProgressMode)
+        {
+            IMinigame? run = this.CreateRun(0, resume: true);
+            if (run is not null)
+                return run;
+        }
+
+        TestPuzzles.TryCreate("cross", out NonogramPuzzle? puzzle, out string name);
+        return this.CreateGame(kartMode, puzzle!, name);
+    }
+
+    /// <summary>
+    /// The run which the machine and the test command open. With <paramref name="resume"/>, a saved run of this player is used (the player is asked
+    /// first whether to continue it or start over); otherwise a new one is drawn and starts at the puzzle with this number (0 to 29, which the test
+    /// command uses to skip ahead). Returns null if the pool can't give a puzzle, and the reason goes to the log.
+    /// </summary>
+    private IMinigame? CreateRun(int startIndex, bool resume)
+    {
+        PuzzlePool? puzzles = this.GetPool();
+        if (puzzles is null)
+            return null;
+
+        Action<string> warn = message => this.Monitor.Log(message, LogLevel.Warn);
+
+        RunSetup? setup = null;
+        bool saved = false;
+        if (resume && RunProgressStore.TryLoad(Game1.player, puzzles, warn, out PoolEntry?[] savedEntries, out int nextIndex))
+        {
+            var savedRun = new ProgressRun(puzzles, savedEntries, new Random(), warn, nextIndex);
+            PuzzleImage? savedFirst = savedRun.TryLoadCurrent();
+            if (savedFirst is not null)
+            {
+                setup = new RunSetup(savedRun, savedFirst);
+                saved = true;
+            }
+            else
+            {
+                RunProgressStore.Clear(Game1.player);
+            }
+        }
+
+        setup ??= this.CreateFreshRun(puzzles, startIndex);
+        if (setup is null)
+        {
+            this.Monitor.Log("Couldn't build the first puzzle of the run.", LogLevel.Warn);
+            return null;
+        }
+
+        ITranslationHelper text = this.Helper.Translation;
+        var runTexts = new RunTexts(
+            text.Get("game.level").ToString(),
+            new[]
+            {
+                text.Get("credits.title").ToString(),
+                string.Format(text.Get("credits.solved").ToString(), ProgressRun.Total),
+                text.Get("credits.pictures").ToString(),
+                text.Get("credits.thanks").ToString(),
+                text.Get("credits.author").ToString()
+            },
+            text.Get("resume.question").ToString(),
+            text.Get("resume.continue").ToString(),
+            text.Get("resume.startover").ToString());
+
+        this.Monitor.Log($"A Progress Mode run starts at puzzle {setup.Run.Index + 1} of {ProgressRun.Total}{(saved ? " (saved run)" : string.Empty)}.", LogLevel.Info);
+        return new NonogramMinigame(
+            string.Empty,
+            this.CreateTexts(),
+            setup.First.Puzzle,
+            setup.First.Name,
+            message => this.Monitor.Log(message, LogLevel.Info),
+            setup.First.Colors,
+            setup.Run,
+            runTexts,
+            this.OnRunSolved,
+            saved,
+            () => this.CreateFreshRun(puzzles, 0, eraseSaved: true));
+    }
+
+    /// <summary>Draws the 30 puzzles of a new run and builds the one it starts at. Returns null if that one can't be built.</summary>
+    private RunSetup? CreateFreshRun(PuzzlePool puzzles, int startIndex, bool eraseSaved = false)
+    {
+        var random = new Random();
+        PoolEntry?[] entries = puzzles.DrawProgressRun(random, this.lastRunSources);
+        this.lastRunSources.Clear();
+        foreach (PoolEntry? entry in entries)
+        {
+            if (entry is not null)
+                this.lastRunSources.Add(entry.Source);
+        }
+
+        var run = new ProgressRun(puzzles, entries, random, message => this.Monitor.Log(message, LogLevel.Warn), startIndex);
+        PuzzleImage? first = run.TryLoadCurrent();
+        if (first is null)
+            return null;
+
+        if (eraseSaved)
+            RunProgressStore.Clear(Game1.player);
+
+        return new RunSetup(run, first);
+    }
+
+    /// <summary>A puzzle of the run was solved: it is saved (the next one is where the run goes on), and the last one gives the rewards and erases the save.</summary>
+    private void OnRunSolved(ProgressRun run, bool last)
+    {
+        if (last)
+        {
+            RunProgressStore.Clear(Game1.player);
+            this.OnRunWon();
+            return;
+        }
+
+        RunProgressStore.Save(Game1.player, run);
+        this.Monitor.Log($"[test] Saved: the run goes on at puzzle {run.Index + 2} of {ProgressRun.Total}.", LogLevel.Info);
+    }
+
+    /// <summary>
+    /// The rewards of beating Progress Mode, the same as Junimo Kart gives: the letter with the arcade system for tomorrow (only if the player
+    /// doesn't have it or isn't going to get it), and the message to the players, every time.
+    /// </summary>
+    private void OnRunWon()
+    {
+        try
+        {
+            Farmer player = Game1.player;
+            if (!player.hasOrWillReceiveMail(KartWinKey))
+            {
+                Game1.addMailForTomorrow(KartWinKey);
+                this.Monitor.Log($"[test] The letter '{KartWinKey}' was queued for tomorrow.", LogLevel.Info);
+            }
+            else
+            {
+                this.Monitor.Log($"[test] The player already has or will receive the letter '{KartWinKey}', so it wasn't queued again.", LogLevel.Info);
+            }
+
+            // Game1.multiplayer isn't public, so it is read with SMAPI's reflection (once per win, not while playing)
+            Multiplayer multiplayer = this.Helper.Reflection.GetField<Multiplayer>(typeof(Game1), "multiplayer").GetValue();
+            multiplayer.globalChatInfoMessage(KartWinKey, player.Name);
+            this.Monitor.Log("[test] The message to the players was sent.", LogLevel.Info);
+        }
+        catch (Exception ex)
+        {
+            this.Monitor.Log($"The rewards of the run couldn't be given: {ex}", LogLevel.Error);
+        }
+    }
+
+    private GameTexts CreateTexts()
+    {
+        ITranslationHelper text = this.Helper.Translation;
+        return new GameTexts(
+            text.Get("test.hint"),
+            text.Get("game.finish"),
+            text.Get("game.continue"),
+            text.Get("game.restart"),
+            text.Get("game.message.wrong"),
+            text.Get("game.message.solved"),
+            text.Get("game.leave.question"),
+            text.Get("game.leave.yes"),
+            text.Get("game.leave.no"));
+    }
+
+    private IMinigame CreateGame(int kartMode, NonogramPuzzle puzzle, string puzzleName, Color[]? colors = null, bool showName = true)
+    {
+        string modeKey = kartMode == KartProgressMode ? "test.mode.progress" : kartMode == KartEndlessMode ? "test.mode.free" : "test.mode.unknown";
+        ITranslationHelper text = this.Helper.Translation;
+        string header = showName ? $"{text.Get("test.title")} - {text.Get(modeKey)} - {puzzleName}" : $"{text.Get("test.title")} - {text.Get(modeKey)}";
+        GameTexts texts = this.CreateTexts();
+        return new NonogramMinigame(header, texts, puzzle, puzzleName, message => this.Monitor.Log(message, LogLevel.Info), colors);
+    }
+
+    private PuzzlePool? GetPool()
+    {
+        if (!this.poolLoaded)
+        {
+            this.poolLoaded = true;
+            this.pool = PuzzlePool.Load(this.Helper, message => this.Monitor.Log(message, LogLevel.Warn));
+        }
+
+        return this.pool;
+    }
+
+    private void OnProgressCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        string action = args.Length > 0 ? args[0].ToLowerInvariant() : string.Empty;
+        if (action == "clear")
+        {
+            RunProgressStore.Clear(Game1.player);
+            this.Monitor.Log("The saved run was erased.", LogLevel.Info);
+        }
+        else if (action == "break")
+        {
+            RunProgressStore.SaveBroken(Game1.player);
+            this.Monitor.Log("A saved run which doesn't match the puzzle list was saved.", LogLevel.Info);
+        }
+
+        this.Monitor.Log(RunProgressStore.Describe(Game1.player), LogLevel.Info);
+    }
+
+    private void OnPoolCommand(string command, string[] args)
+    {
+        PuzzlePool? puzzles = this.GetPool();
+        if (puzzles is null)
+            return;
+
+        this.Monitor.Log($"The pool has {puzzles.Count} puzzles:", LogLevel.Info);
+        this.Monitor.Log($"  only Free Play: {puzzles.CountForLevel(0)}", LogLevel.Info);
+        for (int level = 1; level <= PuzzlePool.Levels; level++)
+            this.Monitor.Log($"  level {level}: {puzzles.CountForLevel(level)}", LogLevel.Info);
+
+        if (args.Length == 0 || !args[0].Equals("check", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first to use 'check'.", LogLevel.Warn);
+            return;
+        }
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        int failed = 0;
+        foreach (PoolEntry entry in puzzles.All)
+        {
+            if (puzzles.Build(entry, message => this.Monitor.Log(message, LogLevel.Warn)) is null)
+                failed++;
+        }
+
+        this.Monitor.Log($"Built {puzzles.Count - failed} of {puzzles.Count} puzzles in {watch.ElapsedMilliseconds} ms ({failed} failed).", failed == 0 ? LogLevel.Info : LogLevel.Warn);
+    }
+
+    private void OnScanCommand()
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        this.Monitor.Log("Scanning the sprites of the game (without the mods' content), this can take a few seconds...", LogLevel.Info);
+        ScanFile result = new SpriteScanner().Run(message => this.Monitor.Log(message, LogLevel.Info));
+        foreach (var pair in result.Summary)
+            this.Monitor.Log($"  {pair.Key}: {pair.Value}", LogLevel.Info);
+        foreach (var pair in result.AcceptedByKind)
+            this.Monitor.Log($"  accepted from {pair.Key}: {pair.Value}", LogLevel.Info);
+        foreach (var pair in result.AcceptedBySize)
+            this.Monitor.Log($"  accepted with the biggest side {pair.Key}: {pair.Value}", LogLevel.Info);
+
+        this.Helper.Data.WriteJsonFile("scan-result.json", result);
+        this.Monitor.Log("Wrote scan-result.json in the mod folder.", LogLevel.Info);
+    }
+
+    private void OnOpenCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        if (Game1.currentMinigame != null)
+        {
+            this.Monitor.Log("A minigame is already open.", LogLevel.Warn);
+            return;
+        }
+
+        int mode = KartProgressMode;
+        string puzzleName = "cross";
+        bool demo = false;
+        bool fromPool = false;
+        bool fromRun = false;
+        bool skip = false;
+        int level = 0;
+        foreach (string arg in args)
+        {
+            if (arg.Equals("progress", StringComparison.OrdinalIgnoreCase))
+                mode = KartProgressMode;
+            else if (arg.Equals("free", StringComparison.OrdinalIgnoreCase))
+                mode = KartEndlessMode;
+            else if (arg.Equals("demo", StringComparison.OrdinalIgnoreCase))
+                demo = true;
+            else if (arg.Equals("pool", StringComparison.OrdinalIgnoreCase))
+                fromPool = true;
+            else if (arg.Equals("run", StringComparison.OrdinalIgnoreCase))
+                fromRun = true;
+            else if (arg.Equals("skip", StringComparison.OrdinalIgnoreCase))
+                skip = true;
+            else if (int.TryParse(arg, out int number))
+                level = number;
+            else
+                puzzleName = arg;
+        }
+
+        if (fromRun)
+        {
+            // a whole run; the number is the level to start at, and 'skip' starts at the last puzzle
+            if (level < 0 || level > PuzzlePool.Levels)
+            {
+                this.Monitor.Log($"The level is a number from 1 to {PuzzlePool.Levels}.", LogLevel.Warn);
+                return;
+            }
+
+            int startIndex = skip ? ProgressRun.Total - 1 : Math.Max(0, level - 1) * PuzzlePool.PuzzlesPerLevel;
+            IMinigame? run = this.CreateRun(startIndex, resume: false);
+            if (run is null)
+                this.Monitor.Log("The run couldn't start (see the lines above).", LogLevel.Warn);
+            else
+                Game1.currentMinigame = run;
+
+            return;
+        }
+
+        if (fromPool)
+        {
+            this.OpenFromPool(mode, level);
+            return;
+        }
+
+        if (!TestPuzzles.TryCreate(puzzleName, out NonogramPuzzle? puzzle, out string displayName))
+        {
+            this.Monitor.Log($"There is no test puzzle called '{puzzleName}'. Use cross, frame, holes, big, dense or wide.", LogLevel.Warn);
+            return;
+        }
+
+        if (demo)
+            TestPuzzles.ApplyDemoMarks(puzzle!);
+
+        Game1.currentMinigame = this.CreateGame(mode, puzzle!, displayName);
+    }
+
+    /// <summary>Opens a random puzzle made from a sprite of the game: of one level (1 to 6), or of the whole pool when the level is 0.</summary>
+    private void OpenFromPool(int mode, int level)
+    {
+        PuzzlePool? puzzles = this.GetPool();
+        if (puzzles is null)
+            return;
+
+        if (level < 0 || level > PuzzlePool.Levels)
+        {
+            this.Monitor.Log($"The level is a number from 1 to {PuzzlePool.Levels}, or no number for any puzzle.", LogLevel.Warn);
+            return;
+        }
+
+        var random = new Random();
+        for (int attempt = 0; attempt < 20; attempt++)
+        {
+            PoolEntry entry = puzzles.PickRandom(random, level);
+            PuzzleImage? image = puzzles.Build(entry, message => this.Monitor.Log(message, LogLevel.Warn));
+            if (image is null)
+                continue;
+
+            this.Monitor.Log($"Opening {entry.Name} ({entry.Source}), {entry.Width} x {entry.Height}, level {entry.Level}.", LogLevel.Info);
+            Game1.currentMinigame = this.CreateGame(mode, image.Puzzle, image.Name, image.Colors, showName: false);
+            return;
+        }
+
+        this.Monitor.Log("Couldn't build a puzzle after 20 tries.", LogLevel.Warn);
+    }
+}

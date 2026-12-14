@@ -79,7 +79,7 @@ A build error or a log line may show these:
 
 ## Step 3: nonogram logic
 
-Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms. Two checks were added later, in step 4a (dense and wide puzzles), so the command ran 25 checks. Seven more were added in step 4b (the cursor and the marking), ten in step 4c (empty cells and done lines), four for the groups of the thick lines, and four for how a sprite becomes cells, and four for settled clue numbers, and six for the crosses put in by the game, so it now runs 60.
+Result: all tests passed (23 passed, 0 failed). Solving the 25 x 25 frame took 0.06 ms. Two checks were added later, in step 4a (dense and wide puzzles), so the command ran 25 checks. Seven more were added in step 4b (the cursor and the marking), ten in step 4c (empty cells and done lines), four for the groups of the thick lines, and four for how a sprite becomes cells, and four for settled clue numbers, and six for the crosses put in by the game, and seven for the run of 30 puzzles, and two for the music of the levels, and four for the saved run, so it now runs 73.
 
 There is still no screen for the nonogram. This step only checks the logic: the clues taken from a drawing, the solver
 which says whether a puzzle can be finished without guessing, and the check of the player's marks. The mod's own
@@ -240,7 +240,7 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes. If it fails, send me the error |
-| 2 | Run `nonogram_test` in the SMAPI console | 60 passed, 0 failed |
+| 2 | Run `nonogram_test` in the SMAPI console | 73 passed, 0 failed |
 | 3 | Look at the Finish button, then mark all cells but one, then mark the last one | Finish is dimmed at the start and while one cell is empty. It is bright when every cell has a mark. Pressing it while dimmed does nothing |
 | 4 | Stars on the 9 cells of the cross (the middle row and the middle column), X on the other 16. Click Finish | A green "Solved!" above the buttons, and the log says "[test] Finish pressed: the puzzle is Correct." Mark or clear any cell: the message goes away |
 | 5 | Change one cell to the wrong mark and press Finish | A red text: "Something isn't right yet. Fix it and press Finish again, or restart." and the log says "... is Wrong." It doesn't say where the mistake is. Fix the cell without Restart and press Finish again: "Solved!" |
@@ -273,15 +273,14 @@ effects were added (you asked for none).
   When the screen closes, the track which was playing before comes back. The log says which one was chosen.
 - **Solved:** the marks fade out in about half a second and the cells of the picture take a color (one plain green for
   now, because the real colors of the sprites come with the scan tool, step 5). The marks are locked, the message says
-  "Solved! - " and the name of the puzzle, and the Finish button becomes **Continue**, which for now only leaves (the
-  next puzzle comes in step 6). Restart still works and unlocks the puzzle.
+  "Solved! - " and the name of the puzzle, and the Finish button becomes **Continue**, which in a Progress Mode run goes on to the next puzzle (before step 6b it only left). Restart still works and unlocks the puzzle.
 
 Preparation: build and copy the mod, start the game, load a save and run `nonogram_open progress cross`.
 
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes. If it fails, send me the error (the music calls are the part I couldn't verify) |
-| 2 | Run `nonogram_test` in the SMAPI console | 60 passed, 0 failed |
+| 2 | Run `nonogram_test` in the SMAPI console | 73 passed, 0 failed |
 | 3 | Run `nonogram_open progress cross` and listen. Check the SMAPI log | One of the Junimo Kart tracks plays. The log shows "[test] Music: junimoKart_... (before: ...)" |
 | 4 | Leave (Esc, then Leave) | The music that was playing before comes back (or silence, if there was none), and the log shows "[test] Music: put back ..." |
 | 5 | Open and leave five times | The track changes between openings (it never repeats the last one) |
@@ -290,7 +289,7 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 | 8 | Press Restart after solving | The grid goes back to empty, the message goes away, the button is Finish again and the marks work |
 | 9 | Solve again and press Continue (mouse, then Enter, then the gamepad) | The screen closes and the log shows "[test] Continue pressed." and then the check line. The music comes back |
 | 10 | Run `nonogram_open progress frame` and solve it (the clues tell you the frame: the whole top and bottom rows, and the first and last column) | The same reveal on a wider grid: the cells of the frame turn green, the others show no mark, and it is smooth |
-| 11 | Open the machine in the Saloon with the Skull Key (see Step 2) and play and leave | Same music behavior as with the command. Back in the Saloon, its music returns |
+| 11 | Run `debug skullkey`, `debug time 1400` and `debug warp Saloon`, walk to the Junimo Kart machine (the one in the room with two arcade machines; its question box is titled "Junimo Nonogram"), use it, choose Progress Mode, play a little and leave with Esc then Leave | Same music behavior as with the command. Back in the Saloon, its music returns |
 
 #### Not verified before writing the code (part 4d)
 
@@ -349,7 +348,7 @@ Preparation: build and copy the mod, start the game and load a save.
 
 ### Part 5b: animals, buildings and characters, and no mods
 
-Result: waiting for a test.
+Result: tested, passed.
 
 The same command now goes through more than the items:
 
@@ -391,8 +390,8 @@ random puzzle and a list, the score, the leaderboard and the Qi order).
 
 The thick lines of the grid used to be every 5 cells, which left a lone row or column in a side like 16 (5, 5, 5, 1). They now cut each side
 into groups as equal as possible, never above 5 and, from a side of 6, never below 3 (16 is 4, 4, 4, 4; 11 is 4, 4, 3; 9 is 5, 4; 25 is five
-groups of 5). The bigger groups come first (top and left). To test: `nonogram_test` shows 60 passed, and `nonogram_open progress pool` on
-different sizes shows the thick lines between even groups. Result: waiting for a test.
+groups of 5). The bigger groups come first (top and left). To test: `nonogram_test` shows 73 passed, and `nonogram_open progress pool` on
+different sizes shows the thick lines between even groups. Result: tested, passed.
 
 ### Change to how the puzzle is made from a sprite (made during 6a)
 
@@ -409,7 +408,7 @@ again from the new scan (the next step with you).
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes |
-| 2 | Run `nonogram_test` | 60 passed, 0 failed |
+| 2 | Run `nonogram_test` | 73 passed, 0 failed |
 | 3 | Take the other mods out of `Mods`, load a save and run `nonogram_scan` | The summary shows "accepted" and below it "made from the dark parts", "made from the light parts" and "made from the silhouette". Most should come from the dark or light parts |
 | 4 | Send me the summary lines and the new `scan-result.json` | With the new data I set the levels again by number of clues, and I make a new `puzzles.json` |
 
@@ -422,9 +421,9 @@ A single number of a clue now fades as soon as the marks settle it, not only whe
 stars of that length is closed at both ends by crosses or by the edge of the grid, and every number before it (counting from the start, or from
 the end for the last ones) is settled too. Example from the test: a column with the clues 2 and 3, with crosses above and below a run of 3 stars
 at the bottom: the 3 fades and the 2 doesn't. A run which has an empty cell next to it doesn't settle anything yet, because it could still grow.
-How to test: `nonogram_test` shows 60 passed; then, on any puzzle, put a run of stars at the end of a row or column, close it with crosses, and
+How to test: `nonogram_test` shows 73 passed; then, on any puzzle, put a run of stars at the end of a row or column, close it with crosses, and
 check that the matching last number fades; do the same at the start, and with a run in the middle after the first numbers are settled.
-Result: waiting for a test.
+Result: tested, passed.
 
 ### Change to the automatic crosses (made during 6a)
 
@@ -437,7 +436,7 @@ Preparation: build and start the game as in the earlier steps. Commands: `nonogr
 
 | # | Do this | Expected |
 |---|---------|----------|
-| 1 | Run `nonogram_test` in the SMAPI console | 60 passed, 0 failed |
+| 1 | Run `nonogram_test` in the SMAPI console | 73 passed, 0 failed |
 | 2 | Run `nonogram_open progress holes` | A 5 x 5 puzzle opens with the middle row and the middle column already full of crosses (9 crosses), and their clue is 0 |
 | 3 | Put a star on one of those crosses, then clear it | The cross is replaced by the star and the clue of that line stops being faded; the cross doesn't come back by itself |
 | 4 | Press Restart | The 9 crosses are back, everything else is empty |
@@ -447,11 +446,11 @@ Preparation: build and start the game as in the earlier steps. Commands: `nonogr
 | 8 | Run `nonogram_open progress wide` and drag with the star mark over the first 11 cells of the top row, then over cells 13 to 23 | After the second drag the top row (clue 11 11) is finished: its 3 empty cells get crosses at once, with no lag |
 | 9 | Run `nonogram_open progress cross` and mark only the 9 stars of the cross | Every other cell has a cross by itself and Finish solves the puzzle |
 
-Result: waiting for a test.
+Result: tested, passed.
 
 ### Part 6a: the pool of puzzles and reading the sprites
 
-Result: waiting for a test.
+Result: tested, passed.
 
 The players never run the scan. The scan command is a tool of the author: its result was turned into `assets/puzzles.json`, which is
 part of the mod (the list has only where each sprite is in the game: texture, cut, size, number of clues; never pixels). When a puzzle is
@@ -474,7 +473,7 @@ Preparation: build and copy the mod, start the game and load a save.
 | 1 | Build the mod | The build passes. If it fails, send me the error |
 | 2 | Run `nonogram_pool` | "The pool has 841 puzzles", "only Free Play: 9", and level 1: 42, level 2: 82, level 3: 116, level 4: 150, level 5: 202, level 6: 240 |
 | 3 | Run `nonogram_pool check` | It builds every puzzle from the sprites. "Built 841 of 841 puzzles in ... ms (0 failed)". If some fail, the log says which and why: send me those lines. Write down the time |
-| 4 | Run `nonogram_open progress pool 1` | A small, easy puzzle (about 6 to 13 cells on its biggest side, with few numbers in the clues). The header has the name of the item. Solve it (the clues are enough) and press Finish |
+| 4 | Run `nonogram_open progress pool 1` | A small, easy puzzle (about 6 to 13 cells on its biggest side, with few numbers in the clues). The header does NOT have the name of the item (the name only shows after solving). Solve it (the clues are enough) and press Finish |
 | 5 | Look at the reveal | The **whole sprite** appears in its colors, in about half a second, not in plain green. It looks like the item (compare it with the item in the game) |
 | 6 | Run the same command five times, leaving each time (Esc, then Leave) | Different puzzles appear. They are all small |
 | 7 | Run `nonogram_open progress pool 3`, `pool 5` and `pool 6` | Harder and harder: more numbers in each clue line and bigger grids (level 6 is around 16 x 16 with many numbers). Check that the lines now have several gaps and not long solid runs like "24". The level 6 grid fits in the window. Marking is as smooth as before |
@@ -488,6 +487,62 @@ Preparation: build and copy the mod, start the game and load a save.
 - That the colors are right: the texture keeps them multiplied by the opacity and I divide them again. Test 5 shows it.
 - That the sprites of the characters (a frame the scan saw) are still the same frame when read again: a frame which changed is skipped.
 - That the game's textures are read fast enough: the `check` time (841 sprites) tells me.
+
+## Step 6b: the Progress Mode run
+
+What it does, taken from Junimo Kart (read in an old decompiled copy of its code, NOT checked in 1.6.15, see the end of this part):
+a run is 30 puzzles, 5 for each of the 6 levels, drawn when the run starts, easiest first inside each level (the puzzles of the last run are
+avoided while the game stays open). The top of the screen shows "Level N" and 5 small squares, one for each puzzle of the level (green done,
+gold the current, dim the ones to come), and **not** the name of the puzzle: the name shows only in the "Solved!" line. Each time the level
+changes, a "Level N" title shows for 2 seconds (any button skips it). Continue goes to the next puzzle. After the 30th, the credits show and any
+button leaves them. This is a choice of the mod, not something Junimo Kart does: Progress Mode **saves** the run each time a puzzle is solved (the 30 puzzles and the next one, in the data of the save). Leaving (Esc, Leave) keeps it, and the next time the machine opens Progress Mode, a question asks "Continue your run?" with the buttons "Continue" (the puzzle after the last solved one, with the marks of an unfinished puzzle gone) and "Start over" (a new run from level 1, which erases the saved one). If the list of puzzles of the mod changed, so that the saved run doesn't match it, the saved run is erased and the run starts from zero without asking. The 30th puzzle erases the save. The test commands `nonogram_open progress run`, `run N` and `run skip` always start a new run, and solving their puzzles saves over the real one.
+The rewards are given the moment the 30th puzzle is solved (before the credits): the letter "JunimoKart" for tomorrow, only if the player
+doesn't have it or isn't going to get it, and the message to the players, every time (like Junimo Kart does). The machine in the Saloon starts
+a run in Progress Mode; Endless Mode still opens the test cross until 6c.
+Preparation: build the mod and start a save. Start the tests of saved runs (19 onwards) with `nonogram_progress clear`. The commands are typed in the SMAPI console. The tests 13 to 16 use the command `debug seenmail JunimoKart false` to take the letter flag out of the save first, so you don't need a save which never beat Junimo Kart.
+
+| # | Do this | Expected |
+|---|---------|----------|
+| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 73 passed, 0 failed |
+| 2 | Run `nonogram_open progress run` | A dark screen with "Level 1" big in the middle, for about 2 seconds, then the puzzle |
+| 3 | On the puzzle, look at the top | "Level 1" and 5 squares to its right: the first gold, the other four dim. The header has no puzzle name, and no "Progress Mode" text |
+| 4 | Close with Esc then Leave, and run the command again. Press any key while "Level 1" shows | The title goes away at once and the puzzle shows |
+| 5 | Run it again. While "Level 1" shows, press Esc | The question "Leave this puzzle?" shows over the title, and the title does not go away while it is open (wait 5 seconds). Choose Stay: the title goes on for the rest of its 2 seconds |
+| 6 | Solve the first puzzle and press Finish | "Solved! - " and the name of the puzzle (the name is shown only now), the picture appears in color, the first square turns green |
+| 7 | Press Restart after solving, then solve again | The marks clear and you can solve it again, the squares don't change |
+| 8 | Press Continue | A new, different puzzle (no "Level" title this time). The first square is green, the second is gold |
+| 9 | Solve the 5 puzzles of level 1 | After the 5th Continue, the title "Level 2" shows for 2 seconds, then puzzle 6 with the first square gold and the other four dim. The puzzles of level 2 have bigger grids or more numbers than those of level 1 |
+| 10 | Esc, Leave. Run `nonogram_open progress run` again | It starts at "Level 1" again, with different puzzles than before (most of them): this command always starts a new run |
+| 11 | Run `nonogram_open progress run 4` | It starts with "Level 4" and a harder puzzle, with 5 squares: the first one gold |
+| 12 | Run `nonogram_open progress run skip` | It starts with "Level 6", and the fifth square is the gold one (the last puzzle of the run) |
+| 13 | Before solving, in the SMAPI console run `debug seenmail JunimoKart false` (it removes the "JunimoKart" flag from the save, if it had it). Then solve the puzzle of test 12 and press Finish | In the SMAPI console: "[test] The letter 'JunimoKart' was queued for tomorrow." and "[test] The message to the players was sent." A message may show in the chat: tell me what it says |
+| 14 | Press Continue | The credits: five lines in the middle of a dark screen: "Junimo Nonogram", "You solved all 30 puzzles!", "Every picture came from the world of Stardew Valley.", "Thank you for playing.", "A mod by br93". Any button leaves (also try Esc, and the mouse, in other runs): the game goes back to the world |
+| 15 | After the credits, run `debug sleep` (it ends the day at once) and, in the morning, open the mailbox next to the farmhouse door | A letter from the Junimo Kart Development Team, with the Junimo Kart Arcade System attached |
+| 16 | Run `nonogram_open progress run skip` again, solve the puzzle, press Finish, and read the SMAPI console | "[test] The player already has or will receive the letter 'JunimoKart', so it wasn't queued again." and the message to the players is sent again. Then run `debug sleep`: no second letter in the mailbox the next morning |
+| 17 | Run `debug skullkey`, `debug time 1400` and `debug warp Saloon`, walk to the Junimo Kart machine (the one in the room with two arcade machines; its question box is titled "Junimo Nonogram"), use it and choose Progress Mode. Then leave (Esc, Leave) and run `debug minegame` and `debug minegame infinite` | The machine and `debug minegame` start a run like in test 2 ("Level 1" first). `debug minegame infinite` (Endless Mode) still opens the test cross until step 6c |
+| 17b | Listen during a whole run (use `nonogram_open progress run 1` and then `run 2` to `run 6`, or play on and on). The SMAPI log has a "[test] Music: ..." line each time the music changes | Like Junimo Kart: silence on the "Level N" title; level 1 plays EarthMine; level 2 FrostMine; level 3 the slime (junimoKart_slimeMusic) or the whale (junimoKart_whaleMusic) one, at random; level 4 junimoKart_ghostMusic; level 5 junimoKart_mushroomMusic or tribal, at random; level 6 nightTime. The music keeps going between the puzzles of a level and changes only with the level. The credits have no music. When you leave, the music from before comes back |
+| 18 | Open a run on the biggest puzzles (`nonogram_open progress run 6`) and play two puzzles | Marking, the faded clues and the crosses work as before, and moving to the next puzzle doesn't make the game slow |
+| 19 | Run `nonogram_progress clear` | The log says "The saved run was erased." and "No saved progress." |
+| 20 | Run `nonogram_open progress run`, solve the first puzzle (Finish, then Continue), solve the second one, then press Esc and Leave. Then run `nonogram_progress` | The log has "[test] Saved: the run goes on at puzzle 2 of 30." after the first and "... puzzle 3 of 30." after the second. The command says "Saved progress: the next puzzle is 3 of 30 (level 1, place 3)." |
+| 21 | Run `debug minegame` | A dark screen with the box "Continue your run?" and two buttons, "Continue" (selected) and "Start over". The log says "A Progress Mode run starts at puzzle 3 of 30 (saved run)." Press Esc: the screen closes at once, without a question |
+| 22 | Run `debug minegame` again, press the right arrow, then the left arrow, then Enter | The selection goes to "Start over" and back to "Continue", and Enter chooses "Continue": the title "Level 1" shows for 2 seconds, then the third puzzle of the run: the first two squares are green, the third is gold, and the grid has no marks |
+| 23 | Mark some cells of that puzzle without finishing it, press Esc and Leave. Run `debug minegame` and choose Continue (mouse click this time) | The same puzzle comes back with no marks (it is the next one after the last solved) |
+| 24 | Leave, run `debug minegame` and choose "Start over" (right arrow, Enter), then Esc and Leave, then run `nonogram_progress` | "Level 1" shows, the first square is gold, the puzzles are a new draw. `nonogram_progress` says "No saved progress." |
+| 25 | Run `nonogram_progress break` and then `debug minegame` | The question doesn't show. The log says "The saved Progress Mode run doesn't match the list of puzzles (it changed), so it was erased and the run starts from zero.", and the run starts at "Level 1". `nonogram_progress` then says "No saved progress." |
+| 26 | Run `nonogram_open progress run 2`, solve one puzzle, leave, then run `nonogram_progress` | "Saved progress: the next puzzle is 7 of 30 (level 2, place 2)." |
+| 27 | Run `nonogram_open progress run skip`, solve the puzzle, then run `nonogram_progress` | The rewards are given as in test 13 and `nonogram_progress` says "No saved progress." (the last puzzle erases it) |
+| 28 | Run `nonogram_open progress run`, solve one puzzle, leave, run `debug sleep`, wait for the new day, go to the title screen of the game and load the same save, then run `nonogram_progress` | It still says "Saved progress: the next puzzle is 2 of 30 (level 1, place 2)." |
+
+Result: waiting for a test.
+
+#### Not verified before writing the code (part 6b)
+
+- That Junimo Kart in version 1.6.15 does what the old copy of its code does: the letter only if `hasOrWillReceiveMail("JunimoKart")` is
+  false, and the message to the players every time. The code I read is from before 1.6.
+- `Game1.multiplayer.globalChatInfoMessage("JunimoKart", playerName)`: that the name and the arguments are those of 1.6.15 (the arguments I
+  read were cut). If the build fails here, send me the error.
+- The order of the tracks: it comes from an old copy of the kart's code (level 1 EarthMine, 2 FrostMine, 3 slime or whale, 4 ghost, 5 mushroom or tribal, 6 nightTime, silence on the map and in the ending). The kart has two more paths (a perfect first level goes to "Upper_Ambient", a second level done in 60 seconds or less skips to the ghost ship) which depend on lives and time, so they aren't in the mod: a run always has 6 levels. That "none" is silence for `changeMusicTrack`.
+- The credits have no "press any button" line, because that text was not approved. Tell me if it is needed.
 
 ## Step 7: puzzles of the player (`custom-puzzles/`)
 
