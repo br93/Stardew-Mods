@@ -1,5 +1,6 @@
 using System;
 using StardewValley;
+using JunimoNonogram.Run;
 
 namespace JunimoNonogram.Screen;
 
@@ -50,6 +51,44 @@ internal sealed class MinigameMusic
             default:
                 return "nightTime";
         }
+    }
+
+    // the 8 levels of Endless Mode in Junimo Kart, in order: the mine, the frozen mine, the Gem Sea Giant, the Ghastly Galleon, Slomp's Stomp,
+    // the Glowshroom Grotto, the Red Hot Rollercoaster and the sunset (which has no music, only the sounds of the night)
+    private static readonly string[] EndlessStages =
+    {
+        "EarthMine",
+        "FrostMine",
+        "junimoKart_whaleMusic",
+        "junimoKart_ghostMusic",
+        "junimoKart_slimeMusic",
+        "junimoKart_mushroomMusic",
+        "tribal",
+        "nightTime"
+    };
+
+    /// <summary>How many puzzles of an Endless Mode run play each track.</summary>
+    public const int EndlessPuzzlesPerStage = 5;
+
+    /// <summary>The cue which plays from the first bonus score: the danger track of the Red Hot Rollercoaster.</summary>
+    public const string FirstBonusCue = "tribal";
+
+    /// <summary>The cue which plays from the second bonus score: the wind of the secret level.</summary>
+    public const string SecondBonusCue = "Upper_Ambient";
+
+    /// <summary>
+    /// The track of a puzzle of an Endless Mode run: one of the 8 levels of the kart, changing every 5 puzzles and starting again after the
+    /// eighth. From the bonus scores of <see cref="EndlessScore"/> the bonus tracks play instead, until the run ends.
+    /// </summary>
+    public static string CueForEndless(int number, int score)
+    {
+        if (score >= EndlessScore.SecondBonusScore)
+            return SecondBonusCue;
+
+        if (score >= EndlessScore.FirstBonusScore)
+            return FirstBonusCue;
+
+        return EndlessStages[(Math.Max(1, number) - 1) / EndlessPuzzlesPerStage % EndlessStages.Length];
     }
 
     /// <summary>Remembers the track which is playing, so it can be put back, and starts one of the kart's level tracks (the test screens).</summary>

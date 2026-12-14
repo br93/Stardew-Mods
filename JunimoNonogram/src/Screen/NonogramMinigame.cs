@@ -72,10 +72,11 @@ internal sealed partial class NonogramMinigame : IMinigame
 
     private Focus focus = Focus.Grid;
 
-    /// <summary>What the screen shows: the puzzle, the title of a level (in a run) or the credits (at the end of a run).</summary>
+    /// <summary>What the screen shows: the puzzle, the title of a level (in a run), the credits (at the end of a run), or the title of Endless Mode.</summary>
     private enum Stage
     {
         Resume,
+        EndlessTitle,
         Puzzle,
         LevelTitle,
         Credits
@@ -105,6 +106,30 @@ internal sealed partial class NonogramMinigame : IMinigame
     private readonly Vector2[] creditSizes;
     private readonly Vector2[] creditPositions;
     private readonly float[] creditScales;
+
+    // the Endless Mode run, if there is one: its title screen, and the score and the best score at the top of the puzzle screen
+    private const float HeaderGap = 32f;
+    private const float EndlessGap = 32f;
+    private EndlessRun? endless;
+    private readonly EndlessTexts? endlessTexts;
+    private readonly Action<EndlessRun, int>? onEndlessSolved;
+    private UiButton? startButton;
+    private string scoreText = string.Empty;
+    private string bestText = string.Empty;
+    private Vector2 scoreSize;
+    private Vector2 bestSize;
+    private Vector2 doubleSize;
+    private string endlessBestTitle = string.Empty;
+    private Vector2 endlessTitleSize;
+    private Vector2 endlessBestTitleSize;
+    private float endlessTitleScale = 1f;
+    private float endlessBestScale = 1f;
+    private float endlessTitleX;
+    private float endlessTitleY;
+    private float endlessBestX;
+    private float endlessBestY;
+    private string? endlessCue;
+    private bool endlessScored;
 
     // the puzzle was solved: the marks are locked, the picture shows (reveal goes from 0 to 1) and Finish becomes Continue
     private const double RevealMs = 500;
@@ -138,7 +163,8 @@ internal sealed partial class NonogramMinigame : IMinigame
     private double repeatNextMs;
 
     public NonogramMinigame(string header, GameTexts texts, NonogramPuzzle puzzle, string puzzleName, Action<string> log, Color[]? colors = null,
-        ProgressRun? run = null, RunTexts? runTexts = null, Action<ProgressRun, bool>? onSolved = null, bool askToResume = false, Func<RunSetup?>? startOver = null)
+        ProgressRun? run = null, RunTexts? runTexts = null, Action<ProgressRun, bool>? onSolved = null, bool askToResume = false, Func<RunSetup?>? startOver = null,
+        EndlessRun? endless = null, EndlessTexts? endlessTexts = null, Action<EndlessRun, int>? onEndlessSolved = null)
     {
         this.puzzle = puzzle;
         this.puzzleName = puzzleName;
@@ -184,17 +210,38 @@ internal sealed partial class NonogramMinigame : IMinigame
                 this.creditSizes[i] = (i == 0 ? Game1.dialogueFont : Game1.smallFont).MeasureString(runTexts.Credits[i]);
         }
 
+        this.endless = endless;
+        this.endlessTexts = endlessTexts;
+        this.onEndlessSolved = onEndlessSolved;
+        if (endless is not null && endlessTexts is not null)
+        {
+            // an Endless Mode run starts with its title screen: the score of the run and the best score replace the test header
+            this.currentStage = Stage.EndlessTitle;
+            this.startButton = new UiButton(endlessTexts.Start);
+            this.endlessTitleSize = Game1.dialogueFont.MeasureString(endlessTexts.Title);
+            this.endlessBestTitle = string.Format(endlessTexts.Best, EndlessScore.Format(endless.Best));
+            this.endlessBestTitleSize = Game1.dialogueFont.MeasureString(this.endlessBestTitle);
+            this.doubleSize = Game1.smallFont.MeasureString(endlessTexts.Double);
+            this.SetScoreText();
+        }
+
         this.UpdateLayout();
-        if (this.run is null)
+        if (this.run is null && this.endless is null)
         {
             this.music.Start(log);
+        }
+        else if (this.endless is not null)
+        {
+            // like the title of Junimo Kart's levels, the title screen has no music; the track starts with the first puzzle
+            this.music.Begin(log);
+            this.music.Play(MinigameMusic.Silence, log);
         }
         else
         {
             // like the map of Junimo Kart, the title of a level has no music; the track of the level starts when the puzzle shows
             this.music.Begin(log);
             this.music.Play(MinigameMusic.Silence, log);
-            this.levelCue = MinigameMusic.CueForLevel(this.run.Level, Game1.random);
+            this.levelCue = MinigameMusic.CueForLevel(this.run!.Level, Game1.random);
         }
     }
 
@@ -218,6 +265,14 @@ internal sealed partial class NonogramMinigame : IMinigame
                 this.leaving = true;
             else
                 this.ReadResumeQuestion(now, before);
+        }
+        else if (this.currentStage == Stage.EndlessTitle)
+        {
+            // nothing is at risk on the title screen, so leaving needs no question
+            if (now.Leave && !before.Leave)
+                this.leaving = true;
+            else
+                this.ReadEndlessTitle(now, before);
         }
         else if (now.Leave && !before.Leave)
         {
@@ -248,6 +303,8 @@ internal sealed partial class NonogramMinigame : IMinigame
             // for the tests of the author: what the finish button would answer now
             this.leavingLogged = true;
             this.log($"[test] The puzzle check when leaving says: {this.puzzle.Check()}.");
+            if (this.endless is not null)
+                this.log($"[test] The Endless Mode run ended: score {this.endless.Score}, {this.endless.Solved} puzzles solved.");
         }
 
         return this.leaving;

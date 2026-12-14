@@ -26,6 +26,10 @@ internal sealed partial class NonogramMinigame
         this.headerScale = Math.Min(1f, screen.Width * 0.9f / headerWidth);
         int top = (int)(this.headerSize.Y * this.headerScale) + 2 * Margin;
 
+        // Endless Mode keeps a line under the score for "Double points!", so the grid doesn't move between puzzles
+        if (this.endless is not null)
+            top += Game1.smallFont.LineSpacing;
+
         // from the bottom up: the hint, the two buttons, the line of the message
         int hintY = screen.Height - (int)this.hintSize.Y - Margin;
         int buttonsY = hintY - Margin - UiButton.NaturalHeight;
@@ -72,6 +76,23 @@ internal sealed partial class NonogramMinigame
                 this.creditPositions[i] = new Vector2((screen.Width - this.creditSizes[i].X * this.creditScales[i]) / 2f, lineY);
                 lineY += this.creditSizes[i].Y * this.creditScales[i] + (i == 0 ? 2 * CreditsGap : CreditsGap);
             }
+        }
+
+        if (this.endless is not null)
+        {
+            // the title screen: the name of the mode, the best score and the Start button, one under the other in the middle
+            this.endlessTitleScale = Math.Min(2f, screen.Width * 0.9f / this.endlessTitleSize.X);
+            float titleHeight = this.endlessTitleSize.Y * this.endlessTitleScale;
+            this.endlessBestScale = Math.Min(1f, screen.Width * 0.9f / this.endlessBestTitleSize.X);
+            float total = titleHeight + EndlessGap + this.endlessBestTitleSize.Y * this.endlessBestScale + EndlessGap + UiButton.NaturalHeight;
+            float lineY = (screen.Height - total) / 2f;
+            this.endlessTitleX = (screen.Width - this.endlessTitleSize.X * this.endlessTitleScale) / 2f;
+            this.endlessTitleY = lineY;
+            lineY += titleHeight + EndlessGap;
+            this.endlessBestX = (screen.Width - this.endlessBestTitleSize.X * this.endlessBestScale) / 2f;
+            this.endlessBestY = lineY;
+            lineY += this.endlessBestTitleSize.Y * this.endlessBestScale + EndlessGap;
+            this.startButton!.Place((screen.Width - this.startButton.NaturalWidth) / 2, (int)lineY, this.startButton.NaturalWidth);
         }
 
         // the question before leaving, in the middle of the screen

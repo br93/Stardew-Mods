@@ -20,6 +20,9 @@ internal sealed class ModEntry : Mod
 {
     // the modes of Junimo Kart: it is built with 2 for Endless Mode and 3 for Progress Mode
     private const int KartEndlessMode = 2;
+
+    // only the test screens use this one: Free Play (the third mode of the machine comes in step 6c-3)
+    private const int FreePlayTestMode = 3;
     private const int KartProgressMode = 3;
 
     // the name of the game in the texts of the game, with a space and (in the letter and in the strings) without it
@@ -51,7 +54,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add(
             "nonogram_open",
-            "Opens a test puzzle, without Junimo Kart. Use 'nonogram_open [progress|free] [cross|frame|holes|big|dense|wide] [demo]', 'nonogram_open progress pool [level 1-6]', or 'nonogram_open progress run [level 1-6|skip]' for a whole Progress Mode run (skip starts at the last puzzle). It's the mod's own test command.",
+            "Opens a test puzzle, without Junimo Kart. Use 'nonogram_open [progress|free] [cross|frame|holes|big|dense|wide] [demo]', 'nonogram_open progress pool [level 1-6]', 'nonogram_open progress run [level 1-6|skip]' for a whole Progress Mode run (skip starts at the last puzzle), or 'nonogram_open endless [start score] [number of the first puzzle]' for an Endless Mode run. It's the mod's own test command.",
             this.OnOpenCommand
         );
 
@@ -59,6 +62,12 @@ internal sealed class ModEntry : Mod
             "nonogram_progress",
             "Shows the saved Progress Mode run of this save. 'nonogram_progress clear' erases it, and 'nonogram_progress break' saves a run which doesn't match the puzzle list, to test that the run then starts from zero. It's the mod's own test command.",
             this.OnProgressCommand
+        );
+
+        helper.ConsoleCommands.Add(
+            "nonogram_endless",
+            "Shows the best Endless Mode score of this save. 'nonogram_endless clear' erases it. It's the mod's own test command.",
+            this.OnEndlessCommand
         );
 
         helper.ConsoleCommands.Add(
@@ -142,7 +151,7 @@ internal sealed class ModEntry : Mod
         return joinedToo ? text.Replace(KartNameJoined, gameName, StringComparison.Ordinal) : text;
     }
 
-    /// <summary>The game the machine opens: a Progress Mode run, or (until Free Play comes, step 6c) the test cross.</summary>
+    /// <summary>The game the machine opens: a Progress Mode run, an Endless Mode run, or (if the run can't start) the test cross.</summary>
     private IMinigame CreateGame(int kartMode)
     {
         if (kartMode == KartProgressMode)
@@ -150,6 +159,12 @@ internal sealed class ModEntry : Mod
             IMinigame? run = this.CreateRun(0, resume: true);
             if (run is not null)
                 return run;
+        }
+        else if (kartMode == KartEndlessMode)
+        {
+            IMinigame? endless = this.CreateEndless(0, 1);
+            if (endless is not null)
+                return endless;
         }
 
         TestPuzzles.TryCreate("cross", out NonogramPuzzle? puzzle, out string name);
@@ -221,6 +236,53 @@ internal sealed class ModEntry : Mod
             this.OnRunSolved,
             saved,
             () => this.CreateFreshRun(puzzles, 0, eraseSaved: true));
+    }
+
+    /// <summary>
+    /// An Endless Mode run, which starts with its title screen. The start score and the number of the first puzzle are 0 and 1 in a normal run;
+    /// the test command can start further on, to reach the double puzzles and the bonus music without playing for long. Returns null if the
+    /// pool can't give a puzzle, and the reason goes to the log.
+    /// </summary>
+    private IMinigame? CreateEndless(int startScore, int startNumber)
+    {
+        PuzzlePool? puzzles = this.GetPool();
+        if (puzzles is null)
+            return null;
+
+        var run = new EndlessRun(puzzles, new Random(), message => this.Monitor.Log(message, LogLevel.Warn), EndlessBestStore.Load(Game1.player), startScore, startNumber);
+        PuzzleImage? first = run.TryLoadNext();
+        if (first is null)
+        {
+            this.Monitor.Log("Couldn't build the first puzzle of the Endless Mode run.", LogLevel.Warn);
+            return null;
+        }
+
+        ITranslationHelper text = this.Helper.Translation;
+        var endlessTexts = new EndlessTexts(
+            text.Get("endless.title").ToString(),
+            text.Get("endless.start").ToString(),
+            text.Get("endless.score").ToString(),
+            text.Get("endless.best").ToString(),
+            text.Get("endless.double").ToString());
+
+        this.Monitor.Log($"An Endless Mode run starts at puzzle {run.Number}, with {run.Score} points (best score of this save: {run.Best}).", LogLevel.Info);
+        return new NonogramMinigame(
+            string.Empty,
+            this.CreateTexts(),
+            first.Puzzle,
+            first.Name,
+            message => this.Monitor.Log(message, LogLevel.Info),
+            first.Colors,
+            endless: run,
+            endlessTexts: endlessTexts,
+            onEndlessSolved: this.OnEndlessSolved);
+    }
+
+    /// <summary>A puzzle of the Endless Mode run was solved: the best score of the save is kept if the run passed it.</summary>
+    private void OnEndlessSolved(EndlessRun run, int gained)
+    {
+        EndlessBestStore.Save(Game1.player, run.Best);
+        this.Monitor.Log($"[test] Endless Mode: puzzle {run.Number} gave {gained} points, the score is {run.Score} and the best is {run.Best}.", LogLevel.Info);
     }
 
     /// <summary>Draws the 30 puzzles of a new run and builds the one it starts at. Returns null if that one can't be built.</summary>
@@ -307,7 +369,7 @@ internal sealed class ModEntry : Mod
 
     private IMinigame CreateGame(int kartMode, NonogramPuzzle puzzle, string puzzleName, Color[]? colors = null, bool showName = true)
     {
-        string modeKey = kartMode == KartProgressMode ? "test.mode.progress" : kartMode == KartEndlessMode ? "test.mode.free" : "test.mode.unknown";
+        string modeKey = kartMode == KartProgressMode ? "test.mode.progress" : kartMode == FreePlayTestMode ? "test.mode.free" : "test.mode.unknown";
         ITranslationHelper text = this.Helper.Translation;
         string header = showName ? $"{text.Get("test.title")} - {text.Get(modeKey)} - {puzzleName}" : $"{text.Get("test.title")} - {text.Get(modeKey)}";
         GameTexts texts = this.CreateTexts();
@@ -346,6 +408,23 @@ internal sealed class ModEntry : Mod
         }
 
         this.Monitor.Log(RunProgressStore.Describe(Game1.player), LogLevel.Info);
+    }
+
+    private void OnEndlessCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        if (args.Length > 0 && args[0].Equals("clear", StringComparison.OrdinalIgnoreCase))
+        {
+            EndlessBestStore.Clear(Game1.player);
+            this.Monitor.Log("The best Endless Mode score was erased.", LogLevel.Info);
+        }
+
+        this.Monitor.Log($"The best Endless Mode score of this save is {EndlessScore.Format(EndlessBestStore.Load(Game1.player))}.", LogLevel.Info);
     }
 
     private void OnPoolCommand(string command, string[] args)
@@ -426,13 +505,18 @@ internal sealed class ModEntry : Mod
         bool fromPool = false;
         bool fromRun = false;
         bool skip = false;
+        bool endless = false;
         int level = 0;
+        int second = 0;
+        bool hasNumber = false;
         foreach (string arg in args)
         {
             if (arg.Equals("progress", StringComparison.OrdinalIgnoreCase))
                 mode = KartProgressMode;
             else if (arg.Equals("free", StringComparison.OrdinalIgnoreCase))
-                mode = KartEndlessMode;
+                mode = FreePlayTestMode;
+            else if (arg.Equals("endless", StringComparison.OrdinalIgnoreCase))
+                endless = true;
             else if (arg.Equals("demo", StringComparison.OrdinalIgnoreCase))
                 demo = true;
             else if (arg.Equals("pool", StringComparison.OrdinalIgnoreCase))
@@ -442,9 +526,34 @@ internal sealed class ModEntry : Mod
             else if (arg.Equals("skip", StringComparison.OrdinalIgnoreCase))
                 skip = true;
             else if (int.TryParse(arg, out int number))
-                level = number;
+            {
+                // the first number is the level (or the start score of an Endless Mode run), the second is the number of its first puzzle
+                if (hasNumber)
+                    second = number;
+                else
+                    level = number;
+
+                hasNumber = true;
+            }
             else
                 puzzleName = arg;
+        }
+
+        if (endless)
+        {
+            if (level < 0 || (hasNumber && second != 0 && second < 1))
+            {
+                this.Monitor.Log("The start score is 0 or more, and the number of the first puzzle is 1 or more.", LogLevel.Warn);
+                return;
+            }
+
+            IMinigame? endlessGame = this.CreateEndless(level, Math.Max(1, second));
+            if (endlessGame is null)
+                this.Monitor.Log("The Endless Mode run couldn't start (see the lines above).", LogLevel.Warn);
+            else
+                Game1.currentMinigame = endlessGame;
+
+            return;
         }
 
         if (fromRun)

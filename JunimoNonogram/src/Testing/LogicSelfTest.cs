@@ -124,6 +124,8 @@ internal static class LogicSelfTest
         // 9d. the 30 puzzles of a Progress Mode run
         RunProgressRunChecks(results);
 
+        RunEndlessChecks(results);
+
         // 10. how a sprite becomes cells
         RunSpriteCutChecks(results);
 
@@ -180,6 +182,60 @@ internal static class LogicSelfTest
         }
 
         return list;
+    }
+
+    private static void RunEndlessChecks(Results results)
+    {
+        results.Expect("Endless: 5 points for each cell, double on the puzzles 10, 20 and 30 (a 10 x 10 puzzle gives 500, or 1,000 as the 10th)",
+            EndlessScore.PointsFor(100, 1) == 500 && EndlessScore.PointsFor(100, 9) == 500 && EndlessScore.PointsFor(100, 10) == 1000
+            && EndlessScore.PointsFor(100, 11) == 500 && EndlessScore.PointsFor(25, 20) == 250 && EndlessScore.PointsFor(25, 30) == 250);
+        results.Expect("Endless: only the numbers 10, 20, 30... are double",
+            !EndlessScore.IsDouble(0) && !EndlessScore.IsDouble(1) && !EndlessScore.IsDouble(9) && EndlessScore.IsDouble(10)
+            && !EndlessScore.IsDouble(15) && EndlessScore.IsDouble(20) && EndlessScore.IsDouble(100));
+        results.Expect("Endless: the score is written with the thousands apart (1,240)", EndlessScore.Format(1240) == "1,240" && EndlessScore.Format(0) == "0");
+        results.Expect("Endless: the track changes every 5 puzzles, in the order of the kart, and starts again after the 8th",
+            MinigameMusic.CueForEndless(1, 0) == "EarthMine" && MinigameMusic.CueForEndless(5, 0) == "EarthMine"
+            && MinigameMusic.CueForEndless(6, 0) == "FrostMine" && MinigameMusic.CueForEndless(11, 0) == "junimoKart_whaleMusic"
+            && MinigameMusic.CueForEndless(36, 0) == "tribal" && MinigameMusic.CueForEndless(40, 0) == "nightTime"
+            && MinigameMusic.CueForEndless(41, 0) == "EarthMine");
+        results.Expect("Endless: from 40,000 points the bonus track plays, and from 45,000 the second one",
+            MinigameMusic.CueForEndless(3, 39999) == "EarthMine" && MinigameMusic.CueForEndless(3, 40000) == "tribal"
+            && MinigameMusic.CueForEndless(3, 44999) == "tribal" && MinigameMusic.CueForEndless(3, 45000) == "Upper_Ambient");
+
+        var entries = MakeEntries(8);
+        entries.Add(new PoolEntry { Source = "free_only", Level = 0, ClueCount = 3 });
+        PuzzlePool pool = PuzzlePool.FromEntries(entries);
+        var run = new EndlessRun(pool, new Random(11), _ => { }, 0);
+        var seen = new HashSet<string>();
+        bool repeated = false;
+        bool freeOnly = false;
+        int total = PuzzlePool.Levels * 8;
+        for (int i = 0; i < total; i++)
+        {
+            PoolEntry? entry = run.PickNext();
+            if (entry is null || !seen.Add(entry.Source))
+                repeated = true;
+            else if (entry.Level == 0)
+                freeOnly = true;
+        }
+
+        results.Expect("Endless: the draw gives each puzzle once before any repeats", !repeated && seen.Count == total);
+        results.Expect("Endless: the puzzles which are only for Free Play are never drawn", !freeOnly && !seen.Contains("free_only"));
+        PoolEntry? again = run.PickNext();
+        results.Expect("Endless: when all were drawn a new round starts", again is not null && seen.Contains(again.Source));
+
+        var scoring = new EndlessRun(pool, new Random(3), _ => { }, 700, 0, 9);
+        scoring.NextNumber();
+        int gainedNine = scoring.AddSolved(100);
+        scoring.NextNumber();
+        int gainedTen = scoring.AddSolved(100);
+        results.Expect("Endless: the score follows the solved puzzles (from the 9th: +500, then the 10th: +1,000) and the best score rises with it",
+            scoring.Number == 10 && gainedNine == 500 && gainedTen == 1000 && scoring.Score == 1500 && scoring.Best == 1500 && scoring.Solved == 2);
+
+        var behind = new EndlessRun(pool, new Random(5), _ => { }, 5000);
+        behind.NextNumber();
+        behind.AddSolved(100);
+        results.Expect("Endless: a run below the best score leaves the best as it was", behind.Score == 500 && behind.Best == 5000);
     }
 
     private static void RunProgressRunChecks(Results results)

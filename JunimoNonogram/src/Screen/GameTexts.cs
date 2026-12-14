@@ -21,3 +21,11 @@ internal sealed record RunTexts(
     string ResumeQuestion,
     string ResumeContinue,
     string ResumeStartOver);
+
+/// <summary>The texts which only an Endless Mode run has: the title screen, the score and the double points.</summary>
+internal sealed record EndlessTexts(
+    string Title,
+    string Start,
+    string Score,
+    string Best,
+    string Double);

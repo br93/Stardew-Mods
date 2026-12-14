@@ -506,7 +506,7 @@ changes, a "Level N" title shows for 2 seconds (any button skips it). Continue g
 button leaves them. This is a choice of the mod, not something Junimo Kart does: Progress Mode **saves** the run each time a puzzle is solved (the 30 puzzles and the next one, in the data of the save). Leaving (Esc, Leave) keeps it, and the next time the machine opens Progress Mode, a question asks "Continue your run?" with the buttons "Continue" (the puzzle after the last solved one, with the marks of an unfinished puzzle gone) and "Start over" (a new run from level 1, which erases the saved one). If the list of puzzles of the mod changed, so that the saved run doesn't match it, the saved run is erased and the run starts from zero without asking. The 30th puzzle erases the save. The test commands `nonogram_open progress run`, `run N` and `run skip` always start a new run, and solving their puzzles saves over the real one.
 The rewards are given the moment the 30th puzzle is solved (before the credits): the letter "JunimoKart" for tomorrow, only if the player
 doesn't have it or isn't going to get it, and the message to the players, every time (like Junimo Kart does). The machine in the Saloon starts
-a run in Progress Mode; Endless Mode still opens the test cross until 6c.
+a run in Progress Mode; Endless Mode opens the test cross until step 6c-1.
 Preparation: build the mod and start a save. Start the tests of saved runs (19 onwards) with `nonogram_progress clear`. The commands are typed in the SMAPI console. The tests 13 to 16 use the command `debug seenmail JunimoKart false` to take the letter flag out of the save first, so you don't need a save which never beat Junimo Kart. Close every menu (the inventory too) before typing a command which opens a puzzle.
 
 | # | Do this | Expected |
@@ -542,7 +542,7 @@ Preparation: build the mod and start a save. Start the tests of saved runs (19 o
 | 28 | Run `nonogram_open progress run`, solve one puzzle, leave, run `debug sleep`, wait for the new day, go to the title screen of the game and load the same save, then run `nonogram_progress` | It still says "Saved progress: the next puzzle is 2 of 30 (level 1, place 2)." |
 | 29 | Close the game, start it again with SMAPI and load the save. Wait for the farm to show. Then run `debug seenmail JunimoKart false`, `nonogram_open progress run skip`, solve the puzzle and press Finish. Go to the Stardrop Saloon (`debug warp Saloon`, after `debug time 1400`) and use the machine to see its question box. Place the Junimo Nonogram Arcade System from test 15 on the farm and use it. Read the SMAPI console and the log file | The console has lines "The name of the game was changed in <asset> (<key>)": at least `Strings/Locations (Saloon_Arcade_Minecart_Menu)` and `Data/mail (JunimoKart)`, and more for the home machine's name and description, the chat message and, only when they are first shown by the game, the Qi order and the jukebox. Send me all of those lines. No text of the game you saw says "Junimo Kart" any more. The home machine opens the nonogram: tell me what happens |
 
-Result: waiting for a test.
+Result: all tests passed (1 to 29, including 17b).
 
 #### Not verified before writing the code (part 6b)
 
@@ -552,6 +552,43 @@ Result: waiting for a test.
   read were cut). If the build fails here, send me the error.
 - The order of the tracks: it comes from an old copy of the kart's code (level 1 EarthMine, 2 FrostMine, 3 slime or whale, 4 ghost, 5 mushroom or tribal, 6 nightTime, silence on the map and in the ending). The kart has two more paths (a perfect first level goes to "Upper_Ambient", a second level done in 60 seconds or less skips to the ghost ship) which depend on lives and time, so they aren't in the mod: a run always has 6 levels. That "none" is silence for `changeMusicTrack`.
 - The credits have no "press any button" line, because that text was not approved. Tell me if it is needed.
+
+## Step 6c-1: Endless Mode
+
+What it does: Endless Mode is a run of random puzzles of the levels 1 to 6 (all with the same chance, none twice in a run, the name hidden until
+the puzzle is solved). Each solved puzzle gives 5 points for each cell (width x height), and the 10th, 20th, 30th... puzzle of the run gives double.
+The score starts at 0 in each run, and the best score of the save is kept. A title screen ("Endless Mode", "Best: N", Start) comes first. Esc
+asks "Leave this puzzle?"; leaving ends the run. The music is the one of the 8 levels of Junimo Kart, changing every 5 puzzles, with bonus
+tracks from 40,000 and 45,000 points. The machine's Endless Mode and `debug minegame infinite` open it.
+Preparation: build the mod, start a save and close every menu. The commands are typed in the SMAPI console. Start with `nonogram_endless clear`.
+
+| # | Do this | Expected |
+|---|---------|----------|
+| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 83 passed, 0 failed |
+| 2 | Run `nonogram_endless clear` | The log says "The best Endless Mode score was erased." and "The best Endless Mode score of this save is 0." |
+| 3 | Run `nonogram_open endless` | A dark screen with "Endless Mode" big in the middle, "Best: 0" under it and a "Start" button with a gold outline. No music. The log says "An Endless Mode run starts at puzzle 1, with 0 points (best score of this save: 0)." |
+| 4 | Press Esc | The screen closes at once, with no question. Run the command again |
+| 5 | Click Start with the mouse (other runs: Enter, the mark buttons) | The puzzle shows. The top says "Score: 0" with "Best: 0" to its right, in smaller letters, and no name of the puzzle. The music of the first level (EarthMine) plays. The log has a line "[test] Music: ..." |
+| 6 | Solve the puzzle and press Finish | The line says "Solved! - <name> - +N". N is 5 times the cells: for a 10 x 10 puzzle it is 500. The top changes to "Score: N" and "Best: N". The log says "[test] Endless Mode: puzzle 1 gave N points, the score is N and the best is N." |
+| 7 | Press Restart and solve the same puzzle again | The marks clear, and the score does not change (the puzzle counts once) |
+| 8 | Press Continue | A different puzzle (no title between the puzzles). The score stays at the top |
+| 9 | Press Esc, Leave. Then run `nonogram_endless` | The log says "The best Endless Mode score of this save is N." (the same N) and the log has "[test] The Endless Mode run ended: score N, 1 puzzles solved." |
+| 10 | Run `nonogram_open endless` again | The title says "Best: N". Click Start: the top says "Score: 0" (a new run) and "Best: N" |
+| 11 | Run `nonogram_open endless 0 9` and click Start. Solve the puzzle (it is number 9), Continue, and look at the top of the next puzzle (number 10) | At number 10 the top has "Double points!" in green under the score. After you solve it the line says "Solved! - <name> - +M" with M 10 times the cells (the double of 5 per cell). In number 9 and in number 11 there is no "Double points!" |
+| 12 | Run `nonogram_open endless 39800 1`, click Start, then solve the puzzle (any puzzle of 40 cells or more brings the score to 40,000 or more; if it is smaller, Continue and solve the next one) | Before the solve the music is EarthMine; after it the score is 40,000 or more and, at the next puzzle (Continue), the track changes to "tribal" (the log has "[test] Music: ..." with it) |
+| 13 | Run `nonogram_open endless 44800 1` and solve one puzzle of 40 cells or more, then Continue | The track changes to "Upper_Ambient" (the wind) |
+| 14 | Run `nonogram_open endless 0 6` and click Start | The first puzzle is the 6th of the run and plays FrostMine. Then run `nonogram_open endless 0 15`: puzzle 15 plays junimoKart_whaleMusic; solve it and press Continue: puzzle 16 plays junimoKart_ghostMusic |
+| 15 | Run `nonogram_endless clear` and check `nonogram_endless` | The best score is 0 again |
+| 16 | Run `debug skullkey`, `debug time 1400`, `debug warp Saloon`, go to the machine, use it and choose Endless Mode (the second option) | The title screen of Endless Mode shows. Esc leaves |
+| 17 | Run `debug minegame infinite` | The same title screen |
+| 18 | Play 12 puzzles one after the other (use `nonogram_open endless` and solve them), and watch that no puzzle comes twice | Different puzzles each time, and the game stays smooth. The sizes vary from level 1 to level 6 |
+| 19 | Press Esc during a puzzle and choose Stay, then Leave | Stay goes back to the puzzle with the score unchanged; Leave ends the run (the log has the "Endless Mode run ended" line) |
+| 20 | Close the game from the window while a puzzle is open (or use `debug`/Alt+F4) and load again, then run `nonogram_endless` | The best score is the one kept at the last solved puzzle |
+
+#### Not verified before writing the code (part 6c-1)
+
+- That the cues `Upper_Ambient`, `tribal` and `nightTime` play in the game's own music list (the log shows what `changeMusicTrack` was asked); `Upper_Ambient` is the one from the old copy of the kart's code, with the wiki's description "wind and dripping water".
+- That Mr. Qi's order counts the score of this mode: this comes in step 6c-2.
 
 ## Step 7: puzzles of the player (`custom-puzzles/`)
 

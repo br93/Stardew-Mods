@@ -73,6 +73,20 @@ internal sealed partial class NonogramMinigame
         this.levelTitleMs = 0;
     }
 
+    /// <summary>The title screen of Endless Mode: a mark button, Enter, Y or a click on Start begins the run.</summary>
+    private void ReadEndlessTitle(InputSample now, InputSample before)
+    {
+        bool start = (now.Finish && !before.Finish) || (now.Contains && !before.Contains) || (now.NotContains && !before.NotContains);
+        if (!start && now.MouseLeft && !before.MouseLeft)
+            start = this.startButton!.Contains(Game1.getMouseX(), Game1.getMouseY());
+
+        if (!start)
+            return;
+
+        this.currentStage = Stage.Puzzle;
+        this.PlayEndlessCue();
+    }
+
     private static bool AnyPressed(InputSample now, InputSample before)
     {
         return (now.Contains && !before.Contains) || (now.NotContains && !before.NotContains) || (now.Finish && !before.Finish)

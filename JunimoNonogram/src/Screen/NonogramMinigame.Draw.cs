@@ -34,6 +34,13 @@ internal sealed partial class NonogramMinigame
             return;
         }
 
+        if (this.currentStage == Stage.EndlessTitle)
+        {
+            this.DrawEndlessTitle(b);
+            b.End();
+            return;
+        }
+
         if (this.currentStage == Stage.LevelTitle)
         {
             b.DrawString(Game1.dialogueFont, this.header, new Vector2(this.levelTextX, this.levelTextY), HeaderColor, 0f, Vector2.Zero, this.levelTextScale, SpriteEffects.None, 0f);
@@ -77,7 +84,10 @@ internal sealed partial class NonogramMinigame
             }
         }
 
-        b.DrawString(Game1.dialogueFont, this.header, new Vector2(headerX, Margin), HeaderColor, 0f, Vector2.Zero, this.headerScale, SpriteEffects.None, 0f);
+        if (this.endless is not null)
+            this.DrawEndlessHeader(b, screen);
+        else
+            b.DrawString(Game1.dialogueFont, this.header, new Vector2(headerX, Margin), HeaderColor, 0f, Vector2.Zero, this.headerScale, SpriteEffects.None, 0f);
 
         bool onGrid = (this.focus == Focus.Grid || this.confirming) && !this.solved;
         this.view.Draw(b, this.controller.CursorX, this.controller.CursorY, onGrid, this.reveal);
@@ -96,6 +106,31 @@ internal sealed partial class NonogramMinigame
 
         float hintX = (screen.Width - this.hintSize.X) / 2f;
         b.DrawString(Game1.smallFont, this.texts.Hint, new Vector2(hintX, screen.Height - this.hintSize.Y - Margin), HintColor);
+    }
+
+    /// <summary>The top of the Endless Mode puzzle screen: the score and the best score side by side, and "Double points!" under them when the puzzle is worth double.</summary>
+    private void DrawEndlessHeader(SpriteBatch b, Viewport screen)
+    {
+        float scale = this.headerScale;
+        float x = (screen.Width - this.headerSize.X * scale) / 2f;
+        b.DrawString(Game1.dialogueFont, this.scoreText, new Vector2(x, Margin), HeaderColor, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+
+        float bestX = x + (this.scoreSize.X + HeaderGap) * scale;
+        float bestY = Margin + (this.scoreSize.Y - this.bestSize.Y) * scale;
+        b.DrawString(Game1.smallFont, this.bestText, new Vector2(bestX, bestY), HintColor, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+
+        if (this.endless!.IsDouble)
+        {
+            float doubleX = (screen.Width - this.doubleSize.X * scale) / 2f;
+            b.DrawString(Game1.smallFont, this.endlessTexts!.Double, new Vector2(doubleX, Margin + this.scoreSize.Y * scale), SolvedColor, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+        }
+    }
+
+    private void DrawEndlessTitle(SpriteBatch b)
+    {
+        b.DrawString(Game1.dialogueFont, this.endlessTexts!.Title, new Vector2(this.endlessTitleX, this.endlessTitleY), HeaderColor, 0f, Vector2.Zero, this.endlessTitleScale, SpriteEffects.None, 0f);
+        b.DrawString(Game1.dialogueFont, this.endlessBestTitle, new Vector2(this.endlessBestX, this.endlessBestY), HintColor, 0f, Vector2.Zero, this.endlessBestScale, SpriteEffects.None, 0f);
+        this.startButton!.Draw(b, this.pixel, true, true);
     }
 
     private void DrawResumeQuestion(SpriteBatch b)

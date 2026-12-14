@@ -21,5 +21,10 @@
   "credits.author": "A mod by br93",
   "resume.question": "Continue your run?",
   "resume.continue": "Continue",
-  "resume.startover": "Start over"
+  "resume.startover": "Start over",
+  "endless.title": "Endless Mode",
+  "endless.start": "Start",
+  "endless.score": "Score: {0}",
+  "endless.best": "Best: {0}",
+  "endless.double": "Double points!"
 }

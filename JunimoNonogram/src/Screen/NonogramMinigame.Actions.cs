@@ -7,6 +7,7 @@ using StardewValley.Menus;
 using StardewValley.Minigames;
 using JunimoNonogram.Pool;
 using JunimoNonogram.Puzzle;
+using JunimoNonogram.Run;
 
 namespace JunimoNonogram.Screen;
 
@@ -34,7 +35,7 @@ internal sealed partial class NonogramMinigame
         {
             this.solved = true;
             this.reveal = 0f;
-            this.ShowMessage($"{this.texts.Solved} - {this.puzzleName}", true);
+            this.ShowMessage(this.SolvedMessage(), true);
             this.log("[test] Finish pressed: the puzzle is Correct.");
 
             // the run is told at once, so leaving early loses nothing: a puzzle is saved as solved, and the last one gives the rewards
@@ -55,10 +56,43 @@ internal sealed partial class NonogramMinigame
         }
     }
 
+    /// <summary>
+    /// The line shown when the puzzle is solved: "Solved! - name". In Endless Mode the points of the puzzle are added first (once for each
+    /// puzzle, even if Restart is used and the puzzle is solved again) and the line has them too: "Solved! - name - +900".
+    /// </summary>
+    private string SolvedMessage()
+    {
+        if (this.endless is null || this.endlessScored)
+            return $"{this.texts.Solved} - {this.puzzleName}";
+
+        this.endlessScored = true;
+        int gained = this.endless.AddSolved(this.puzzle.Width * this.puzzle.Height);
+        this.onEndlessSolved?.Invoke(this.endless, gained);
+        this.SetScoreText();
+        this.UpdateLayout();
+        return $"{this.texts.Solved} - {this.puzzleName} - +{EndlessScore.Format(gained)}";
+    }
+
     /// <summary>The Continue button: the next puzzle of the run (with the title of the level when it changes), the credits after the last one, or just leaving for a single puzzle.</summary>
     private void Continue()
     {
         this.log("[test] Continue pressed.");
+        if (this.endless is not null)
+        {
+            // Endless Mode has no last puzzle: the next one is drawn, and the music follows the puzzle and the score
+            PuzzleImage? following = this.endless.TryLoadNext();
+            if (following is null)
+            {
+                this.log("[test] The next puzzle of the Endless Mode run couldn't be built, so the run ends here.");
+                this.leaving = true;
+                return;
+            }
+
+            this.LoadPuzzle(following);
+            this.PlayEndlessCue();
+            return;
+        }
+
         if (this.run is null)
         {
             this.leaving = true;
@@ -103,12 +137,34 @@ internal sealed partial class NonogramMinigame
         this.controller = new PuzzleController(image.Puzzle);
         this.view = new PuzzleView(image.Puzzle, this.pixel, image.Colors);
         this.solved = false;
+        this.endlessScored = false;
         this.reveal = 0f;
         this.message = null;
         this.focus = Focus.Grid;
         this.mouseMark = CellState.Empty;
         this.repeating = false;
         this.UpdateLayout();
+    }
+
+    /// <summary>The texts "Score: N" and "Best: N" for the top of the screen, made again only when the score changes.</summary>
+    private void SetScoreText()
+    {
+        this.scoreText = string.Format(this.endlessTexts!.Score, EndlessScore.Format(this.endless!.Score));
+        this.bestText = string.Format(this.endlessTexts.Best, EndlessScore.Format(this.endless.Best));
+        this.scoreSize = Game1.dialogueFont.MeasureString(this.scoreText);
+        this.bestSize = Game1.smallFont.MeasureString(this.bestText);
+        this.headerSize = new Vector2(this.scoreSize.X + HeaderGap + this.bestSize.X, this.scoreSize.Y);
+    }
+
+    /// <summary>Plays the track of the current puzzle of the Endless Mode run. It only asks the game when the track changes.</summary>
+    private void PlayEndlessCue()
+    {
+        string cue = MinigameMusic.CueForEndless(this.endless!.Number, this.endless.Score);
+        if (cue == this.endlessCue)
+            return;
+
+        this.endlessCue = cue;
+        this.music.Play(cue, this.log);
     }
 
     /// <summary>The text "Level N" for the top of the screen, made again only when the level changes.</summary>
