@@ -7,6 +7,13 @@ This guide is organized by step. A step gets its tests when its code is written.
 | Build | Passed |
 | Memory use on the 1 GB device | Not measured |
 
+## Before every test which opens a puzzle
+
+Close every menu first (the inventory, the pause menu, the map and so on) and only then type the command. Commands such as `nonogram_open`
+and `debug minegame` open the puzzle behind an open menu, and while a minigame is open the game sends the mouse and the keyboard to the
+minigame, not to the menu, so the menu stops answering and the game has to be closed by force. `nonogram_open` refuses to start with a menu
+open (the console says "Close the menu first"), but `debug minegame` is a command of the game and doesn't check this.
+
 ## Step 1: repository preparation
 
 Nothing to test: it has only the base files of the mod, `build.sh` and the docs.
@@ -128,7 +135,7 @@ Command (a save must be loaded): `nonogram_open [progress|free] [cross|frame|big
   They are not the answer.
 - `debug minegame` and the machine open the cross until step 6.
 
-Preparation: build and copy the mod (see `docs/BUILD.md`), start the game and load a save.
+Preparation: build and copy the mod (see `docs/BUILD.md`), start the game and load a save. Close every menu (the inventory too) before typing a command which opens a puzzle.
 
 | # | What to do | What should happen |
 |---|---|---|
@@ -180,7 +187,7 @@ and moving paints every cell passed over (a button held from a cell which alread
 with the same mark instead). The cursor stops at the edges. Holding a direction repeats the step after 0.3 seconds,
 and then every 0.08 seconds. The keys can't be changed yet (that is step 8, but they follow the game's own options).
 
-Preparation: build and copy the mod, start the game, load a save and run `nonogram_open progress cross`.
+Preparation: build and copy the mod, start the game, load a save and run `nonogram_open progress cross`. Close every menu (the inventory too) before typing a command which opens a puzzle.
 
 | # | What to do | What should happen |
 |---|---|---|
@@ -235,7 +242,7 @@ The rules: Finish is dimmed until every cell has a mark, and then it answers "So
 any time. A row or column fades its clues when its stars make exactly its clues (the crosses don't count), even if other
 cells of the grid are wrong.
 
-Preparation: build and copy the mod, start the game, load a save and run `nonogram_open progress cross`.
+Preparation: build and copy the mod, start the game, load a save and run `nonogram_open progress cross`. Close every menu (the inventory too) before typing a command which opens a puzzle.
 
 | # | What to do | What should happen |
 |---|---|---|
@@ -275,7 +282,7 @@ effects were added (you asked for none).
   now, because the real colors of the sprites come with the scan tool, step 5). The marks are locked, the message says
   "Solved! - " and the name of the puzzle, and the Finish button becomes **Continue**, which in a Progress Mode run goes on to the next puzzle (before step 6b it only left). Restart still works and unlocks the puzzle.
 
-Preparation: build and copy the mod, start the game, load a save and run `nonogram_open progress cross`.
+Preparation: build and copy the mod, start the game, load a save and run `nonogram_open progress cross`. Close every menu (the inventory too) before typing a command which opens a puzzle.
 
 | # | What to do | What should happen |
 |---|---|---|
@@ -324,7 +331,7 @@ those pixels. The percentage of filled cells is only written down (it will help 
 refuse anything. What is refused: nothing opaque, bigger than 25 x 25, no empty cell (a full rectangle), and puzzles which
 line logic can't solve. Sprites with the same silhouette are listed once, with a count of the others.
 
-Preparation: build and copy the mod, start the game and load a save.
+Preparation: build and copy the mod, start the game and load a save. Close every menu (the inventory too) before typing a command which opens a puzzle.
 
 | # | What to do | What should happen |
 |---|---|---|
@@ -363,7 +370,7 @@ The same command now goes through more than the items:
 - **Not included:** monsters (their sprite sizes are inside the game code, not in data, so I can't cut them right), crops and
   trees.
 
-Preparation: take the other mods out of the `Mods` folder (leave this one), build and copy the mod, start the game and load a save.
+Preparation: take the other mods out of the `Mods` folder (leave this one), build and copy the mod, start the game and load a save. Close every menu (the inventory too) before typing a command which opens a puzzle.
 
 | # | What to do | What should happen |
 |---|---|---|
@@ -466,7 +473,7 @@ ones of the last run. Free Play uses the whole list.
 
 At the moment the machine of the Saloon still opens the test cross. The new commands below open puzzles from the pool.
 
-Preparation: build and copy the mod, start the game and load a save.
+Preparation: build and copy the mod, start the game and load a save. Close every menu (the inventory too) before typing a command which opens a puzzle.
 
 | # | What to do | What should happen |
 |---|---|---|
@@ -499,7 +506,7 @@ button leaves them. This is a choice of the mod, not something Junimo Kart does:
 The rewards are given the moment the 30th puzzle is solved (before the credits): the letter "JunimoKart" for tomorrow, only if the player
 doesn't have it or isn't going to get it, and the message to the players, every time (like Junimo Kart does). The machine in the Saloon starts
 a run in Progress Mode; Endless Mode still opens the test cross until 6c.
-Preparation: build the mod and start a save. Start the tests of saved runs (19 onwards) with `nonogram_progress clear`. The commands are typed in the SMAPI console. The tests 13 to 16 use the command `debug seenmail JunimoKart false` to take the letter flag out of the save first, so you don't need a save which never beat Junimo Kart.
+Preparation: build the mod and start a save. Start the tests of saved runs (19 onwards) with `nonogram_progress clear`. The commands are typed in the SMAPI console. The tests 13 to 16 use the command `debug seenmail JunimoKart false` to take the letter flag out of the save first, so you don't need a save which never beat Junimo Kart. Close every menu (the inventory too) before typing a command which opens a puzzle.
 
 | # | Do this | Expected |
 |---|---------|----------|

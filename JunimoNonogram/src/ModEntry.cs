@@ -362,6 +362,12 @@ internal sealed class ModEntry : Mod
             return;
         }
 
+        if (Game1.activeClickableMenu != null)
+        {
+            this.Monitor.Log("Close the menu first (the inventory, the pause menu and so on), then run the command again.", LogLevel.Warn);
+            return;
+        }
+
         int mode = KartProgressMode;
         string puzzleName = "cross";
         bool demo = false;
