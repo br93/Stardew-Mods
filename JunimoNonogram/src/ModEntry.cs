@@ -257,6 +257,11 @@ internal sealed class ModEntry : Mod
             return null;
         }
 
+        // the board of Junimo Kart: the villagers' scores are put in if it has none, and its best lines are read once for the title screen
+        Action<string> boardLog = message => this.Monitor.Log(message, LogLevel.Info);
+        EndlessBoard.EnsureSeeded(boardLog);
+        List<BoardRow> board = EndlessBoard.Load(boardLog);
+
         ITranslationHelper text = this.Helper.Translation;
         var endlessTexts = new EndlessTexts(
             text.Get("endless.title").ToString(),
@@ -275,7 +280,35 @@ internal sealed class ModEntry : Mod
             first.Colors,
             endless: run,
             endlessTexts: endlessTexts,
-            onEndlessSolved: this.OnEndlessSolved);
+            onEndlessSolved: this.OnEndlessSolved,
+            board: board,
+            playerName: Game1.player.Name,
+            onEndlessEnded: this.OnEndlessEnded);
+    }
+
+    /// <summary>
+    /// The Endless Mode run ended (once per run): with points, the score goes to the board of the game and to the special orders, and a new
+    /// top of the board is told to the players, like Junimo Kart does.
+    /// </summary>
+    private void OnEndlessEnded(EndlessRun run)
+    {
+        if (run.Score <= 0)
+            return;
+
+        bool top = EndlessBoard.Register(Game1.player, run.Score, message => this.Monitor.Log(message, LogLevel.Info));
+        if (!top)
+            return;
+
+        try
+        {
+            Multiplayer multiplayer = this.Helper.Reflection.GetField<Multiplayer>(typeof(Game1), "multiplayer").GetValue();
+            multiplayer.globalChatInfoMessage("JunimoKartHighScore", Game1.player.Name);
+            this.Monitor.Log("[test] The message of the new top score was sent to the players.", LogLevel.Info);
+        }
+        catch (Exception exception)
+        {
+            this.Monitor.Log($"The message of the new top score couldn't be sent: {exception.Message}", LogLevel.Warn);
+        }
     }
 
     /// <summary>A puzzle of the Endless Mode run was solved: the best score of the save is kept if the run passed it.</summary>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -154,6 +155,60 @@ internal sealed partial class NonogramMinigame
         this.scoreSize = Game1.dialogueFont.MeasureString(this.scoreText);
         this.bestSize = Game1.smallFont.MeasureString(this.bestText);
         this.headerSize = new Vector2(this.scoreSize.X + HeaderGap + this.bestSize.X, this.scoreSize.Y);
+    }
+
+    /// <summary>
+    /// Measures the lines of the board once: "#1", the name (cut if it is too long) and the score with the thousands apart.
+    /// The board is read when the screen opens, so nothing is made again while drawing.
+    /// </summary>
+    private void SetBoard(IReadOnlyList<BoardRow>? board, string playerName)
+    {
+        this.boardPlayerName = playerName;
+        int count = board?.Count ?? 0;
+        this.boardRows = new BoardRow[count];
+        this.boardRanks = new string[count];
+        this.boardNames = new string[count];
+        this.boardScores = new string[count];
+        this.boardRankSizes = new Vector2[count];
+        this.boardNameSizes = new Vector2[count];
+        this.boardScoreSizes = new Vector2[count];
+        this.boardRankPlaces = new Vector2[count];
+        this.boardNamePlaces = new Vector2[count];
+        this.boardScorePlaces = new Vector2[count];
+        for (int i = 0; i < count; i++)
+        {
+            BoardRow row = board![i];
+            this.boardRows[i] = row;
+            this.boardRanks[i] = "#" + row.Rank;
+            this.boardNames[i] = CutName(row.Name);
+            this.boardScores[i] = EndlessScore.Format(row.Score);
+            this.boardRankSizes[i] = Game1.smallFont.MeasureString(this.boardRanks[i]);
+            this.boardNameSizes[i] = Game1.smallFont.MeasureString(this.boardNames[i]);
+            this.boardScoreSizes[i] = Game1.smallFont.MeasureString(this.boardScores[i]);
+        }
+    }
+
+    /// <summary>A name which is too wide for the board loses letters from the end (only when the screen opens).</summary>
+    private static string CutName(string name)
+    {
+        while (name.Length > 1 && Game1.smallFont.MeasureString(name).X > NameWidthLimit)
+            name = name.Substring(0, name.Length - 1);
+
+        return name;
+    }
+
+    /// <summary>
+    /// The end of the Endless Mode run, once: the score of the run goes to the board of the game, and the log says how it ended.
+    /// It runs when the screen is left in any way (Leave, the game closing or the screen unloading).
+    /// </summary>
+    private void EndEndlessRun()
+    {
+        if (this.endless is null || this.endlessEnded)
+            return;
+
+        this.endlessEnded = true;
+        this.log($"[test] The Endless Mode run ended: score {this.endless.Score}, {this.endless.Solved} puzzles solved.");
+        this.onEndlessEnded?.Invoke(this.endless);
     }
 
     /// <summary>Plays the track of the current puzzle of the Endless Mode run. It only asks the game when the track changes.</summary>

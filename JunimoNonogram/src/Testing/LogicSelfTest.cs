@@ -224,6 +224,20 @@ internal static class LogicSelfTest
         PoolEntry? again = run.PickNext();
         results.Expect("Endless: when all were drawn a new round starts", again is not null && seen.Contains(again.Source));
 
+        var scores = new List<KeyValuePair<string, int>>
+        {
+            new("Vincent", 250), new("Lewis", 50000), new("Sam", 10000), new("Abigail", 5000), new("Shane", 25000), new("You", 7000)
+        };
+        List<BoardRow> top = EndlessBoard.TopRows(scores, EndlessBoard.Rows);
+        results.Expect("Board: the 5 best lines come highest first, with the places from 1 (Lewis 50000, Shane 25000, Sam 10000, You 7000, Abigail 5000)",
+            top.Count == 5 && top[0] == new BoardRow(1, "Lewis", 50000) && top[1].Name == "Shane" && top[2].Name == "Sam"
+            && top[3] == new BoardRow(4, "You", 7000) && top[4] == new BoardRow(5, "Abigail", 5000));
+        results.Expect("Board: a score is a new top only if it is higher than all the others (and the board isn't empty)",
+            EndlessBoard.IsNewTop(scores, 50001) && !EndlessBoard.IsNewTop(scores, 50000) && !EndlessBoard.IsNewTop(scores, 100)
+            && !EndlessBoard.IsNewTop(new List<KeyValuePair<string, int>>(), 100));
+        results.Expect("Board: the villagers' scores for an empty board are the ones of Junimo Kart",
+            EndlessBoard.Seeds.Length == 5 && EndlessBoard.Seeds[0] == ("Lewis", 50000) && EndlessBoard.Seeds[4] == ("Vincent", 250));
+
         var scoring = new EndlessRun(pool, new Random(3), _ => { }, 700, 0, 9);
         scoring.NextNumber();
         int gainedNine = scoring.AddSolved(100);

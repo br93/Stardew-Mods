@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -130,6 +131,25 @@ internal sealed partial class NonogramMinigame : IMinigame
     private float endlessBestY;
     private string? endlessCue;
     private bool endlessScored;
+    private bool endlessEnded;
+    private readonly Action<EndlessRun>? onEndlessEnded;
+
+    // the board of scores under the best score of the title screen: up to 5 lines, measured and placed once
+    private const int NameWidthLimit = 260;
+    private const int BoardColumnGap = 18;
+    private const int BoardRowGap = 6;
+    private static readonly Color PlayerRowColor = new(255, 214, 102);
+    private BoardRow[] boardRows = Array.Empty<BoardRow>();
+    private string[] boardRanks = Array.Empty<string>();
+    private string[] boardNames = Array.Empty<string>();
+    private string[] boardScores = Array.Empty<string>();
+    private Vector2[] boardRankPlaces = Array.Empty<Vector2>();
+    private Vector2[] boardNamePlaces = Array.Empty<Vector2>();
+    private Vector2[] boardScorePlaces = Array.Empty<Vector2>();
+    private Vector2[] boardRankSizes = Array.Empty<Vector2>();
+    private Vector2[] boardNameSizes = Array.Empty<Vector2>();
+    private Vector2[] boardScoreSizes = Array.Empty<Vector2>();
+    private string boardPlayerName = string.Empty;
 
     // the puzzle was solved: the marks are locked, the picture shows (reveal goes from 0 to 1) and Finish becomes Continue
     private const double RevealMs = 500;
@@ -164,7 +184,8 @@ internal sealed partial class NonogramMinigame : IMinigame
 
     public NonogramMinigame(string header, GameTexts texts, NonogramPuzzle puzzle, string puzzleName, Action<string> log, Color[]? colors = null,
         ProgressRun? run = null, RunTexts? runTexts = null, Action<ProgressRun, bool>? onSolved = null, bool askToResume = false, Func<RunSetup?>? startOver = null,
-        EndlessRun? endless = null, EndlessTexts? endlessTexts = null, Action<EndlessRun, int>? onEndlessSolved = null)
+        EndlessRun? endless = null, EndlessTexts? endlessTexts = null, Action<EndlessRun, int>? onEndlessSolved = null,
+        IReadOnlyList<BoardRow>? board = null, string playerName = "", Action<EndlessRun>? onEndlessEnded = null)
     {
         this.puzzle = puzzle;
         this.puzzleName = puzzleName;
@@ -213,6 +234,7 @@ internal sealed partial class NonogramMinigame : IMinigame
         this.endless = endless;
         this.endlessTexts = endlessTexts;
         this.onEndlessSolved = onEndlessSolved;
+        this.onEndlessEnded = onEndlessEnded;
         if (endless is not null && endlessTexts is not null)
         {
             // an Endless Mode run starts with its title screen: the score of the run and the best score replace the test header
@@ -223,6 +245,7 @@ internal sealed partial class NonogramMinigame : IMinigame
             this.endlessBestTitleSize = Game1.dialogueFont.MeasureString(this.endlessBestTitle);
             this.doubleSize = Game1.smallFont.MeasureString(endlessTexts.Double);
             this.SetScoreText();
+            this.SetBoard(board, playerName);
         }
 
         this.UpdateLayout();
@@ -303,8 +326,7 @@ internal sealed partial class NonogramMinigame : IMinigame
             // for the tests of the author: what the finish button would answer now
             this.leavingLogged = true;
             this.log($"[test] The puzzle check when leaving says: {this.puzzle.Check()}.");
-            if (this.endless is not null)
-                this.log($"[test] The Endless Mode run ended: score {this.endless.Score}, {this.endless.Solved} puzzles solved.");
+            this.EndEndlessRun();
         }
 
         return this.leaving;
@@ -312,6 +334,7 @@ internal sealed partial class NonogramMinigame : IMinigame
 
     public void unload()
     {
+        this.EndEndlessRun();
         this.music.Stop(this.log);
         this.view.Dispose();
         this.pixel.Dispose();
@@ -319,6 +342,7 @@ internal sealed partial class NonogramMinigame : IMinigame
 
     public bool forceQuit()
     {
+        this.EndEndlessRun();
         this.music.Stop(this.log);
         this.leaving = true;
         return true;

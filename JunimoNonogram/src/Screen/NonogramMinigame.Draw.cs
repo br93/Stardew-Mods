@@ -130,6 +130,15 @@ internal sealed partial class NonogramMinigame
     {
         b.DrawString(Game1.dialogueFont, this.endlessTexts!.Title, new Vector2(this.endlessTitleX, this.endlessTitleY), HeaderColor, 0f, Vector2.Zero, this.endlessTitleScale, SpriteEffects.None, 0f);
         b.DrawString(Game1.dialogueFont, this.endlessBestTitle, new Vector2(this.endlessBestX, this.endlessBestY), HintColor, 0f, Vector2.Zero, this.endlessBestScale, SpriteEffects.None, 0f);
+        for (int i = 0; i < this.boardRows.Length; i++)
+        {
+            // like Junimo Kart: the first place has the prismatic color; your own line is gold
+            Color color = i == 0 ? Utility.GetPrismaticColor() : this.boardRows[i].Name == this.boardPlayerName ? PlayerRowColor : HintColor;
+            b.DrawString(Game1.smallFont, this.boardRanks[i], this.boardRankPlaces[i], color);
+            b.DrawString(Game1.smallFont, this.boardNames[i], this.boardNamePlaces[i], color);
+            b.DrawString(Game1.smallFont, this.boardScores[i], this.boardScorePlaces[i], color);
+        }
+
         this.startButton!.Draw(b, this.pixel, true, true);
     }
 

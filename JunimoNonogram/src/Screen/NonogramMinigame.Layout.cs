@@ -84,7 +84,10 @@ internal sealed partial class NonogramMinigame
             this.endlessTitleScale = Math.Min(2f, screen.Width * 0.9f / this.endlessTitleSize.X);
             float titleHeight = this.endlessTitleSize.Y * this.endlessTitleScale;
             this.endlessBestScale = Math.Min(1f, screen.Width * 0.9f / this.endlessBestTitleSize.X);
-            float total = titleHeight + EndlessGap + this.endlessBestTitleSize.Y * this.endlessBestScale + EndlessGap + UiButton.NaturalHeight;
+            int rowHeight = Game1.smallFont.LineSpacing + BoardRowGap;
+            float boardHeight = this.boardRows.Length * rowHeight;
+            float total = titleHeight + EndlessGap + this.endlessBestTitleSize.Y * this.endlessBestScale + EndlessGap
+                + (this.boardRows.Length > 0 ? boardHeight + EndlessGap : 0f) + UiButton.NaturalHeight;
             float lineY = (screen.Height - total) / 2f;
             this.endlessTitleX = (screen.Width - this.endlessTitleSize.X * this.endlessTitleScale) / 2f;
             this.endlessTitleY = lineY;
@@ -92,6 +95,31 @@ internal sealed partial class NonogramMinigame
             this.endlessBestX = (screen.Width - this.endlessBestTitleSize.X * this.endlessBestScale) / 2f;
             this.endlessBestY = lineY;
             lineY += this.endlessBestTitleSize.Y * this.endlessBestScale + EndlessGap;
+            if (this.boardRows.Length > 0)
+            {
+                // one block: the places on the left, the names after them, the scores on the right edge
+                float rankWidth = 0f;
+                float nameWidth = 0f;
+                float scoreWidth = 0f;
+                for (int i = 0; i < this.boardRows.Length; i++)
+                {
+                    rankWidth = Math.Max(rankWidth, this.boardRankSizes[i].X);
+                    nameWidth = Math.Max(nameWidth, this.boardNameSizes[i].X);
+                    scoreWidth = Math.Max(scoreWidth, this.boardScoreSizes[i].X);
+                }
+
+                float blockWidth = rankWidth + BoardColumnGap + nameWidth + 2 * BoardColumnGap + scoreWidth;
+                float left = (float)Math.Round((screen.Width - blockWidth) / 2f);
+                for (int i = 0; i < this.boardRows.Length; i++)
+                {
+                    float y = lineY + i * rowHeight;
+                    this.boardRankPlaces[i] = new Vector2(left, y);
+                    this.boardNamePlaces[i] = new Vector2(left + rankWidth + BoardColumnGap, y);
+                    this.boardScorePlaces[i] = new Vector2(left + blockWidth - this.boardScoreSizes[i].X, y);
+                }
+
+                lineY += boardHeight + EndlessGap;
+            }
             this.startButton!.Place((screen.Width - this.startButton.NaturalWidth) / 2, (int)lineY, this.startButton.NaturalWidth);
         }
 

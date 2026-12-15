@@ -585,10 +585,45 @@ Preparation: build the mod, start a save and close every menu. The commands are 
 | 19 | Press Esc during a puzzle and choose Stay, then Leave | Stay goes back to the puzzle with the score unchanged; Leave ends the run (the log has the "Endless Mode run ended" line) |
 | 20 | Close the game from the window while a puzzle is open (or use `debug`/Alt+F4) and load again, then run `nonogram_endless` | The best score is the one kept at the last solved puzzle |
 
+Result: all tests passed (1 to 20).
+
 #### Not verified before writing the code (part 6c-1)
 
 - That the cues `Upper_Ambient`, `tribal` and `nightTime` play in the game's own music list (the log shows what `changeMusicTrack` was asked); `Upper_Ambient` is the one from the old copy of the kart's code, with the wiki's description "wind and dripping water".
 - That Mr. Qi's order counts the score of this mode: this comes in step 6c-2.
+
+## Step 6c-2: the board of scores and Mr. Qi's order
+
+What it does: when an Endless Mode run ends (Esc then Leave, or the game closing the screen) with more than 0 points, the score goes to the board
+of Junimo Kart (the team's list of scores, the one the villagers are on) and every active special order which counts Junimo Kart scores is
+told (Mr. Qi's "Let's Play A Game": 50,000 points; the order keeps the highest single run, it does not add runs). If the score is higher than every
+score on the board, the game's message "JunimoKartHighScore" is sent to the players. If the board is empty the villagers' scores are put in first
+(Lewis 50000, Shane 25000, Sam 10000, Abigail 5000, Vincent 250, as Junimo Kart does). The title screen of Endless Mode shows "Endless Mode", "Best: N"
+and then the 5 best lines as `#1 Name  50,000` (the first place in the prismatic color, your own line gold), then Start.
+Preparation: build the mod, start a save and close every menu. Back up the save: tests 9 to 12 use debug commands which change the save.
+
+| # | Do this | Expected |
+|---|---------|----------|
+| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 86 passed, 0 failed |
+| 2 | Run `nonogram_open endless` | The title screen shows "Endless Mode", "Best: N", then five lines: `#1 Lewis ... 50,000`, `#2 Shane ... 25,000`, `#3 Sam ... 10,000`, `#4 Abigail ... 5,000`, `#5 Vincent ... 250`, then Start. The first line changes color all the time (prismatic). If the board was empty, the log says "The board of Junimo Kart was empty, so the villagers' scores were put in." |
+| 3 | Press Esc at the title | The screen closes, and the log has no "Endless run registered" line (the run had 0 points) |
+| 4 | Run `nonogram_open endless`, Start, solve one puzzle, Esc, Leave | The log says "The Endless Mode run ended: score N, 1 puzzles solved." and "Endless run registered: N points, new top of the board: no, special orders told: 0." (N is 5 times the cells) |
+| 5 | Run `nonogram_open endless` again | Your line is on the board with your farmer's name (if N is more than 250 it is among the five), gold, in its place by score |
+| 6 | Run `nonogram_open endless 60000 1`, Start, solve one puzzle, Esc, Leave | The log says "... new top of the board: yes ...", and "The message of the new top score was sent to the players." A message about a new high score of Junimo Nonogram may show in the chat: tell me what it says |
+| 7 | Run `nonogram_open endless` | Your line is #1 and it is prismatic (the first place color wins over gold), with the number above 60,000, and Lewis is #2 |
+| 8 | Name test: look at a line whose name is long (if you have a farmer name of 15 letters or more, your line) | The name is cut so that the lines stay in the block and the numbers on the right keep aligned |
+| 9 | Run `debug walnut 100` and then `debug specialorder QiChallenge3` | The log of the game says the order was added (if it doesn't, tell me what it says). `debug qiboard` shows "Let's Play A Game" among the Qi challenges: close it |
+| 10 | Run `nonogram_open endless 49900 1`, Start, solve one puzzle (it gives at least 100 points when it has 20 cells or more, if it has fewer, Continue and solve the next one), then Esc and Leave | The log says "... special orders told: 1." (the order is active) |
+| 11 | Open the journal (`F`, the quest log) and look at the order "Let's Play A Game", or run `debug qiboard` | The progress is at least 49,900 of 50,000 (it has not reached 50,000 yet if the points of the puzzle were less than 100) |
+| 12 | Run `nonogram_open endless 49000 1`, Start, solve puzzles until the score goes over 50,000, then Esc and Leave. Then `debug qiboard` | The order says it is complete (or ready to collect: the reward is 20 Qi Gems, which you take at the board of the Walnut Room). Tell me what the screen shows |
+| 13 | Close a puzzle of Endless Mode by closing the game window with a score above 0, then start again and run `nonogram_open endless` | The board has the score of that run (the score is registered when the game closes the screen) |
+| 14 | Use the Saloon machine (Endless Mode, as in 6c-1 test 16) | The same title screen, with the same board |
+
+#### Not verified before writing the code (part 6c-2)
+
+- The names `Game1.player.team.junimoKartScores` (with `GetScores()` and `AddScore(name, score)`) and `onJKScoreAchieved` of the special orders are from a copy of the game from before 1.6. If the build fails here, send me the error. If the board or the order doesn't change in the log of tests 4 and 10, send me the log.
+- That `GetScores()` gives the scores in any order (the mod sorts them itself), and that the board keeps more than 5 scores (the game's way of cutting is not known).
+- That the message "JunimoKartHighScore" exists in 1.6.15 with the same name.
 
 ## Step 7: puzzles of the player (`custom-puzzles/`)
 
