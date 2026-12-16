@@ -391,8 +391,8 @@ Preparation: take the other mods out of the `Mods` folder (leave this one), buil
 
 ## Step 6: Progress Mode and Free Play, with the rewards
 
-Step 6 is done in parts: 6a the puzzles from the sprites, 6b the Progress Mode and its rewards, 6c the Free Play (the menu with a
-random puzzle and a list, the score, the leaderboard and the Qi order).
+Step 6 is done in parts: 6a the puzzles from the sprites, 6b the Progress Mode and its rewards, 6c the Endless Mode, the Free Mode and the machine (6c-1 Endless Mode, 6c-2 the board and the Qi order,
+6c-3 the list of Free Mode and the achievement, 6c-4 the third option of the machine).
 
 ### Change to the thick lines (made during 6a)
 
@@ -465,7 +465,7 @@ part of the mod (the list has only where each sprite is in the game: texture, cu
 played, the mod reads that one sprite from the game's own texture, makes the grid and takes the colors of the picture for the reveal.
 `tools/make_pool.py` makes the list again from a `scan-result.json` when needed; it isn't part of the installed mod.
 
-The pool, as decided: 841 puzzles, all made from the dark or the light parts of a sprite (no silhouettes, no clothes, wallpapers or floors).
+The pool, as decided (changed in 6c-3: the 9 puzzles of level 0 were taken out, so it has 832): 841 puzzles, all made from the dark or the light parts of a sprite (no silhouettes, no clothes, wallpapers or floors).
 The level of a puzzle comes from its **difficulty = the numbers in all its clues + its cells divided by 8**, which grows with the gaps in the
 lines and with the size of the grid: level 1 below 36, level 2 from 36, level 3 from 48, level 4 from 60, level 5 from 74 and level 6 from 95.
 A puzzle with a side under 5 is only for Free Play. Counts: level 1: 42, level 2: 82, level 3: 116, level 4: 150, level 5: 202, level 6: 240,
@@ -479,8 +479,8 @@ Preparation: build and copy the mod, start the game and load a save. Close every
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes. If it fails, send me the error |
-| 2 | Run `nonogram_pool` | "The pool has 841 puzzles", "only Free Play: 9", and level 1: 42, level 2: 82, level 3: 116, level 4: 150, level 5: 202, level 6: 240 |
-| 3 | Run `nonogram_pool check` | It builds every puzzle from the sprites. "Built 841 of 841 puzzles in ... ms (0 failed)". If some fail, the log says which and why: send me those lines. Write down the time |
+| 2 | Run `nonogram_pool` | "The pool has 832 puzzles" (from 6c-3; 841 before), no line "only Free Play", and level 1: 42, level 2: 82, level 3: 116, level 4: 150, level 5: 202, level 6: 240 |
+| 3 | Run `nonogram_pool check` | It builds every puzzle from the sprites. "Built 832 of 832 puzzles in ... ms (0 failed)" (841 before 6c-3). If some fail, the log says which and why: send me those lines. Write down the time |
 | 4 | Run `nonogram_open progress pool 1` | A small, easy puzzle (about 6 to 13 cells on its biggest side, with few numbers in the clues). The header does NOT have the name of the item (the name only shows after solving). Solve it (the clues are enough) and press Finish |
 | 5 | Look at the reveal | The **whole sprite** appears in its colors, in about half a second, not in plain green. It looks like the item (compare it with the item in the game) |
 | 6 | Run the same command five times, leaving each time (Esc, then Leave) | Different puzzles appear. They are all small |
@@ -619,15 +619,51 @@ Preparation: build the mod, start a save and close every menu. Back up the save:
 | 13 | Close a puzzle of Endless Mode by closing the game window with a score above 0, then start again and run `nonogram_open endless` | The board has the score of that run (the score is registered when the game closes the screen) |
 | 14 | Use the Saloon machine (Endless Mode, as in 6c-1 test 16) | The same title screen, with the same board |
 
+Result: all tests passed (1 to 14).
+
 #### Not verified before writing the code (part 6c-2)
 
 - The names `Game1.player.team.junimoKartScores` (with `GetScores()` and `AddScore(name, score)`) and `onJKScoreAchieved` of the special orders are from a copy of the game from before 1.6. If the build fails here, send me the error. If the board or the order doesn't change in the log of tests 4 and 10, send me the log.
 - That `GetScores()` gives the scores in any order (the mod sorts them itself), and that the board keeps more than 5 scores (the game's way of cutting is not known).
 - That the message "JunimoKartHighScore" exists in 1.6.15 with the same name.
 
-## Step 7: puzzles of the player (`custom-puzzles/`)
+## Step 6c-3: Free Mode and the achievement
 
-Not written yet.
+What it does: Free Mode is a list of all the 832 puzzles. For each level from 1 to 6 there is a title ("Level 1"...) and under it the puzzles by name. Each line has the name, the size of the grid (width x height) and
+three columns P, E and F (Progress, Endless, Free): a Stardrop shows in the column of each mode where that puzzle was solved. The top has "Free Mode" and "Done: N / 832"
+(the puzzles solved in any mode). A puzzle chosen opens; Continue or Leave comes back to the list. The list has no score and nothing of a puzzle left halfway is kept. The
+achievement "Nonogram Master" is given when all 832 puzzles were solved, in any mode. (The third option of the machine, "Free Mode", comes in 6c-4. Until then the list opens by the command.)
+Preparation: build the mod, start a save and close every menu. Back up the save: tests 15 to 19 change the marks and the achievement. The commands are typed in the SMAPI console.
+
+| # | Do this | Expected |
+|---|---------|----------|
+| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 95 passed, 0 failed |
+| 2 | Run `nonogram_done reset` | "All the marks were erased and the achievement was taken away." and "... in any mode: 0 of 832. Achievement: False." |
+| 3 | Run `nonogram_open free list` | A dark screen: "Free Mode" at the top, "Done: 0 / 832" under it, the letters P, E and F over three columns, and the list below. The first line is "Level 1" (gold, with a line under it), then the puzzles of level 1 by name (Abigail's Bow, Art Photo 2...), each with the size of its grid in dim letters (like "10 x 8", width x height) and no Stardrop. The first puzzle has a gold border. A scroll bar is on the right. No music |
+| 4 | Press the down and up arrows (or W and S) once each; then hold down for 3 seconds | The border moves one puzzle at a time, and it jumps over the title "Level 2" when it passes the end of level 1. Held, it moves after a short pause and then at a steady pace. The list moves when the border reaches the edge, and the title of a level comes into view with its first puzzle |
+| 5 | Press Page Down, Page Up, End and Home (the gamepad: LB, RB, LT and RT) | A page moves the border by as many lines as the screen shows. End goes to the last puzzle of the list (level 6, the last name) and shows the end of the list. Home goes back to the first. The scroll bar's thumb follows |
+| 6 | Turn the mouse wheel up and down over the list | The list scrolls three lines for each notch, and the border stays inside the lines shown |
+| 7 | Move the mouse over the lines, then drag the scroll bar's thumb, then click on the empty part of the bar above and below the thumb | The line under the mouse gets the border (a title doesn't). Dragging moves the list. A click above or below the thumb moves one page |
+| 8 | Choose a puzzle with the arrows and press Enter (also try Y, A or X on a gamepad) | The puzzle opens in the usual screen, with "Free Mode" at the top and music of the test screens. No name before it is solved |
+| 9 | Press Esc, then Leave | The list comes back, on the same line, silent. The top still says "Done: 0 / 832" |
+| 10 | Open a puzzle with a click, solve it and press Finish | "Solved! - name". The log says "Free Mode: name is marked as solved in Free Mode (1 of 832 solved in any mode)." |
+| 11 | Press Continue | The list comes back on the same line, with a Stardrop in the column F of that puzzle only, and the top says "Done: 1 / 832" |
+| 12 | Press Esc in the list | The list closes at once, with no question |
+| 13 | Run `nonogram_open endless`, click Start, solve one puzzle (note its name from the line "Solved! - name"), Esc, Leave. Run `nonogram_open free list` and look for that name | The puzzle has a Stardrop in the column E. The top counts it in "Done: N / 832". (Repeat in Progress Mode with `nonogram_open progress run`: the first puzzle gets the Stardrop in column P) |
+| 14 | A puzzle with a long name | The name is cut so that it doesn't touch the size column. Open two puzzles and check that the size on the list is the size of the grid of the puzzle (count the columns and rows) |
+| 15 | Run `nonogram_done almost` | The log says the one left is the last of the list. `nonogram_open free list`: "Done: 831 / 832" and every puzzle but the last has a Stardrop in the column F. The log of the command: "Solved in Free Mode: 831" |
+| 16 | In the list press End. Open the last puzzle, solve it and press Finish | The achievement window of the game shows "Nonogram Master". The log says "[test] The achievement for every puzzle was given." The top: "Done: 832 / 832" |
+| 17 | Open the Collections tab of the menu, and look at the achievements (the Achievements tab) | "Nonogram Master" is there with the description "Solve every puzzle of Junimo Nonogram." (and before test 16 it showed with the pale star) |
+| 18 | Solve the last puzzle again, and run `nonogram_done` | The achievement does not show again. "Achievement: True" |
+| 19 | Run `nonogram_done reset`, then `nonogram_open free list` | "Done: 0 / 832" and no Stardrop. `nonogram_done` says "Achievement: False" |
+| 20 | Resize the window while the list is open (or switch to the window mode and back) | The list is placed again and no line is lost; the chosen line stays in view |
+| 21 | With the gamepad: D-pad, LB/RB, LT/RT, A/X/Y and B in the list and in the puzzle | They work as in the table of controls (MOD_DETAILS, section 6) |
+
+#### Not verified before writing the code (part 6c-3)
+
+- That the Stardrop is the object `(O)434` of the game and that `ItemRegistry.GetDataOrErrorItem` gives its texture and rectangle: the ID is from two lists of items of the game; the drawing is the one thing to look at in test 11.
+- That `Data/Achievements` takes the text "name^description^true^-1^-1" in 1.6.15 as it did before, and that `Game1.getAchievement(930100)` works for it: the same way Moonlit Confections does it.
+- That the list is fast with its 838 lines (only the ones shown are drawn). Tell me if scrolling stutters.
 
 ## Step 8: "Change keys" screen
 

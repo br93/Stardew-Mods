@@ -55,6 +55,9 @@ internal sealed class ProgressRun
 
     public static int StepOf(int index) => index % PuzzlePool.PuzzlesPerLevel + 1;
 
+    /// <summary>The current puzzle (null if the place has none).</summary>
+    public PoolEntry? Current => this.entries[this.Index];
+
     /// <summary>The level of the current puzzle, from 1 to 6.</summary>
     public int Level => LevelOf(this.Index);
 

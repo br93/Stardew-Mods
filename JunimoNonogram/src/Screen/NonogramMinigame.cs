@@ -134,6 +134,9 @@ internal sealed partial class NonogramMinigame : IMinigame
     private bool endlessEnded;
     private readonly Action<EndlessRun>? onEndlessEnded;
 
+    // told when the puzzle is solved, in any use of the screen (Free Mode marks the puzzle with it)
+    private readonly Action? onPuzzleSolved;
+
     // the board of scores under the best score of the title screen: up to 5 lines, measured and placed once
     private const int NameWidthLimit = 260;
     private const int BoardColumnGap = 18;
@@ -185,7 +188,7 @@ internal sealed partial class NonogramMinigame : IMinigame
     public NonogramMinigame(string header, GameTexts texts, NonogramPuzzle puzzle, string puzzleName, Action<string> log, Color[]? colors = null,
         ProgressRun? run = null, RunTexts? runTexts = null, Action<ProgressRun, bool>? onSolved = null, bool askToResume = false, Func<RunSetup?>? startOver = null,
         EndlessRun? endless = null, EndlessTexts? endlessTexts = null, Action<EndlessRun, int>? onEndlessSolved = null,
-        IReadOnlyList<BoardRow>? board = null, string playerName = "", Action<EndlessRun>? onEndlessEnded = null)
+        IReadOnlyList<BoardRow>? board = null, string playerName = "", Action<EndlessRun>? onEndlessEnded = null, Action? onPuzzleSolved = null)
     {
         this.puzzle = puzzle;
         this.puzzleName = puzzleName;
@@ -235,6 +238,7 @@ internal sealed partial class NonogramMinigame : IMinigame
         this.endlessTexts = endlessTexts;
         this.onEndlessSolved = onEndlessSolved;
         this.onEndlessEnded = onEndlessEnded;
+        this.onPuzzleSolved = onPuzzleSolved;
         if (endless is not null && endlessTexts is not null)
         {
             // an Endless Mode run starts with its title screen: the score of the run and the best score replace the test header

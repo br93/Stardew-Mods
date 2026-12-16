@@ -26,5 +26,12 @@
   "endless.start": "Start",
   "endless.score": "Score: {0}",
   "endless.best": "Best: {0}",
-  "endless.double": "Double points!"
+  "endless.double": "Double points!",
+  "free.title": "Free Mode",
+  "free.done": "Done: {0} / {1}",
+  "free.progress": "P",
+  "free.endless": "E",
+  "free.free": "F",
+  "achievement.everypuzzle.name": "Nonogram Master",
+  "achievement.everypuzzle.description": "Solve every puzzle of Junimo Nonogram."
 }

@@ -27,6 +27,15 @@ internal readonly struct InputSample
 
     public bool MouseLeft { get; init; }
     public bool MouseRight { get; init; }
+
+    // the keys and buttons only the list of Free Mode uses: a page up or down, the start and the end of the list
+    public bool PageUp { get; init; }
+    public bool PageDown { get; init; }
+    public bool Home { get; init; }
+    public bool End { get; init; }
+
+    /// <summary>The total turn of the mouse wheel; the screen looks at how much it changed since the last tick.</summary>
+    public int Wheel { get; init; }
 }
 
 /// <summary>
@@ -73,7 +82,12 @@ internal sealed class NonogramInput
             Finish = keys.IsKeyDown(Keys.Enter) || pad.IsButtonDown(Buttons.Y),
             Leave = AnyDown(keys, this.leaveKeys) || pad.IsButtonDown(Buttons.B),
             MouseLeft = mouse.LeftButton == ButtonState.Pressed,
-            MouseRight = mouse.RightButton == ButtonState.Pressed
+            MouseRight = mouse.RightButton == ButtonState.Pressed,
+            PageUp = keys.IsKeyDown(Keys.PageUp) || pad.IsButtonDown(Buttons.LeftShoulder),
+            PageDown = keys.IsKeyDown(Keys.PageDown) || pad.IsButtonDown(Buttons.RightShoulder),
+            Home = keys.IsKeyDown(Keys.Home) || pad.IsButtonDown(Buttons.LeftTrigger),
+            End = keys.IsKeyDown(Keys.End) || pad.IsButtonDown(Buttons.RightTrigger),
+            Wheel = mouse.ScrollWheelValue
         };
     }
 

@@ -30,7 +30,7 @@ internal sealed class PoolEntry
 
     public int Threshold { get; set; }
 
-    /// <summary>The level of the Progress Mode (1 to 6), or 0 when the puzzle is only for Free Play.</summary>
+    /// <summary>The level of difficulty, from 1 to 6.</summary>
     public int Level { get; set; }
 }
 

@@ -54,7 +54,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add(
             "nonogram_open",
-            "Opens a test puzzle, without Junimo Kart. Use 'nonogram_open [progress|free] [cross|frame|holes|big|dense|wide] [demo]', 'nonogram_open progress pool [level 1-6]', 'nonogram_open progress run [level 1-6|skip]' for a whole Progress Mode run (skip starts at the last puzzle), or 'nonogram_open endless [start score] [number of the first puzzle]' for an Endless Mode run. It's the mod's own test command.",
+            "Opens a test puzzle, without Junimo Kart. Use 'nonogram_open [progress|free] [cross|frame|holes|big|dense|wide] [demo]', 'nonogram_open progress pool [level 1-6]', 'nonogram_open progress run [level 1-6|skip]' for a whole Progress Mode run (skip starts at the last puzzle), 'nonogram_open endless [start score] [number of the first puzzle]' for an Endless Mode run, or 'nonogram_open free list' for the list of Free Mode. It's the mod's own test command.",
             this.OnOpenCommand
         );
 
@@ -68,6 +68,12 @@ internal sealed class ModEntry : Mod
             "nonogram_endless",
             "Shows the best Endless Mode score of this save. 'nonogram_endless clear' erases it. It's the mod's own test command.",
             this.OnEndlessCommand
+        );
+
+        helper.ConsoleCommands.Add(
+            "nonogram_done",
+            "Shows how many puzzles were solved in each mode in this save. 'nonogram_done almost' marks every puzzle but the last of the list of Free Mode as solved in Free Mode, to test the achievement; 'nonogram_done reset' erases all the marks and takes the achievement away. It's the mod's own test command.",
+            this.OnDoneCommand
         );
 
         helper.ConsoleCommands.Add(
@@ -92,6 +98,18 @@ internal sealed class ModEntry : Mod
     /// <summary>Puts the name of this game in the place of "Junimo Kart" in the game's texts. It runs only when the game loads a text asset.</summary>
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
     {
+        if (e.NameWithoutLocale.IsEquivalentTo("Data/Achievements"))
+        {
+            // the achievement for every puzzle: name, description, shown before it is earned, no prerequisite, no hat
+            e.Edit(asset =>
+            {
+                IDictionary<int, string> achievements = asset.AsDictionary<int, string>().Data;
+                achievements[NonogramAchievement.Id] =
+                    $"{this.Helper.Translation.Get("achievement.everypuzzle.name")}^{this.Helper.Translation.Get("achievement.everypuzzle.description")}^true^-1^-1";
+            });
+            return;
+        }
+
         if (e.DataType != typeof(Dictionary<string, string>))
             return;
 
@@ -314,6 +332,7 @@ internal sealed class ModEntry : Mod
     /// <summary>A puzzle of the Endless Mode run was solved: the best score of the save is kept if the run passed it.</summary>
     private void OnEndlessSolved(EndlessRun run, int gained)
     {
+        this.MarkDone(DoneMode.Endless, run.Current);
         EndlessBestStore.Save(Game1.player, run.Best);
         this.Monitor.Log($"[test] Endless Mode: puzzle {run.Number} gave {gained} points, the score is {run.Score} and the best is {run.Best}.", LogLevel.Info);
     }
@@ -344,6 +363,7 @@ internal sealed class ModEntry : Mod
     /// <summary>A puzzle of the run was solved: it is saved (the next one is where the run goes on), and the last one gives the rewards and erases the save.</summary>
     private void OnRunSolved(ProgressRun run, bool last)
     {
+        this.MarkDone(DoneMode.Progress, run.Current);
         if (last)
         {
             RunProgressStore.Clear(Game1.player);
@@ -443,6 +463,98 @@ internal sealed class ModEntry : Mod
         this.Monitor.Log(RunProgressStore.Describe(Game1.player), LogLevel.Info);
     }
 
+    /// <summary>The puzzle was solved in a mode: it is marked in the save, and when it was the last one missing, the achievement is given.</summary>
+    private void MarkDone(DoneMode mode, PoolEntry? entry)
+    {
+        if (entry is null || !Context.IsWorldReady)
+            return;
+
+        PuzzleDoneStore done = PuzzleDoneStore.Load(Game1.player);
+        if (done.Mark(mode, entry.Source))
+            this.AfterDone(done);
+    }
+
+    /// <summary>Gives the achievement for every puzzle when all the puzzles of the pool were solved, in any of the modes.</summary>
+    private void AfterDone(PuzzleDoneStore done)
+    {
+        PuzzlePool? puzzles = this.GetPool();
+        if (puzzles is null || NonogramAchievement.Has(Game1.player))
+            return;
+
+        if (done.CountDone(puzzles.All) >= puzzles.Count)
+            NonogramAchievement.Give(Game1.player, message => this.Monitor.Log(message, LogLevel.Info));
+    }
+
+    /// <summary>The list of Free Mode, or null if the puzzles can't be read.</summary>
+    private IMinigame? CreateFreeList()
+    {
+        PuzzlePool? puzzles = this.GetPool();
+        if (puzzles is null)
+            return null;
+
+        ITranslationHelper text = this.Helper.Translation;
+        var freeTexts = new FreeTexts(
+            text.Get("free.title").ToString(),
+            text.Get("free.done").ToString(),
+            text.Get("free.progress").ToString(),
+            text.Get("free.endless").ToString(),
+            text.Get("free.free").ToString(),
+            text.Get("game.level").ToString());
+
+        return new FreeListMinigame(puzzles, PuzzleDoneStore.Load(Game1.player), freeTexts, this.CreateTexts(), message => this.Monitor.Log(message, LogLevel.Info), this.AfterDone);
+    }
+
+    private void OnDoneCommand(string command, string[] args)
+    {
+        if (!Context.IsWorldReady)
+        {
+            this.Monitor.Log("Load a save first.", LogLevel.Warn);
+            return;
+        }
+
+        PuzzlePool? puzzles = this.GetPool();
+        if (puzzles is null)
+            return;
+
+        PuzzleDoneStore done = PuzzleDoneStore.Load(Game1.player);
+        string option = args.Length > 0 ? args[0] : string.Empty;
+        if (option.Equals("reset", StringComparison.OrdinalIgnoreCase))
+        {
+            done.Clear();
+            NonogramAchievement.Take(Game1.player);
+            this.Monitor.Log("All the marks were erased and the achievement was taken away.", LogLevel.Info);
+        }
+        else if (option.Equals("almost", StringComparison.OrdinalIgnoreCase))
+        {
+            PoolEntry? left = FreeListState.LastPuzzle(FreeListState.BuildRows(puzzles.All));
+            var others = new List<string>();
+            foreach (PoolEntry entry in puzzles.All)
+            {
+                if (entry != left)
+                    others.Add(entry.Source);
+            }
+
+            done.MarkMany(DoneMode.Free, others);
+            this.Monitor.Log($"Every puzzle but one is marked as solved in Free Mode. The one left is the last of the list: {left?.Name} (level {left?.Level}).", LogLevel.Info);
+        }
+
+        PuzzleDoneStore now = PuzzleDoneStore.Load(Game1.player);
+        int progress = 0;
+        int endless = 0;
+        int free = 0;
+        foreach (PoolEntry entry in puzzles.All)
+        {
+            if (now.IsDone(DoneMode.Progress, entry.Source))
+                progress++;
+            if (now.IsDone(DoneMode.Endless, entry.Source))
+                endless++;
+            if (now.IsDone(DoneMode.Free, entry.Source))
+                free++;
+        }
+
+        this.Monitor.Log($"Solved in Progress Mode: {progress}, in Endless Mode: {endless}, in Free Mode: {free}; in any mode: {now.CountDone(puzzles.All)} of {puzzles.Count}. Achievement: {NonogramAchievement.Has(Game1.player)}.", LogLevel.Info);
+    }
+
     private void OnEndlessCommand(string command, string[] args)
     {
         if (!Context.IsWorldReady)
@@ -467,7 +579,6 @@ internal sealed class ModEntry : Mod
             return;
 
         this.Monitor.Log($"The pool has {puzzles.Count} puzzles:", LogLevel.Info);
-        this.Monitor.Log($"  only Free Play: {puzzles.CountForLevel(0)}", LogLevel.Info);
         for (int level = 1; level <= PuzzlePool.Levels; level++)
             this.Monitor.Log($"  level {level}: {puzzles.CountForLevel(level)}", LogLevel.Info);
 
@@ -539,6 +650,7 @@ internal sealed class ModEntry : Mod
         bool fromRun = false;
         bool skip = false;
         bool endless = false;
+        bool list = false;
         int level = 0;
         int second = 0;
         bool hasNumber = false;
@@ -550,6 +662,8 @@ internal sealed class ModEntry : Mod
                 mode = FreePlayTestMode;
             else if (arg.Equals("endless", StringComparison.OrdinalIgnoreCase))
                 endless = true;
+            else if (arg.Equals("list", StringComparison.OrdinalIgnoreCase))
+                list = true;
             else if (arg.Equals("demo", StringComparison.OrdinalIgnoreCase))
                 demo = true;
             else if (arg.Equals("pool", StringComparison.OrdinalIgnoreCase))
@@ -570,6 +684,17 @@ internal sealed class ModEntry : Mod
             }
             else
                 puzzleName = arg;
+        }
+
+        if (list && mode == FreePlayTestMode)
+        {
+            IMinigame? freeList = this.CreateFreeList();
+            if (freeList is null)
+                this.Monitor.Log("The list of Free Mode couldn't open (see the lines above).", LogLevel.Warn);
+            else
+                Game1.currentMinigame = freeList;
+
+            return;
         }
 
         if (endless)

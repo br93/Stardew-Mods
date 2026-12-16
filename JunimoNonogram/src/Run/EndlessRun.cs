@@ -39,6 +39,9 @@ internal sealed class EndlessRun
         this.Best = Math.Max(best, this.Score);
     }
 
+    /// <summary>The current puzzle: the last one which was built (null before the first one is loaded).</summary>
+    public PoolEntry? Current { get; private set; }
+
     /// <summary>The number of the current puzzle in the run, from 1 (0 before the first one is loaded).</summary>
     public int Number { get; private set; }
 
@@ -89,7 +92,10 @@ internal sealed class EndlessRun
 
             PuzzleImage? image = this.pool.Build(entry, this.log);
             if (image is not null)
+            {
+                this.Current = entry;
                 return image;
+            }
         }
 
         return null;

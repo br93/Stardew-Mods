@@ -125,6 +125,7 @@ internal static class LogicSelfTest
         RunProgressRunChecks(results);
 
         RunEndlessChecks(results);
+        RunFreeModeChecks(results);
 
         // 10. how a sprite becomes cells
         RunSpriteCutChecks(results);
@@ -184,6 +185,88 @@ internal static class LogicSelfTest
         return list;
     }
 
+    private static void RunFreeModeChecks(Results results)
+    {
+        // levels 1 to 3 with three puzzles each, in no order, plus a puzzle of level 0 and one of level 7 which the list leaves out
+        var entries = new List<PoolEntry>();
+        string[] names = { "banana", "Apple", "cherry" };
+        for (int level = 3; level >= 1; level--)
+        {
+            for (int i = 0; i < names.Length; i++)
+                entries.Add(new PoolEntry { Source = $"f{level}_{i}", Name = names[i], Level = level });
+        }
+
+        entries.Add(new PoolEntry { Source = "f_zero", Name = "Zero", Level = 0 });
+        entries.Add(new PoolEntry { Source = "f_seven", Name = "Seven", Level = 7 });
+
+        FreeRow[] rows = FreeListState.BuildRows(entries);
+        results.Expect("Free Mode: the list has the title of each level and its puzzles by name, ignoring the case, and leaves out other levels",
+            rows.Length == 12 && rows[0].IsHeader && rows[0].Level == 1 && rows[1].Entry!.Name == "Apple" && rows[2].Entry!.Name == "banana"
+            && rows[3].Entry!.Name == "cherry" && rows[4].IsHeader && rows[4].Level == 2 && rows[8].IsHeader && rows[8].Level == 3
+            && FreeListState.LastPuzzle(rows)!.Source == "f3_2");
+
+        var state = new FreeListState(rows);
+        state.SetVisible(4);
+        bool startsOnPuzzle = state.Selected == 1 && state.Top == 0;
+        state.Move(1);
+        state.Move(1);
+        bool skipsTitle = state.Selected == 3;
+        state.Move(1);
+        results.Expect("Free Mode: up and down skip the titles of the levels, and the chosen line starts on the first puzzle",
+            startsOnPuzzle && skipsTitle && state.Selected == 5 && !new FreeListState(rows).Move(-1));
+
+        state.End();
+        int endSelected = state.Selected;
+        int endTop = state.Top;
+        state.Home();
+        results.Expect("Free Mode: End goes to the last puzzle with it in view, and Home goes back to the first",
+            endSelected == rows.Length - 1 && endTop == rows.Length - 4 && state.Selected == 1 && state.Top == 0);
+
+        state.Page(1);
+        results.Expect("Free Mode: a page down moves by the lines shown and never rests on a title", state.Selected == 5 && !rows[state.Selected].IsHeader && state.Selected >= state.Top && state.Selected < state.Top + 4);
+
+        state.Scroll(5);
+        bool inside = state.Selected >= state.Top && state.Selected < state.Top + state.Visible && !rows[state.Selected].IsHeader;
+        state.SetTopFromFraction(1f);
+        bool atEnd = state.Top == state.MaxTop;
+        state.SetTopFromFraction(0f);
+        results.Expect("Free Mode: scrolling keeps the chosen line in view, and the scroll bar goes from the start to the end",
+            inside && atEnd && state.Top == 0 && state.Selected >= state.Top && state.Selected < state.Top + state.Visible);
+
+        results.Expect("Free Mode: pointing at a title or at an empty place chooses nothing, and pointing at a puzzle chooses it",
+            !state.SelectShown(0) && state.SelectShown(2) && state.Selected == state.Top + 2 && !state.SelectShown(4) && !state.SelectShown(-1));
+
+        var store = new PuzzleDoneStore(null);
+        bool first = store.Mark(DoneMode.Free, "f1_0");
+        bool again = store.Mark(DoneMode.Free, "f1_0");
+        store.Mark(DoneMode.Progress, "f1_1");
+        results.Expect("Free Mode: a puzzle is marked once for each mode, and the marks are not mixed between modes",
+            first && !again && store.IsDone(DoneMode.Free, "f1_0") && !store.IsDone(DoneMode.Endless, "f1_0")
+            && store.IsDone(DoneMode.Progress, "f1_1") && !store.IsDone(DoneMode.Free, "f1_1"));
+
+        var back = new HashSet<string>();
+        PuzzleDoneStore.Parse(PuzzleDoneStore.Serialize(new[] { "(O)114", "(T)Lantern", "f1_0" }), back);
+        var other = new HashSet<string>();
+        PuzzleDoneStore.Parse("9\tf1_0", other);
+        var empty = new HashSet<string>();
+        PuzzleDoneStore.Parse(PuzzleDoneStore.Serialize(Array.Empty<string>()), empty);
+        results.Expect("Free Mode: the saved list of a mode is read back as it was, and a list of another version or an empty one gives nothing",
+            back.Count == 3 && back.Contains("(T)Lantern") && other.Count == 0 && empty.Count == 0);
+
+        var pool = new List<PoolEntry>(entries.GetRange(0, 9));
+        var all = new PuzzleDoneStore(null);
+        for (int i = 0; i < pool.Count; i++)
+            all.Mark((DoneMode)(i % 3), pool[i].Source);
+
+        int partial = all.CountDone(pool);
+        var missing = new PuzzleDoneStore(null);
+        for (int i = 0; i < pool.Count - 1; i++)
+            missing.Mark(DoneMode.Free, pool[i].Source);
+
+        results.Expect("Free Mode: the puzzles solved in any mode are counted together, and the achievement needs all of them",
+            partial == 9 && all.CountDone(pool) >= pool.Count && missing.CountDone(pool) == 8 && missing.CountDone(pool) < pool.Count);
+    }
+
     private static void RunEndlessChecks(Results results)
     {
         results.Expect("Endless: 5 points for each cell, double on the puzzles 10, 20 and 30 (a 10 x 10 puzzle gives 500, or 1,000 as the 10th)",
@@ -196,7 +279,8 @@ internal static class LogicSelfTest
         results.Expect("Endless: the track changes every 5 puzzles, in the order of the kart, and starts again after the 8th",
             MinigameMusic.CueForEndless(1, 0) == "EarthMine" && MinigameMusic.CueForEndless(5, 0) == "EarthMine"
             && MinigameMusic.CueForEndless(6, 0) == "FrostMine" && MinigameMusic.CueForEndless(11, 0) == "junimoKart_whaleMusic"
-            && MinigameMusic.CueForEndless(36, 0) == "tribal" && MinigameMusic.CueForEndless(40, 0) == "nightTime"
+            && MinigameMusic.CueForEndless(31, 0) == "tribal" && MinigameMusic.CueForEndless(35, 0) == "tribal"
+            && MinigameMusic.CueForEndless(36, 0) == "nightTime" && MinigameMusic.CueForEndless(40, 0) == "nightTime"
             && MinigameMusic.CueForEndless(41, 0) == "EarthMine");
         results.Expect("Endless: from 40,000 points the bonus track plays, and from 45,000 the second one",
             MinigameMusic.CueForEndless(3, 39999) == "EarthMine" && MinigameMusic.CueForEndless(3, 40000) == "tribal"
@@ -220,7 +304,7 @@ internal static class LogicSelfTest
         }
 
         results.Expect("Endless: the draw gives each puzzle once before any repeats", !repeated && seen.Count == total);
-        results.Expect("Endless: the puzzles which are only for Free Play are never drawn", !freeOnly && !seen.Contains("free_only"));
+        results.Expect("Endless: puzzles of level 0, if a list has any, are never drawn", !freeOnly && !seen.Contains("free_only"));
         PoolEntry? again = run.PickNext();
         results.Expect("Endless: when all were drawn a new round starts", again is not null && seen.Contains(again.Source));
 

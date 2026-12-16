@@ -38,6 +38,7 @@ internal sealed partial class NonogramMinigame
             this.reveal = 0f;
             this.ShowMessage(this.SolvedMessage(), true);
             this.log("[test] Finish pressed: the puzzle is Correct.");
+            this.onPuzzleSolved?.Invoke();
 
             // the run is told at once, so leaving early loses nothing: a puzzle is saved as solved, and the last one gives the rewards
             if (this.run is not null)
