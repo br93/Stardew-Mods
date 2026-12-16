@@ -32,6 +32,9 @@
   "free.progress": "P",
   "free.endless": "E",
   "free.free": "F",
+  "free.tab.all": "All",
+  "free.tab.todo": "To do",
+  "free.alldone": "Everything is done!",
   "achievement.everypuzzle.name": "Nonogram Master",
   "achievement.everypuzzle.description": "Solve every puzzle of Junimo Nonogram."
 }

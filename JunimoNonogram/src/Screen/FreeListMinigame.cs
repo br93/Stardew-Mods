@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -34,6 +35,7 @@ internal sealed class FreeListMinigame : IMinigame
     private const int ScrollGap = 10;
     private const int TextGap = 16;
     private const int WheelLines = 3;
+    private const int TabPadding = 12;
 
     // holding up or down repeats the step: first after a pause, then at a steady pace
     private const double RepeatFirstMs = 300;
@@ -45,7 +47,9 @@ internal sealed class FreeListMinigame : IMinigame
     private readonly GameTexts gameTexts;
     private readonly Action<string> log;
     private readonly Action<PuzzleDoneStore> onDone;
-    private readonly FreeListState state;
+    private readonly FreeListState allState;
+    private readonly string[] allNames;
+    private readonly string?[] allSizes;
     private readonly NonogramInput input = new();
     private readonly MinigameMusic music = new();
     private readonly Texture2D pixel;
@@ -53,11 +57,20 @@ internal sealed class FreeListMinigame : IMinigame
     private readonly Rectangle iconSource;
 
     private readonly string[] levelTitles = new string[PuzzlePool.Levels + 1];
-    private readonly string[] shownNames;
-    private readonly string?[] sizeTexts;
+
+    // the tab on show: the lines, and the names and sizes made for them (the tab "To do" gets new ones each time it is made)
+    private FreeListState state;
+    private string[] shownNames;
+    private string?[] sizeTexts;
+    private bool todoTab;
+    private PoolEntry? openedEntry;
+    private int openedOffset;
     private string doneText = string.Empty;
     private Vector2 titleSize;
     private Vector2 doneSize;
+    private Vector2 tabAllSize;
+    private Vector2 tabTodoSize;
+    private Vector2 allDoneSize;
     private string sizeSample = string.Empty;
 
     // the places, worked out when the screen opens and when the window changes size
@@ -66,6 +79,11 @@ internal sealed class FreeListMinigame : IMinigame
     private int nameX;
     private int nameMax;
     private int levelX;
+    private int levelXTodo;
+    private int nameMaxTodo;
+    private int visibleRows;
+    private Rectangle tabAllRect;
+    private Rectangle tabTodoRect;
     private int[] columnX = new int[3];
     private int listTop;
     private int columnTitleY;
@@ -91,9 +109,12 @@ internal sealed class FreeListMinigame : IMinigame
         this.gameTexts = gameTexts;
         this.log = log;
         this.onDone = onDone;
-        this.state = new FreeListState(FreeListState.BuildRows(pool.All));
-        this.shownNames = new string[this.state.Rows.Length];
-        this.sizeTexts = new string?[this.state.Rows.Length];
+        this.allState = new FreeListState(FreeListState.BuildRows(pool.All));
+        this.allNames = new string[this.allState.Rows.Length];
+        this.allSizes = new string?[this.allState.Rows.Length];
+        this.state = this.allState;
+        this.shownNames = this.allNames;
+        this.sizeTexts = this.allSizes;
 
         for (int level = 1; level <= PuzzlePool.Levels; level++)
             this.levelTitles[level] = string.Format(texts.Level, level);
@@ -107,6 +128,9 @@ internal sealed class FreeListMinigame : IMinigame
         this.iconSource = stardrop.GetSourceRect();
 
         this.titleSize = Game1.dialogueFont.MeasureString(texts.Title);
+        this.tabAllSize = Game1.smallFont.MeasureString(texts.TabAll);
+        this.tabTodoSize = Game1.smallFont.MeasureString(texts.TabTodo);
+        this.allDoneSize = Game1.smallFont.MeasureString(texts.AllDone);
 
         // the size column is as wide as the biggest grid of the pool
         int widest = 0;
@@ -150,14 +174,67 @@ internal sealed class FreeListMinigame : IMinigame
         this.levelX = this.columnX[0] - TextGap - levelWidth;
         this.nameX = this.left + 14;
         this.nameMax = Math.Max(40, this.levelX - TextGap - this.nameX);
+
+        // the tab "To do" has no columns of modes, so its sizes go to the right edge and its names get the room
+        this.levelXTodo = this.left + this.listWidth - 14 - levelWidth;
+        this.nameMaxTodo = Math.Max(40, this.levelXTodo - TextGap - this.nameX);
+        Array.Clear(this.allNames, 0, this.allNames.Length);
         Array.Clear(this.shownNames, 0, this.shownNames.Length);
 
         this.doneY = Margin + (int)this.titleSize.Y;
         this.columnTitleY = this.doneY + Game1.smallFont.LineSpacing + 8;
         this.listTop = this.columnTitleY + Game1.smallFont.LineSpacing + 8;
         int listBottom = screen.Height - Margin;
-        this.state.SetVisible((listBottom - this.listTop) / RowHeight);
+        this.visibleRows = (listBottom - this.listTop) / RowHeight;
+        this.allState.SetVisible(this.visibleRows);
+        if (!ReferenceEquals(this.state, this.allState))
+            this.state.SetVisible(this.visibleRows);
+
         this.track = new Rectangle(this.left + contentWidth - ScrollWidth, this.listTop, ScrollWidth, this.state.Visible * RowHeight);
+
+        // the tabs are on the left of the line of the column titles
+        int tabHeight = Game1.smallFont.LineSpacing + 8;
+        this.tabAllRect = new Rectangle(this.left, this.columnTitleY - 4, (int)this.tabAllSize.X + 2 * TabPadding, tabHeight);
+        this.tabTodoRect = new Rectangle(this.tabAllRect.Right + 8, this.columnTitleY - 4, (int)this.tabTodoSize.X + 2 * TabPadding, tabHeight);
+    }
+
+    /// <summary>Shows the tab "All" again (the list as it was left) or the tab "To do" (made now from what is not solved in any mode).</summary>
+    private void ShowTab(bool todo, PoolEntry? near, int screenOffset)
+    {
+        if (todo)
+        {
+            if (this.todoTab && near is null)
+                return;
+
+            var pending = new List<PoolEntry>(this.pool.Count);
+            foreach (PoolEntry entry in this.pool.All)
+            {
+                if (!this.done.IsDoneAny(entry.Source))
+                    pending.Add(entry);
+            }
+
+            var made = new FreeListState(FreeListState.BuildRows(pending));
+            made.SetVisible(this.visibleRows);
+            if (near is not null)
+                made.Restore(near, screenOffset);
+
+            this.state = made;
+            this.shownNames = new string[made.Rows.Length];
+            this.sizeTexts = new string?[made.Rows.Length];
+        }
+        else
+        {
+            if (!this.todoTab)
+                return;
+
+            this.state = this.allState;
+            this.shownNames = this.allNames;
+            this.sizeTexts = this.allSizes;
+        }
+
+        this.todoTab = todo;
+        this.dragging = false;
+        this.repeatDirection = 0;
     }
 
     public void changeScreenSize()
@@ -192,6 +269,11 @@ internal sealed class FreeListMinigame : IMinigame
             this.lastMouseX = int.MinValue;
             this.repeatDirection = 0;
             this.dragging = false;
+
+            // in "To do" a puzzle just solved leaves the list, and the chosen line goes to the next one at the same place of the screen
+            if (this.todoTab)
+                this.ShowTab(true, this.openedEntry, this.openedOffset);
+
             return false;
         }
 
@@ -213,6 +295,11 @@ internal sealed class FreeListMinigame : IMinigame
 
     private void ReadKeys(InputSample now, InputSample before, double elapsedMs)
     {
+        if (now.Left && !before.Left)
+            this.ShowTab(false, null, 0);
+        else if (now.Right && !before.Right)
+            this.ShowTab(true, null, 0);
+
         int direction = now.Up && !now.Down ? -1 : now.Down && !now.Up ? 1 : 0;
         if (direction == 0)
         {
@@ -261,7 +348,15 @@ internal sealed class FreeListMinigame : IMinigame
         Rectangle thumb = this.ThumbRect();
         if (now.MouseLeft && !before.MouseLeft)
         {
-            if (thumb.Contains(mouseX, mouseY) && this.state.Rows.Length > this.state.Visible)
+            if (this.tabAllRect.Contains(mouseX, mouseY))
+            {
+                this.ShowTab(false, null, 0);
+            }
+            else if (this.tabTodoRect.Contains(mouseX, mouseY))
+            {
+                this.ShowTab(true, null, 0);
+            }
+            else if (thumb.Contains(mouseX, mouseY) && this.state.Rows.Length > this.state.Visible)
             {
                 this.dragging = true;
                 this.dragOffset = mouseY - thumb.Y;
@@ -305,6 +400,9 @@ internal sealed class FreeListMinigame : IMinigame
     /// <summary>Opens the chosen puzzle. If its sprite can't be built, the reason goes to the log and the list stays.</summary>
     private void OpenSelected()
     {
+        if (this.state.Rows.Length == 0)
+            return;
+
         PoolEntry? entry = this.state.Rows[this.state.Selected].Entry;
         if (entry is null)
             return;
@@ -318,6 +416,8 @@ internal sealed class FreeListMinigame : IMinigame
 
         this.log($"[test] Free Mode: {entry.Name} ({entry.Source}) opened.");
         this.dragging = false;
+        this.openedEntry = entry;
+        this.openedOffset = this.state.Selected - this.state.Top;
         this.child = new NonogramMinigame(this.texts.Title, this.gameTexts, image.Puzzle, image.Name, this.log, image.Colors, onPuzzleSolved: () => this.OnSolved(entry));
     }
 
@@ -346,9 +446,17 @@ internal sealed class FreeListMinigame : IMinigame
         b.DrawString(Game1.dialogueFont, this.texts.Title, new Vector2((screen.Width - this.titleSize.X) / 2f, Margin), HeaderColor);
         b.DrawString(Game1.smallFont, this.doneText, new Vector2((screen.Width - this.doneSize.X) / 2f, this.doneY), TextColor);
 
-        this.DrawColumnTitle(b, this.texts.Progress, this.columnX[0]);
-        this.DrawColumnTitle(b, this.texts.Endless, this.columnX[1]);
-        this.DrawColumnTitle(b, this.texts.Free, this.columnX[2]);
+        this.DrawTab(b, this.tabAllRect, this.texts.TabAll, !this.todoTab);
+        this.DrawTab(b, this.tabTodoRect, this.texts.TabTodo, this.todoTab);
+        if (!this.todoTab)
+        {
+            this.DrawColumnTitle(b, this.texts.Progress, this.columnX[0]);
+            this.DrawColumnTitle(b, this.texts.Endless, this.columnX[1]);
+            this.DrawColumnTitle(b, this.texts.Free, this.columnX[2]);
+        }
+
+        if (this.todoTab && this.state.Rows.Length == 0)
+            b.DrawString(Game1.smallFont, this.texts.AllDone, new Vector2((screen.Width - this.allDoneSize.X) / 2f, this.listTop + 2 * RowHeight), TextColor);
 
         int last = Math.Min(this.state.Rows.Length, this.state.Top + this.state.Visible);
         for (int index = this.state.Top; index < last; index++)
@@ -356,6 +464,17 @@ internal sealed class FreeListMinigame : IMinigame
 
         this.DrawScrollBar(b);
         b.End();
+    }
+
+    private void DrawTab(SpriteBatch b, Rectangle rect, string text, bool selected)
+    {
+        if (selected)
+        {
+            b.Draw(this.pixel, rect, FocusColor);
+            b.Draw(this.pixel, new Rectangle(rect.X + 2, rect.Y + 2, rect.Width - 4, rect.Height - 4), SelectedColor);
+        }
+
+        b.DrawString(Game1.smallFont, text, new Vector2(rect.X + TabPadding, rect.Y + 4), selected ? TextColor : DimColor);
     }
 
     private void DrawColumnTitle(SpriteBatch b, string text, int columnX)
@@ -383,7 +502,9 @@ internal sealed class FreeListMinigame : IMinigame
 
         PoolEntry entry = row.Entry!;
         b.DrawString(Game1.smallFont, this.NameOf(index, entry), new Vector2(this.nameX, textY), TextColor);
-        b.DrawString(Game1.smallFont, this.SizeOf(index, entry), new Vector2(this.levelX, textY), DimColor);
+        b.DrawString(Game1.smallFont, this.SizeOf(index, entry), new Vector2(this.todoTab ? this.levelXTodo : this.levelX, textY), DimColor);
+        if (this.todoTab)
+            return;
 
         for (int mode = 0; mode < 3; mode++)
         {
@@ -400,7 +521,7 @@ internal sealed class FreeListMinigame : IMinigame
             return shown;
 
         string name = entry.Name;
-        while (name.Length > 1 && Game1.smallFont.MeasureString(name).X > this.nameMax)
+        while (name.Length > 1 && Game1.smallFont.MeasureString(name).X > (this.todoTab ? this.nameMaxTodo : this.nameMax))
             name = name.Substring(0, name.Length - 1);
 
         this.shownNames[index] = name;

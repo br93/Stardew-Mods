@@ -72,7 +72,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add(
             "nonogram_done",
-            "Shows how many puzzles were solved in each mode in this save. 'nonogram_done almost' marks every puzzle but the last of the list of Free Mode as solved in Free Mode, to test the achievement; 'nonogram_done reset' erases all the marks and takes the achievement away. It's the mod's own test command.",
+            "Shows how many puzzles were solved in each mode in this save. 'nonogram_done almost' marks every puzzle but the first of the list of Free Mode (a level 1 puzzle) as solved in Free Mode, to test the achievement; 'nonogram_done reset' erases all the marks and takes the achievement away. It's the mod's own test command.",
             this.OnDoneCommand
         );
 
@@ -499,7 +499,10 @@ internal sealed class ModEntry : Mod
             text.Get("free.progress").ToString(),
             text.Get("free.endless").ToString(),
             text.Get("free.free").ToString(),
-            text.Get("game.level").ToString());
+            text.Get("game.level").ToString(),
+            text.Get("free.tab.all").ToString(),
+            text.Get("free.tab.todo").ToString(),
+            text.Get("free.alldone").ToString());
 
         return new FreeListMinigame(puzzles, PuzzleDoneStore.Load(Game1.player), freeTexts, this.CreateTexts(), message => this.Monitor.Log(message, LogLevel.Info), this.AfterDone);
     }
@@ -526,7 +529,7 @@ internal sealed class ModEntry : Mod
         }
         else if (option.Equals("almost", StringComparison.OrdinalIgnoreCase))
         {
-            PoolEntry? left = FreeListState.LastPuzzle(FreeListState.BuildRows(puzzles.All));
+            PoolEntry? left = FreeListState.FirstPuzzle(FreeListState.BuildRows(puzzles.All));
             var others = new List<string>();
             foreach (PoolEntry entry in puzzles.All)
             {
@@ -535,7 +538,7 @@ internal sealed class ModEntry : Mod
             }
 
             done.MarkMany(DoneMode.Free, others);
-            this.Monitor.Log($"Every puzzle but one is marked as solved in Free Mode. The one left is the last of the list: {left?.Name} (level {left?.Level}).", LogLevel.Info);
+            this.Monitor.Log($"Every puzzle but one is marked as solved in Free Mode. The one left is the first of the list: {left?.Name} (level {left?.Level}).", LogLevel.Info);
         }
 
         PuzzleDoneStore now = PuzzleDoneStore.Load(Game1.player);

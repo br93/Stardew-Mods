@@ -63,10 +63,10 @@ internal sealed class FreeListState
         return byName != 0 ? byName : string.CompareOrdinal(a.Source, b.Source);
     }
 
-    /// <summary>The puzzle which is last in the list (the one the test command leaves unmarked), or null if the list has none.</summary>
-    public static PoolEntry? LastPuzzle(FreeRow[] rows)
+    /// <summary>The puzzle which is first in the list (a level 1 puzzle, the one the test command leaves unmarked), or null if the list has none.</summary>
+    public static PoolEntry? FirstPuzzle(FreeRow[] rows)
     {
-        for (int i = rows.Length - 1; i >= 0; i--)
+        for (int i = 0; i < rows.Length; i++)
         {
             if (!rows[i].IsHeader)
                 return rows[i].Entry;
@@ -79,6 +79,37 @@ internal sealed class FreeListState
     public void SetVisible(int count)
     {
         this.Visible = Math.Max(1, count);
+        this.EnsureVisible();
+    }
+
+    /// <summary>True if the list has at least one puzzle (the tab "To do" has none when everything was solved).</summary>
+    public bool HasPuzzles => this.Snap(0, 1) >= 0;
+
+    /// <summary>
+    /// Puts the chosen line on the first puzzle which is not before this one (by level, then by name): the puzzle itself if it is still in the list, or
+    /// the next one if it left (it was solved), or the last puzzle if none comes after. The chosen line is kept at the same place of the screen.
+    /// </summary>
+    public void Restore(PoolEntry near, int screenOffset)
+    {
+        if (this.Rows.Length == 0)
+            return;
+
+        int index = -1;
+        for (int i = 0; i < this.Rows.Length; i++)
+        {
+            FreeRow row = this.Rows[i];
+            if (row.IsHeader)
+                continue;
+
+            if (row.Level > near.Level || (row.Level == near.Level && CompareByName(row.Entry!, near) >= 0))
+            {
+                index = i;
+                break;
+            }
+        }
+
+        this.Selected = index >= 0 ? index : this.Snap(this.Rows.Length - 1, -1);
+        this.Top = this.ClampTop(this.Selected - Math.Max(0, Math.Min(this.Visible - 1, screenOffset)));
         this.EnsureVisible();
     }
 
@@ -100,6 +131,9 @@ internal sealed class FreeListState
     /// <summary>A page up (-1) or down (1).</summary>
     public void Page(int direction)
     {
+        if (this.Rows.Length == 0)
+            return;
+
         int target = Math.Max(0, Math.Min(this.Rows.Length - 1, this.Selected + direction * this.Visible));
         this.Selected = this.Snap(target, direction);
         this.EnsureVisible();
@@ -107,12 +141,18 @@ internal sealed class FreeListState
 
     public void Home()
     {
+        if (this.Rows.Length == 0)
+            return;
+
         this.Selected = this.Snap(0, 1);
         this.EnsureVisible();
     }
 
     public void End()
     {
+        if (this.Rows.Length == 0)
+            return;
+
         this.Selected = this.Snap(this.Rows.Length - 1, -1);
         this.EnsureVisible();
     }

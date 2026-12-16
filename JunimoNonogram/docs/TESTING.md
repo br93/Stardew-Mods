@@ -632,14 +632,14 @@ Result: all tests passed (1 to 14).
 What it does: Free Mode is a list of all the 832 puzzles. For each level from 1 to 6 there is a title ("Level 1"...) and under it the puzzles by name. Each line has the name, the size of the grid (width x height) and
 three columns P, E and F (Progress, Endless, Free): a Stardrop shows in the column of each mode where that puzzle was solved. The top has "Free Mode" and "Done: N / 832"
 (the puzzles solved in any mode). A puzzle chosen opens; Continue or Leave comes back to the list. The list has no score and nothing of a puzzle left halfway is kept. The
-achievement "Nonogram Master" is given when all 832 puzzles were solved, in any mode. (The third option of the machine, "Free Mode", comes in 6c-4. Until then the list opens by the command.)
+achievement "Nonogram Master" is given when all 832 puzzles were solved, in any mode. The list has two tabs, "All" (the whole list) and "To do" (only the puzzles not solved in any mode, with no columns P E F), chosen with Left and Right, or a click. (The third option of the machine, "Free Mode", comes in 6c-4. Until then the list opens by the command.)
 Preparation: build the mod, start a save and close every menu. Back up the save: tests 15 to 19 change the marks and the achievement. The commands are typed in the SMAPI console.
 
 | # | Do this | Expected |
 |---|---------|----------|
-| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 95 passed, 0 failed |
+| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 98 passed, 0 failed |
 | 2 | Run `nonogram_done reset` | "All the marks were erased and the achievement was taken away." and "... in any mode: 0 of 832. Achievement: False." |
-| 3 | Run `nonogram_open free list` | A dark screen: "Free Mode" at the top, "Done: 0 / 832" under it, the letters P, E and F over three columns, and the list below. The first line is "Level 1" (gold, with a line under it), then the puzzles of level 1 by name (Abigail's Bow, Art Photo 2...), each with the size of its grid in dim letters (like "10 x 8", width x height) and no Stardrop. The first puzzle has a gold border. A scroll bar is on the right. No music |
+| 3 | Run `nonogram_open free list` | A dark screen: "Free Mode" at the top, "Done: 0 / 832" under it, the letters P, E and F over three columns, two tabs on the left of that line ("All", chosen, with a gold border, and "To do" in dim letters), and the list below. The first line is "Level 1" (gold, with a line under it), then the puzzles of level 1 by name (Abigail's Bow, Art Photo 2...), each with the size of its grid in dim letters (like "10 x 8", width x height) and no Stardrop. The first puzzle has a gold border. A scroll bar is on the right. No music |
 | 4 | Press the down and up arrows (or W and S) once each; then hold down for 3 seconds | The border moves one puzzle at a time, and it jumps over the title "Level 2" when it passes the end of level 1. Held, it moves after a short pause and then at a steady pace. The list moves when the border reaches the edge, and the title of a level comes into view with its first puzzle |
 | 5 | Press Page Down, Page Up, End and Home (the gamepad: LB, RB, LT and RT) | A page moves the border by as many lines as the screen shows. End goes to the last puzzle of the list (level 6, the last name) and shows the end of the list. Home goes back to the first. The scroll bar's thumb follows |
 | 6 | Turn the mouse wheel up and down over the list | The list scrolls three lines for each notch, and the border stays inside the lines shown |
@@ -651,13 +651,20 @@ Preparation: build the mod, start a save and close every menu. Back up the save:
 | 12 | Press Esc in the list | The list closes at once, with no question |
 | 13 | Run `nonogram_open endless`, click Start, solve one puzzle (note its name from the line "Solved! - name"), Esc, Leave. Run `nonogram_open free list` and look for that name | The puzzle has a Stardrop in the column E. The top counts it in "Done: N / 832". (Repeat in Progress Mode with `nonogram_open progress run`: the first puzzle gets the Stardrop in column P) |
 | 14 | A puzzle with a long name | The name is cut so that it doesn't touch the size column. Open two puzzles and check that the size on the list is the size of the grid of the puzzle (count the columns and rows) |
-| 15 | Run `nonogram_done almost` | The log says the one left is the last of the list. `nonogram_open free list`: "Done: 831 / 832" and every puzzle but the last has a Stardrop in the column F. The log of the command: "Solved in Free Mode: 831" |
-| 16 | In the list press End. Open the last puzzle, solve it and press Finish | The achievement window of the game shows "Nonogram Master". The log says "[test] The achievement for every puzzle was given." The top: "Done: 832 / 832" |
+| 15 | Run `nonogram_done almost` | The log says the one left is the first of the list (level 1). `nonogram_open free list`: "Done: 831 / 832" and every puzzle but the first has a Stardrop in the column F. The log of the command: "Solved in Free Mode: 831" |
+| 16 | In the list the first puzzle is already chosen (the only one without a Stardrop). Open it, solve it and press Finish | The achievement window of the game shows "Nonogram Master". The log says "[test] The achievement for every puzzle was given." The top: "Done: 832 / 832" |
 | 17 | Open the Collections tab of the menu, and look at the achievements (the Achievements tab) | "Nonogram Master" is there with the description "Solve every puzzle of Junimo Nonogram." (and before test 16 it showed with the pale star) |
-| 18 | Solve the last puzzle again, and run `nonogram_done` | The achievement does not show again. "Achievement: True" |
+| 18 | Solve the same puzzle again, and run `nonogram_done` | The achievement does not show again. "Achievement: True" |
 | 19 | Run `nonogram_done reset`, then `nonogram_open free list` | "Done: 0 / 832" and no Stardrop. `nonogram_done` says "Achievement: False" |
 | 20 | Resize the window while the list is open (or switch to the window mode and back) | The list is placed again and no line is lost; the chosen line stays in view |
 | 21 | With the gamepad: D-pad, LB/RB, LT/RT, A/X/Y and B in the list and in the puzzle | They work as in the table of controls (MOD_DETAILS, section 6) |
+| 22 | Run `nonogram_done reset`, then `nonogram_open free list`. Press the right arrow (the gamepad: D-pad right) | The tab "To do" gets the gold border, the letters P E F go away, and the list shows all 832 puzzles with "Level 1".. titles; the name has more room and the sizes are at the right edge. The top says "Done: 0 / 832" in both tabs. Press the left arrow: back to "All" with P E F |
+| 23 | Click on "To do" and then on "All" with the mouse | Each click changes the tab. Going back to "All" shows the list where you left it (same line, same place) |
+| 24 | In "All" solve a puzzle (open it, Finish, Continue), then press the right arrow | The puzzle you solved is not in "To do" and its level title is still there (the other puzzles of the level remain). "Done: 1 / 832" |
+| 25 | In "To do" choose a puzzle in the middle of the screen, open it, solve it and press Continue | The list comes back without that puzzle, and the chosen line is the next puzzle, at the same height of the screen. If you press Esc, then Leave, instead (without solving), the puzzle is still there and still chosen |
+| 26 | Run `nonogram_done almost`, then `nonogram_open free list` and go to "To do" | The tab shows one puzzle only: the first of the list, with the title "Level 1", and nothing else. The Stardrops in "All" are as before |
+| 27 | Solve that puzzle from "To do" and press Continue | The achievement window shows (as in test 16). The list comes back to the tab "To do" with no lines and the text "Everything is done!" in the middle; the arrows, Page Up/Down, Home and End do nothing wrong (no error in the log) and Esc leaves |
+| 28 | Run `nonogram_done reset`; open the list, press the right arrow, and scroll with the wheel, the bar and Page Down | The tab "To do" scrolls like "All" (same controls). Resize the window with the tab "To do" on: it is placed again with no lost line |
 
 #### Not verified before writing the code (part 6c-3)
 

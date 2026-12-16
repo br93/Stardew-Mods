@@ -30,11 +30,14 @@ internal sealed record EndlessTexts(
     string Best,
     string Double);
 
-/// <summary>The texts of the list of Free Mode: the title, the count of puzzles done, the three columns and the name of a level ("Level {0}").</summary>
+/// <summary>The texts of the list of Free Mode: the title, the count of puzzles done, the three columns, the name of a level ("Level {0}"), the two tabs and the line of an empty "To do".</summary>
 internal sealed record FreeTexts(
     string Title,
     string Done,
     string Progress,
     string Endless,
     string Free,
-    string Level);
+    string Level,
+    string TabAll,
+    string TabTodo,
+    string AllDone);

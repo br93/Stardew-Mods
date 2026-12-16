@@ -203,7 +203,7 @@ internal static class LogicSelfTest
         results.Expect("Free Mode: the list has the title of each level and its puzzles by name, ignoring the case, and leaves out other levels",
             rows.Length == 12 && rows[0].IsHeader && rows[0].Level == 1 && rows[1].Entry!.Name == "Apple" && rows[2].Entry!.Name == "banana"
             && rows[3].Entry!.Name == "cherry" && rows[4].IsHeader && rows[4].Level == 2 && rows[8].IsHeader && rows[8].Level == 3
-            && FreeListState.LastPuzzle(rows)!.Source == "f3_2");
+            && FreeListState.FirstPuzzle(rows)!.Source == "f1_1");
 
         var state = new FreeListState(rows);
         state.SetVisible(4);
@@ -265,6 +265,43 @@ internal static class LogicSelfTest
 
         results.Expect("Free Mode: the puzzles solved in any mode are counted together, and the achievement needs all of them",
             partial == 9 && all.CountDone(pool) >= pool.Count && missing.CountDone(pool) == 8 && missing.CountDone(pool) < pool.Count);
+
+        // the tab "To do": level 1 solved in the three modes, and "Apple" of level 2 solved in Free Mode
+        var tabStore = new PuzzleDoneStore(null);
+        tabStore.Mark(DoneMode.Progress, "f1_0");
+        tabStore.Mark(DoneMode.Endless, "f1_1");
+        tabStore.Mark(DoneMode.Free, "f1_2");
+        tabStore.Mark(DoneMode.Free, "f2_1");
+        var pending = new List<PoolEntry>();
+        foreach (PoolEntry entry in pool)
+        {
+            if (!tabStore.IsDoneAny(entry.Source))
+                pending.Add(entry);
+        }
+
+        FreeRow[] todoRows = FreeListState.BuildRows(pending);
+        results.Expect("Free Mode, tab To do: only what was not solved in any mode is listed, and a level with nothing left has no title",
+            todoRows.Length == 7 && todoRows[0].IsHeader && todoRows[0].Level == 2 && todoRows[1].Entry!.Name == "banana"
+            && todoRows[3].IsHeader && todoRows[3].Level == 3 && FreeListState.BuildRows(new List<PoolEntry>()).Length == 0);
+
+        var todo = new FreeListState(todoRows);
+        todo.SetVisible(4);
+        todo.Restore(new PoolEntry { Source = "f2_1", Name = "Apple", Level = 2 }, 2);
+        bool nextOne = todo.Selected == 1 && todo.Top == 0;
+        todo.Restore(todoRows[6].Entry!, 2);
+        bool stays = todo.Selected == 6 && todo.Top <= todo.Selected && todo.Selected < todo.Top + 4;
+        todo.Restore(new PoolEntry { Source = "f9", Name = "zzz", Level = 3 }, 0);
+        results.Expect("Free Mode, tab To do: after a puzzle leaves the list the chosen line is the next puzzle (or the last one), and one which stays is kept, in view",
+            nextOne && stays && todo.Selected == 6 && todo.Selected >= todo.Top && todo.Selected < todo.Top + 4);
+
+        var nothing = new FreeListState(FreeListState.BuildRows(new List<PoolEntry>()));
+        nothing.SetVisible(4);
+        nothing.Page(1);
+        nothing.Home();
+        nothing.End();
+        nothing.Restore(new PoolEntry { Source = "x", Name = "x", Level = 1 }, 1);
+        results.Expect("Free Mode, tab To do: an empty list (everything solved) has no puzzle and the keys do nothing wrong",
+            !nothing.HasPuzzles && nothing.Rows.Length == 0 && !nothing.Move(1) && !nothing.SelectShown(0) && nothing.Top == 0);
     }
 
     private static void RunEndlessChecks(Results results)
