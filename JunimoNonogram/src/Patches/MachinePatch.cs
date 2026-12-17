@@ -9,10 +9,10 @@ using StardewValley.Minigames;
 namespace JunimoNonogram.Patches;
 
 /// <summary>
-/// Puts the third option, Free Mode, in the question of the Junimo Kart machines (the one of the Saloon and the one for the farm). Two patches, and both only
-/// act on that question: one adds the answer "Free" before "Exit" when the box of the question is made (the box, not the small method which makes the question:
+/// Puts two more answers, Free Mode and Change Keys, in the question of the Junimo Kart machines (the one of the Saloon and the one for the farm). Two patches,
+/// and both only act on that question: one adds the answers "Free" and "Keys" before "Exit" when the box of the question is made (the box, not the small method which makes the question:
 /// that one can be copied into the code that calls it, where a patch is not seen), and the other opens the list of Free Mode
-/// when "Free" is chosen.
+/// when "Free" is chosen, and the screen "Change keys" when "Keys" is.
 /// </summary>
 internal static class MachinePatch
 {
@@ -21,23 +21,29 @@ internal static class MachinePatch
     private const string EndlessAnswer = "Endless";
     private const string ExitAnswer = "Exit";
     private const string FreeAnswer = "Free";
+    private const string KeysAnswer = "Keys";
     private const string FreeQuestionAndAnswer = QuestionKey + "_" + FreeAnswer;
+    private const string KeysQuestionAndAnswer = QuestionKey + "_" + KeysAnswer;
 
     private static IMonitor monitor = null!;
     private static Func<IMinigame?> createFreeList = null!;
     private static Func<string> freeLabel = null!;
+    private static Func<IMinigame?> createKeysScreen = null!;
+    private static Func<string> keysLabel = null!;
 
-    public static void Apply(Harmony harmony, IMonitor log, Func<IMinigame?> createList, Func<string> label)
+    public static void Apply(Harmony harmony, IMonitor log, Func<IMinigame?> createList, Func<string> label, Func<IMinigame?> createKeys, Func<string> keysAnswerLabel)
     {
         monitor = log;
         createFreeList = createList;
         freeLabel = label;
+        createKeysScreen = createKeys;
+        keysLabel = keysAnswerLabel;
 
         ConstructorInfo? question = AccessTools.Constructor(typeof(DialogueBox), new[] { typeof(string), typeof(Response[]), typeof(int) });
         MethodInfo? answer = AccessTools.Method(typeof(GameLocation), nameof(GameLocation.answerDialogueAction), new[] { typeof(string), typeof(string[]) });
         if (question is null || answer is null)
         {
-            monitor.Log("The question of the Junimo Kart machines wasn't found, so the machines keep Progress Mode and Endless Mode only (Free Mode is not added).", LogLevel.Warn);
+            monitor.Log("The question of the Junimo Kart machines wasn't found, so the machines keep Progress Mode and Endless Mode only (Free Mode and Change Keys are not added).", LogLevel.Warn);
             return;
         }
 
@@ -46,9 +52,10 @@ internal static class MachinePatch
     }
 
     /// <summary>
-    /// The answers with "Free" before "Exit". Anything which is not the question of the machines (no "Endless" in it) or already has "Free" is returned as it was.
+    /// The answers with "Free" and "Keys" before "Exit". Anything which is not the question of the machines (no "Endless" in it) or already has "Free"
+    /// is returned as it was.
     /// </summary>
-    internal static Response[] WithFree(Response[] choices, string label)
+    internal static Response[] WithExtras(Response[] choices, string freeText, string keysText)
     {
         int exit = -1;
         bool endless = false;
@@ -68,10 +75,11 @@ internal static class MachinePatch
             return choices;
 
         int at = exit >= 0 ? exit : choices.Length;
-        var result = new Response[choices.Length + 1];
+        var result = new Response[choices.Length + 2];
         Array.Copy(choices, 0, result, 0, at);
-        result[at] = new Response(FreeAnswer, label);
-        Array.Copy(choices, at, result, at + 1, choices.Length - at);
+        result[at] = new Response(FreeAnswer, freeText);
+        result[at + 1] = new Response(KeysAnswer, keysText);
+        Array.Copy(choices, at, result, at + 2, choices.Length - at);
         return result;
     }
 
@@ -83,32 +91,33 @@ internal static class MachinePatch
 
         try
         {
-            responses = WithFree(responses, freeLabel());
+            responses = WithExtras(responses, freeLabel(), keysLabel());
         }
         catch (Exception ex)
         {
-            monitor.Log($"Free Mode wasn't added to the question of the machine: {ex.Message}", LogLevel.Warn);
+            monitor.Log($"Free Mode and Change Keys weren't added to the question of the machine: {ex.Message}", LogLevel.Warn);
         }
     }
 
-    // runs each time any answer of the game is handled, and does nothing unless it is "Free" of the machines
+    // runs each time any answer of the game is handled, and does nothing unless it is "Free" or "Keys" of the machines
     private static bool AnswerPrefix(string questionAndAnswer, ref bool __result)
     {
-        if (questionAndAnswer != FreeQuestionAndAnswer)
+        bool free = questionAndAnswer == FreeQuestionAndAnswer;
+        if (!free && questionAndAnswer != KeysQuestionAndAnswer)
             return true;
 
         try
         {
-            IMinigame? list = createFreeList();
-            if (list is not null)
-                Game1.currentMinigame = list;
+            IMinigame? screen = free ? createFreeList() : createKeysScreen();
+            if (screen is not null)
+                Game1.currentMinigame = screen;
 
             __result = true;
             return false;
         }
         catch (Exception ex)
         {
-            monitor.Log($"Free Mode didn't open: {ex}", LogLevel.Error);
+            monitor.Log($"The screen chosen on the machine didn't open: {ex}", LogLevel.Error);
             __result = true;
             return false;
         }

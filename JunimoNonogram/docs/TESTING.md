@@ -682,14 +682,14 @@ Preparation: build the mod and start a save. The commands are typed in the SMAPI
 | # | Do this | Expected |
 |---|---------|----------|
 | 1 | Build the mod and run `nonogram_test` | The build passes and the log says 100 passed, 0 failed. At the start of the game the log has no warning about "the question of the Junimo Kart machines" |
-| 2 | Run `debug skullkey`, `debug time 1400` and `debug warp Saloon`, walk to the machine and use it | The box "Junimo Nonogram" has four answers in this order: Progress Mode, Endless Mode, Free Mode, Exit. "Free Mode" is written like the list's title |
+| 2 | Run `debug skullkey`, `debug time 1400` and `debug warp Saloon`, walk to the machine and use it | The box "Junimo Nonogram" has five answers in this order: Progress Mode, Endless Mode, Free Mode, Change Keys (added in step 8), Exit. "Free Mode" is written like the list's title |
 | 3 | Choose Free Mode | The list of Free Mode opens (title "Free Mode", "Done: N / 832", the tabs "All" and "To do", no music). The log has no line "Junimo Kart was replaced with the nonogram" |
-| 4 | Press Esc in the list | You are back in the Saloon, you can walk. Use the machine again: the same four answers |
+| 4 | Press Esc in the list | You are back in the Saloon, you can walk. Use the machine again: the same five answers |
 | 5 | Choose Progress Mode (or the resume question), leave it with Esc and Leave; then Endless Mode: the title screen, Esc | Both work as before. Choose Exit: the box closes and nothing else happens |
 | 6 | Choose Free Mode, open a puzzle, solve it, press Finish and Continue, then Esc and use the machine again, Free Mode | The puzzle you solved has the Stardrop in the column F, and the count on the top went up by one |
 | 7 | With the gamepad choose Free Mode with the A button; with the keyboard with Enter (and with a click) | The three ways open the list |
 | 8 | Use the Journey of the Prairie King machine of the Saloon | Its question has only its own answers (Continue / New Game / Exit, or it just starts). "Free Mode" does not show there |
-| 9 | If the save has the arcade system of the farm (the prize letter of Progress Mode, tests 13 to 15 of step 6b), put it down and use it | The same four answers, and Free Mode opens the list |
+| 9 | If the save has the arcade system of the farm (the prize letter of Progress Mode, tests 13 to 15 of step 6b), put it down and use it | The same five answers, and Free Mode opens the list |
 | 10 | (If the save has no Skull Key) use the machine before `debug skullkey` | The game's own message that the machine is out of order. No question and no Free Mode |
 
 Result: all tests passed (1 to 10).
@@ -723,6 +723,12 @@ Preparation: build the mod and start a save. `nonogram_open keys` opens the scre
 | 15 | On both, press Esc on the question or the title | The question and the title still leave with Esc as before. Esc in the screen of the keys goes back to it, not out of the game |
 | 16 | With the gamepad: choose a line with up and down, A to wait, then press a button; B goes back | It works as with the keyboard. The A which chose the line is not taken as the button |
 | 17 | Resize the window (or change the size in the options of the game) with the screen open | The text, the lines and the buttons are placed again with no overlap |
+
+| 18 | `debug skullkey`, `debug warp Saloon`, use the machine | The question has five answers: Progress Mode, Endless Mode, Free Mode, Change Keys, Exit |
+| 19 | Choose "Change Keys" | The screen "Change keys" opens by itself, with no puzzle behind it and no music. The log has no line "Junimo Kart was replaced with the nonogram" |
+| 20 | Change a key, press Done (or Esc, or B on the gamepad) | You are back in the Saloon and can walk. Use the machine again: the same five answers, and the key you changed is still changed (open a puzzle to see it) |
+| 21 | If the save has the arcade system of the farm, use it | The same five answers, and "Change Keys" opens the screen |
+| 22 | Choose Free Mode, Progress Mode and Exit | They work as before (Free Mode opens the list, Exit only closes the box) |
 
 #### Not verified before writing the code (step 8)
 

@@ -33,6 +33,7 @@
   "free.endless": "E",
   "free.free": "F",
   "keys.button": "Keys",
+  "keys.machine": "Change Keys",
   "keys.title": "Change keys",
   "keys.how": "Choose an action, then press the key or the gamepad button you want for it. If another action already has it, the two swap.",
   "keys.listening": "Press a key or a gamepad button... Esc cancels.",

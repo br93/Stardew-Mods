@@ -52,7 +52,7 @@ internal sealed class ModEntry : Mod
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
         var harmony = new Harmony(this.ModManifest.UniqueID);
         KartPatch.Apply(harmony, this.Monitor, this.CreateGame);
-        MachinePatch.Apply(harmony, this.Monitor, this.CreateFreeList, () => helper.Translation.Get("free.title").ToString());
+        MachinePatch.Apply(harmony, this.Monitor, this.CreateFreeList, () => helper.Translation.Get("free.title").ToString(), this.CreateKeysScreen, () => helper.Translation.Get("keys.machine").ToString());
 
         helper.ConsoleCommands.Add(
             "nonogram_open",

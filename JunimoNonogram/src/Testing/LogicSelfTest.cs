@@ -178,15 +178,16 @@ internal static class LogicSelfTest
     private static void RunMachineChecks(Results results)
     {
         var machine = new[] { new StardewValley.Response("Progress", "P"), new StardewValley.Response("Endless", "E"), new StardewValley.Response("Exit", "X") };
-        StardewValley.Response[] withFree = MachinePatch.WithFree(machine, "Free Mode");
-        results.Expect("Machine: the question gets \"Free Mode\" between Endless Mode and Exit (Progress, Endless, Free, Exit)",
-            withFree.Length == 4 && withFree[0].responseKey == "Progress" && withFree[1].responseKey == "Endless" && withFree[2].responseKey == "Free"
-            && withFree[2].responseText == "Free Mode" && withFree[3].responseKey == "Exit" && machine.Length == 3);
+        StardewValley.Response[] withFree = MachinePatch.WithExtras(machine, "Free Mode", "Change Keys");
+        results.Expect("Machine: the question gets \"Free Mode\" and \"Change Keys\" between Endless Mode and Exit (Progress, Endless, Free, Keys, Exit)",
+            withFree.Length == 5 && withFree[0].responseKey == "Progress" && withFree[1].responseKey == "Endless" && withFree[2].responseKey == "Free"
+            && withFree[2].responseText == "Free Mode" && withFree[3].responseKey == "Keys" && withFree[3].responseText == "Change Keys"
+            && withFree[4].responseKey == "Exit" && machine.Length == 3);
 
         var other = new[] { new StardewValley.Response("Yes", "Y"), new StardewValley.Response("No", "N") };
-        StardewValley.Response[] again = MachinePatch.WithFree(withFree, "Free Mode");
+        StardewValley.Response[] again = MachinePatch.WithExtras(withFree, "Free Mode", "Change Keys");
         results.Expect("Machine: other questions are left alone, and a question which already has Free Mode doesn't get a second one",
-            ReferenceEquals(MachinePatch.WithFree(other, "Free Mode"), other) && ReferenceEquals(again, withFree));
+            ReferenceEquals(MachinePatch.WithExtras(other, "Free Mode", "Change Keys"), other) && ReferenceEquals(again, withFree));
     }
 
     private static void RunAutoCrossChecks(Results results)
