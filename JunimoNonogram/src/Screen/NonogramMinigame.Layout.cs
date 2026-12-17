@@ -52,15 +52,24 @@ internal sealed partial class NonogramMinigame
 
             // the question about a saved run, in the middle of the screen
             int resumeAnswerWidth = Math.Max(this.resumeContinueButton!.NaturalWidth, this.resumeStartOverButton!.NaturalWidth);
-            int resumeContentWidth = Math.Max((int)this.resumeQuestionSize.X, 2 * resumeAnswerWidth + ButtonGap);
+            int resumeCount = 2;
+            if (this.resumeKeysButton is not null)
+            {
+                resumeAnswerWidth = Math.Max(resumeAnswerWidth, this.resumeKeysButton.NaturalWidth);
+                resumeCount = 3;
+            }
+
+            int resumeRowWidth = resumeCount * resumeAnswerWidth + (resumeCount - 1) * ButtonGap;
+            int resumeContentWidth = Math.Max((int)this.resumeQuestionSize.X, resumeRowWidth);
             int resumeWidth = resumeContentWidth + 2 * DialogPadding;
             int resumeHeight = (int)this.resumeQuestionSize.Y + UiButton.NaturalHeight + 3 * DialogPadding / 2 + DialogPadding;
             this.resumeDialog = new Rectangle((screen.Width - resumeWidth) / 2, (screen.Height - resumeHeight) / 2, resumeWidth, resumeHeight);
             this.resumeQuestionPosition = new Vector2((float)Math.Round(this.resumeDialog.X + (resumeWidth - this.resumeQuestionSize.X) / 2f), this.resumeDialog.Y + DialogPadding);
             int resumeAnswersY = this.resumeDialog.Bottom - DialogPadding - UiButton.NaturalHeight;
-            int resumeAnswersX = this.resumeDialog.X + (resumeWidth - 2 * resumeAnswerWidth - ButtonGap) / 2;
+            int resumeAnswersX = this.resumeDialog.X + (resumeWidth - resumeRowWidth) / 2;
             this.resumeContinueButton.Place(resumeAnswersX, resumeAnswersY, resumeAnswerWidth);
             this.resumeStartOverButton.Place(resumeAnswersX + resumeAnswerWidth + ButtonGap, resumeAnswersY, resumeAnswerWidth);
+            this.resumeKeysButton?.Place(resumeAnswersX + 2 * (resumeAnswerWidth + ButtonGap), resumeAnswersY, resumeAnswerWidth);
 
             // the credits: the lines one under the other, in the middle of the screen
             float total = 0f;
@@ -120,8 +129,21 @@ internal sealed partial class NonogramMinigame
 
                 lineY += boardHeight + EndlessGap;
             }
-            this.startButton!.Place((screen.Width - this.startButton.NaturalWidth) / 2, (int)lineY, this.startButton.NaturalWidth);
+            if (this.endlessKeysButton is null)
+            {
+                this.startButton!.Place((screen.Width - this.startButton.NaturalWidth) / 2, (int)lineY, this.startButton.NaturalWidth);
+            }
+            else
+            {
+                // Start and Keys side by side, as wide as the wider of the two
+                int titleButtonWidth = Math.Max(this.startButton!.NaturalWidth, this.endlessKeysButton.NaturalWidth);
+                int titleButtonsX = (screen.Width - 2 * titleButtonWidth - ButtonGap) / 2;
+                this.startButton.Place(titleButtonsX, (int)lineY, titleButtonWidth);
+                this.endlessKeysButton.Place(titleButtonsX + titleButtonWidth + ButtonGap, (int)lineY, titleButtonWidth);
+            }
         }
+
+        this.keysScreen?.Layout(screen);
 
         // the question before leaving, in the middle of the screen
         int answerWidth = Math.Max(this.stayButton.NaturalWidth, this.leaveButton.NaturalWidth);

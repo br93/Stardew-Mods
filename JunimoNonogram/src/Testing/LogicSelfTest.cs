@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using JunimoNonogram.Patches;
 using JunimoNonogram.Pool;
@@ -134,7 +135,44 @@ internal static class LogicSelfTest
         // 11. the question of the machines
         RunMachineChecks(results);
 
+        // 12. the keys of the player
+        RunKeyChecks(results);
+
         results.Finish();
+    }
+
+    private static void RunKeyChecks(Results results)
+    {
+        var defaults = new[] { new[] { Keys.C }, new[] { Keys.X }, new[] { Keys.Enter }, new[] { Keys.E } };
+        var reserved = new[] { Keys.W, Keys.A, Keys.S, Keys.D, Keys.Up, Keys.Down, Keys.Left, Keys.Right };
+        var store = new MemoryKeyStore();
+        var bindings = new KeyBindings(store, defaults, reserved);
+        bool startsAsTheGame = bindings.KeysFor(KeyAction.Contains)[0] == Keys.C && bindings.PadFor(KeyAction.Contains) == Buttons.X
+            && bindings.PadFor(KeyAction.NotContains) == Buttons.A && bindings.PadFor(KeyAction.Finish) == Buttons.Y && bindings.PadFor(KeyAction.Leave) == Buttons.B
+            && store.Values.Count == 0;
+
+        KeyAction? free = bindings.AssignKey(KeyAction.Contains, Keys.Q);
+        KeyAction? swapped = bindings.AssignKey(KeyAction.NotContains, Keys.Q);
+        results.Expect("Keys: they start as the game's, a key nobody has is given, and a key which another action has makes the two swap",
+            startsAsTheGame && free is null && swapped == KeyAction.Contains && bindings.KeysFor(KeyAction.NotContains)[0] == Keys.Q
+            && bindings.KeysFor(KeyAction.Contains)[0] == Keys.X);
+
+        KeyAction? padSwapped = bindings.AssignPad(KeyAction.Contains, Buttons.A);
+        bool padOk = padSwapped == KeyAction.NotContains && bindings.PadFor(KeyAction.Contains) == Buttons.A && bindings.PadFor(KeyAction.NotContains) == Buttons.X;
+        bool allowedOk = !bindings.IsKeyAllowed(Keys.Escape) && !bindings.IsKeyAllowed(Keys.W) && !bindings.IsKeyAllowed(Keys.None) && bindings.IsKeyAllowed(Keys.F)
+            && !KeyBindings.IsPadAllowed(Buttons.Start) && !KeyBindings.IsPadAllowed(Buttons.DPadUp) && KeyBindings.IsPadAllowed(Buttons.LeftShoulder);
+        bindings.Reset();
+        results.Expect("Keys: a gamepad button swaps the same way, Esc, the movement keys, Start and the D-pad are refused, and Reset goes back to the game's keys and keeps nothing",
+            padOk && allowedOk && bindings.KeysFor(KeyAction.Contains)[0] == Keys.C && bindings.PadFor(KeyAction.Contains) == Buttons.X && store.Values.Count == 0);
+
+        bindings.AssignKey(KeyAction.Finish, Keys.F);
+        store.Set("br93.JunimoNonogram/keys/leave/key", "Escape");
+        store.Set("br93.JunimoNonogram/keys/contains/pad", "Start");
+        store.Set("br93.JunimoNonogram/keys/not-contains/key", "banana");
+        var again = new KeyBindings(store, defaults, reserved);
+        results.Expect("Keys: a choice is read again from the save, and a text which is not a key or a button which can't be used is ignored",
+            again.KeysFor(KeyAction.Finish)[0] == Keys.F && again.KeysFor(KeyAction.Leave)[0] == Keys.E && again.PadFor(KeyAction.Contains) == Buttons.X
+            && again.KeysFor(KeyAction.NotContains)[0] == Keys.X);
     }
 
     private static void RunMachineChecks(Results results)

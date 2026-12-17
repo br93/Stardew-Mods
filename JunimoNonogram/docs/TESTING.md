@@ -674,7 +674,7 @@ Result: all tests passed (1 to 28).
 - That `Data/Achievements` takes the text "name^description^true^-1^-1" in 1.6.15 as it did before, and that `Game1.getAchievement(930100)` works for it: the same way Moonlit Confections does it.
 - That the list is fast with its 838 lines (only the ones shown are drawn). Tell me if scrolling stutters.
 
-## Step 6c-4: Free Mode in the machines
+## Step 6c-4: Free Mode in the machines (tested, passed)
 
 What it does: the question of the Junimo Kart machines gets a third answer, "Free Mode", between "Endless Mode" and "Exit". It shows in the same machines and at the same time as Endless Mode: in the Saloon once you have the Skull Key (the question is the same one the Kart had, with the title "Junimo Nonogram"), and in the arcade system of the farm. Choosing it opens the list of Free Mode; Esc in the list goes back to the game.
 Preparation: build the mod and start a save. The commands are typed in the SMAPI console. Use `nonogram_done reset` first if you want an empty list.
@@ -692,6 +692,8 @@ Preparation: build the mod and start a save. The commands are typed in the SMAPI
 | 9 | If the save has the arcade system of the farm (the prize letter of Progress Mode, tests 13 to 15 of step 6b), put it down and use it | The same four answers, and Free Mode opens the list |
 | 10 | (If the save has no Skull Key) use the machine before `debug skullkey` | The game's own message that the machine is out of order. No question and no Free Mode |
 
+Result: all tests passed (1 to 10).
+
 #### Not verified before writing the code (part 6c-4)
 
 - That the Saloon of 1.6.15 and the arcade system of the farm make their question the way the 1.6 code I read does (the code is from a decompiled 1.6 of the game, not from 1.6.15 itself). Tests 2 and 9 show it.
@@ -699,7 +701,33 @@ Preparation: build the mod and start a save. The commands are typed in the SMAPI
 
 ## Step 8: "Change keys" screen
 
-Not written yet.
+What it does: the player can choose the key and the gamepad button of four actions: Contains, Does not contain, Finish and Leave. The screen opens with the button "Keys" of the question about a saved Progress Mode run, and of the title screen of Endless Mode. If another action already has the key or button, the two swap. The choices are kept in each save, and only what was changed.
+Preparation: build the mod and start a save. `nonogram_open keys` opens the screen alone (over a dark screen, with no music); Done leaves. By default the keys are the game's: C (use tool) for Contains, X (action) for Does not contain, Enter for Finish and E (menu) for Leave; on the gamepad X, A, Y and B.
+
+| # | Do this | Expected |
+|---|---------|----------|
+| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 103 passed, 0 failed |
+| 2 | Run `nonogram_open keys` | The screen "Change keys" with a text of how to use it, the columns "Keyboard" and "Gamepad", four lines (Contains, Does not contain, Finish, Leave) with the keys of the game and X, A, Y, B, and the buttons "Reset" and "Done". The first line has a gold border. The help line at the bottom says "Esc or B: back." |
+| 3 | Press down three times, then up | The border goes down the lines, then to Reset, then to Done, and wraps around to the first line. The mouse over a line or a button chooses it too |
+| 4 | Choose "Contains" and press Enter. Wait a moment | The line says "Press a key or a gamepad button... Esc cancels." in green, in place of the key and the button. Press Esc: the line shows its key again and nothing changed |
+| 5 | Choose "Contains", press Enter, then press the Q key | The line shows Q, and under the buttons: "Contains is now Q." in green. Do the same with the gamepad (A on a line, then press LB): the column Gamepad shows LB |
+| 6 | Choose "Does not contain", Enter, then press Q (the key Contains has now) | "Does not contain and Contains swapped." The line of Does not contain shows Q and the one of Contains shows the key Does not contain had (X). Do the same with a gamepad button which another line has: the two swap |
+| 7 | Choose a line, Enter, then press Esc, W (or the key which moves up), the D-pad, and Start | Esc cancels. The others are refused with "That key can't be used." or "That button can't be used.", the line keeps waiting, and nothing is given |
+| 8 | Click a line with the mouse, then press a key | The click starts the waiting and the key is given, as with Enter. The click which started it is not taken as the key |
+| 9 | Press Reset | All lines go back to the keys of the game (C, X, Enter, E and X, A, Y, B) and the text says "Back to the keys of the game." Press Done: the screen closes (the test command leaves the game) |
+| 10 | Run `nonogram_open keys`, give Contains the key Q and Leave the key P, press Done. Open a puzzle with `nonogram_open progress` | In the puzzle, Q marks "contains" and C does nothing. P opens the question "leave?" and Esc opens it too |
+| 11 | Quit to the title and load the same save again. Run `nonogram_open keys` | Contains is still Q and Leave is still P: the choices are in the save. Another save of yours has the game's keys |
+| 12 | Run `nonogram_progress clear`, then `nonogram_open progress run`, solve the first puzzle (Finish, then Continue), press Esc and Leave. Run `nonogram_open progress run` once more | The question "Continue your run?" has three buttons: Continue, Start over and Keys. Left and right choose them, and so does the mouse |
+| 13 | Choose "Keys" (Enter or a click) | The screen "Change keys" opens. Change something and press Done: the question about the run is back with "Keys" chosen, and Continue still works |
+| 14 | Run `nonogram_open endless` | The title screen has the buttons "Start" and "Keys" side by side, under the board. Left and right choose; Keys opens the screen, and Done goes back to the title screen. Start begins the run |
+| 15 | On both, press Esc on the question or the title | The question and the title still leave with Esc as before. Esc in the screen of the keys goes back to it, not out of the game |
+| 16 | With the gamepad: choose a line with up and down, A to wait, then press a button; B goes back | It works as with the keyboard. The A which chose the line is not taken as the button |
+| 17 | Resize the window (or change the size in the options of the game) with the screen open | The text, the lines and the buttons are placed again with no overlap |
+
+#### Not verified before writing the code (step 8)
+
+- That `Farmer.modData` accepts the keys of `ModDataKeyStore` like the other stores of the mod (the same calls are used), and that a swapped key is seen at once by the puzzle (tests 6 and 10).
+- That a gamepad button pressed while waiting is not also seen as a key (the game can send a key for a button): test 16.
 
 ## Step 9: final docs
 

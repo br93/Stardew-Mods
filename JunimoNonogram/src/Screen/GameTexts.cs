@@ -41,3 +41,21 @@ internal sealed record FreeTexts(
     string TabAll,
     string TabTodo,
     string AllDone);
+
+/// <summary>The texts of the "Change keys" screen and of the button which opens it. The names of the four actions come in the order of <c>KeyAction</c>.</summary>
+internal sealed record KeysTexts(
+    string Button,
+    string Title,
+    string How,
+    string Listening,
+    string Keyboard,
+    string Gamepad,
+    string[] Actions,
+    string Assigned,
+    string Swapped,
+    string KeyRefused,
+    string PadRefused,
+    string ResetDone,
+    string Reset,
+    string Done,
+    string Help);

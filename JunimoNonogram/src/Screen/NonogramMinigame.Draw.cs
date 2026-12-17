@@ -27,6 +27,13 @@ internal sealed partial class NonogramMinigame
             return;
         }
 
+        if (this.currentStage == Stage.Keys)
+        {
+            this.keysScreen!.Draw(b, screen);
+            b.End();
+            return;
+        }
+
         if (this.currentStage == Stage.Resume)
         {
             this.DrawResumeQuestion(b);
@@ -139,15 +146,17 @@ internal sealed partial class NonogramMinigame
             b.DrawString(Game1.smallFont, this.boardScores[i], this.boardScorePlaces[i], color);
         }
 
-        this.startButton!.Draw(b, this.pixel, true, true);
+        this.startButton!.Draw(b, this.pixel, true, !this.endlessKeysSelected);
+        this.endlessKeysButton?.Draw(b, this.pixel, true, this.endlessKeysSelected);
     }
 
     private void DrawResumeQuestion(SpriteBatch b)
     {
         IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), this.resumeDialog.X, this.resumeDialog.Y, this.resumeDialog.Width, this.resumeDialog.Height, Color.White, 1f, false);
         b.DrawString(Game1.smallFont, this.runTexts!.ResumeQuestion, this.resumeQuestionPosition, QuestionColor);
-        this.resumeContinueButton!.Draw(b, this.pixel, true, !this.resumeStartOverSelected);
-        this.resumeStartOverButton!.Draw(b, this.pixel, true, this.resumeStartOverSelected);
+        this.resumeContinueButton!.Draw(b, this.pixel, true, this.resumeSelected == 0);
+        this.resumeStartOverButton!.Draw(b, this.pixel, true, this.resumeSelected == 1);
+        this.resumeKeysButton?.Draw(b, this.pixel, true, this.resumeSelected == 2);
     }
 
     private void DrawCredits(SpriteBatch b)

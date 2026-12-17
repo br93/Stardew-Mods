@@ -56,7 +56,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add(
             "nonogram_open",
-            "Opens a test puzzle, without Junimo Kart. Use 'nonogram_open [progress|free] [cross|frame|holes|big|dense|wide] [demo]', 'nonogram_open progress pool [level 1-6]', 'nonogram_open progress run [level 1-6|skip]' for a whole Progress Mode run (skip starts at the last puzzle), 'nonogram_open endless [start score] [number of the first puzzle]' for an Endless Mode run, or 'nonogram_open free list' for the list of Free Mode. It's the mod's own test command.",
+            "Opens a test puzzle, without Junimo Kart. Use 'nonogram_open [progress|free] [cross|frame|holes|big|dense|wide] [demo]', 'nonogram_open progress pool [level 1-6]', 'nonogram_open progress run [level 1-6|skip]' for a whole Progress Mode run (skip starts at the last puzzle), 'nonogram_open endless [start score] [number of the first puzzle]' for an Endless Mode run, 'nonogram_open free list' for the list of Free Mode, or 'nonogram_open keys' for the \"Change keys\" screen. It's the mod's own test command.",
             this.OnOpenCommand
         );
 
@@ -255,7 +255,8 @@ internal sealed class ModEntry : Mod
             runTexts,
             this.OnRunSolved,
             saved,
-            () => this.CreateFreshRun(puzzles, 0, eraseSaved: true));
+            () => this.CreateFreshRun(puzzles, 0, eraseSaved: true),
+            keysTexts: this.CreateKeysTexts());
     }
 
     /// <summary>
@@ -303,7 +304,44 @@ internal sealed class ModEntry : Mod
             onEndlessSolved: this.OnEndlessSolved,
             board: board,
             playerName: Game1.player.Name,
-            onEndlessEnded: this.OnEndlessEnded);
+            onEndlessEnded: this.OnEndlessEnded,
+            keysTexts: this.CreateKeysTexts());
+    }
+
+    /// <summary>The "Change keys" screen alone, over a test puzzle, for the test command. Done leaves.</summary>
+    private IMinigame? CreateKeysScreen()
+    {
+        if (!TestPuzzles.TryCreate("cross", out NonogramPuzzle? puzzle, out string name))
+            return null;
+
+        return new NonogramMinigame(string.Empty, this.CreateTexts(), puzzle!, name, message => this.Monitor.Log(message, LogLevel.Info), keysTexts: this.CreateKeysTexts(), keysOnly: true);
+    }
+
+    private KeysTexts CreateKeysTexts()
+    {
+        ITranslationHelper text = this.Helper.Translation;
+        return new KeysTexts(
+            text.Get("keys.button").ToString(),
+            text.Get("keys.title").ToString(),
+            text.Get("keys.how").ToString(),
+            text.Get("keys.listening").ToString(),
+            text.Get("keys.keyboard").ToString(),
+            text.Get("keys.gamepad").ToString(),
+            new[]
+            {
+                text.Get("keys.action.contains").ToString(),
+                text.Get("keys.action.notcontains").ToString(),
+                text.Get("keys.action.finish").ToString(),
+                text.Get("keys.action.leave").ToString()
+            },
+            text.Get("keys.assigned").ToString(),
+            text.Get("keys.swapped").ToString(),
+            text.Get("keys.keyrefused").ToString(),
+            text.Get("keys.padrefused").ToString(),
+            text.Get("keys.resetdone").ToString(),
+            text.Get("keys.reset").ToString(),
+            text.Get("keys.done").ToString(),
+            text.Get("keys.help").ToString());
     }
 
     /// <summary>
@@ -656,6 +694,7 @@ internal sealed class ModEntry : Mod
         bool skip = false;
         bool endless = false;
         bool list = false;
+        bool keys = false;
         int level = 0;
         int second = 0;
         bool hasNumber = false;
@@ -669,6 +708,8 @@ internal sealed class ModEntry : Mod
                 endless = true;
             else if (arg.Equals("list", StringComparison.OrdinalIgnoreCase))
                 list = true;
+            else if (arg.Equals("keys", StringComparison.OrdinalIgnoreCase))
+                keys = true;
             else if (arg.Equals("demo", StringComparison.OrdinalIgnoreCase))
                 demo = true;
             else if (arg.Equals("pool", StringComparison.OrdinalIgnoreCase))
@@ -689,6 +730,17 @@ internal sealed class ModEntry : Mod
             }
             else
                 puzzleName = arg;
+        }
+
+        if (keys)
+        {
+            IMinigame? keysScreen = this.CreateKeysScreen();
+            if (keysScreen is null)
+                this.Monitor.Log("The \"Change keys\" screen couldn't open (see the lines above).", LogLevel.Warn);
+            else
+                Game1.currentMinigame = keysScreen;
+
+            return;
         }
 
         if (list && mode == FreePlayTestMode)

@@ -80,7 +80,8 @@ internal sealed partial class NonogramMinigame : IMinigame
         EndlessTitle,
         Puzzle,
         LevelTitle,
-        Credits
+        Credits,
+        Keys
     }
 
     // the Progress Mode run, if there is one (null for the test puzzles). The level title stays 2 seconds, and any button skips it
@@ -103,7 +104,15 @@ internal sealed partial class NonogramMinigame : IMinigame
     private Vector2 resumeQuestionSize;
     private Vector2 resumeQuestionPosition;
     private Rectangle resumeDialog;
-    private bool resumeStartOverSelected;
+    private int resumeSelected;
+    private UiButton? resumeKeysButton;
+
+    // the "Change keys" screen, opened by a button of the question about a saved run and of the title screen of Endless Mode
+    private readonly KeysScreen? keysScreen;
+    private readonly bool keysOnly;
+    private Stage keysReturn = Stage.EndlessTitle;
+    private UiButton? endlessKeysButton;
+    private bool endlessKeysSelected;
     private readonly Vector2[] creditSizes;
     private readonly Vector2[] creditPositions;
     private readonly float[] creditScales;
@@ -188,7 +197,8 @@ internal sealed partial class NonogramMinigame : IMinigame
     public NonogramMinigame(string header, GameTexts texts, NonogramPuzzle puzzle, string puzzleName, Action<string> log, Color[]? colors = null,
         ProgressRun? run = null, RunTexts? runTexts = null, Action<ProgressRun, bool>? onSolved = null, bool askToResume = false, Func<RunSetup?>? startOver = null,
         EndlessRun? endless = null, EndlessTexts? endlessTexts = null, Action<EndlessRun, int>? onEndlessSolved = null,
-        IReadOnlyList<BoardRow>? board = null, string playerName = "", Action<EndlessRun>? onEndlessEnded = null, Action? onPuzzleSolved = null)
+        IReadOnlyList<BoardRow>? board = null, string playerName = "", Action<EndlessRun>? onEndlessEnded = null, Action? onPuzzleSolved = null,
+        KeysTexts? keysTexts = null, bool keysOnly = false)
     {
         this.puzzle = puzzle;
         this.puzzleName = puzzleName;
@@ -228,6 +238,8 @@ internal sealed partial class NonogramMinigame : IMinigame
             this.currentStage = askToResume ? Stage.Resume : Stage.LevelTitle;
             this.resumeContinueButton = new UiButton(runTexts.ResumeContinue);
             this.resumeStartOverButton = new UiButton(runTexts.ResumeStartOver);
+            if (keysTexts is not null)
+                this.resumeKeysButton = new UiButton(keysTexts.Button);
             this.resumeQuestionSize = Game1.smallFont.MeasureString(runTexts.ResumeQuestion);
             this.SetLevelText();
             for (int i = 0; i < creditCount; i++)
@@ -244,6 +256,8 @@ internal sealed partial class NonogramMinigame : IMinigame
             // an Endless Mode run starts with its title screen: the score of the run and the best score replace the test header
             this.currentStage = Stage.EndlessTitle;
             this.startButton = new UiButton(endlessTexts.Start);
+            if (keysTexts is not null)
+                this.endlessKeysButton = new UiButton(keysTexts.Button);
             this.endlessTitleSize = Game1.dialogueFont.MeasureString(endlessTexts.Title);
             this.endlessBestTitle = string.Format(endlessTexts.Best, EndlessScore.Format(endless.Best));
             this.endlessBestTitleSize = Game1.dialogueFont.MeasureString(this.endlessBestTitle);
@@ -252,8 +266,25 @@ internal sealed partial class NonogramMinigame : IMinigame
             this.SetBoard(board, playerName);
         }
 
+        this.keysOnly = keysOnly;
+        if (keysTexts is not null)
+        {
+            this.keysScreen = new KeysScreen(this.input.Bindings, keysTexts, this.pixel);
+            if (keysOnly)
+            {
+                // the test command opens the screen alone: Done leaves
+                this.currentStage = Stage.Keys;
+                this.keysScreen.Open();
+            }
+        }
+
         this.UpdateLayout();
-        if (this.run is null && this.endless is null)
+        if (keysOnly)
+        {
+            this.music.Begin(log);
+            this.music.Play(MinigameMusic.Silence, log);
+        }
+        else if (this.run is null && this.endless is null)
         {
             this.music.Start(log);
         }
@@ -284,6 +315,11 @@ internal sealed partial class NonogramMinigame : IMinigame
             // the credits have nothing to ask: any button leaves
             if (AnyPressed(now, before))
                 this.leaving = true;
+        }
+        else if (this.currentStage == Stage.Keys)
+        {
+            if (this.keysScreen!.Update(now, before))
+                this.CloseKeys();
         }
         else if (this.currentStage == Stage.Resume)
         {

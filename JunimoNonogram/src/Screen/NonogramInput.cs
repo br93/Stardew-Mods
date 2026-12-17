@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework.Input;
 using StardewValley;
+using JunimoNonogram.Run;
 
 namespace JunimoNonogram.Screen;
 
@@ -39,7 +40,8 @@ internal readonly struct InputSample
 }
 
 /// <summary>
-/// Reads the real keyboard, gamepad and mouse, like the Moonlit Confections minigame does. The game can also send a key to
+/// Reads the real keyboard, gamepad and mouse, like the Moonlit Confections minigame does. The keys and buttons of the four actions are the ones of
+/// <see cref="Bindings"/>, which the "Change keys" screen can change. The game can also send a key to
 /// a minigame for a gamepad button (and a click for A and X), so the events of the game aren't used to move or mark: each
 /// tick this reads what is really held and the minigame looks for the changes. It allocates nothing while playing.
 /// </summary>
@@ -49,20 +51,18 @@ internal sealed class NonogramInput
     private readonly Keys[] downKeys;
     private readonly Keys[] leftKeys;
     private readonly Keys[] rightKeys;
-    private readonly Keys[] containsKeys;
-    private readonly Keys[] notContainsKeys;
-    private readonly Keys[] leaveKeys;
 
-    /// <summary>Works out which keys each button has, from the options of the game, once.</summary>
+    /// <summary>The keys and buttons of the player for contains, does not contain, finish and leave.</summary>
+    public KeyBindings Bindings { get; }
+
+    /// <summary>Works out which keys each button has, from the options of the game and the choices of the player, once.</summary>
     public NonogramInput()
     {
-        this.upKeys = KeysOf(Game1.options.moveUpButton, Keys.Up);
-        this.downKeys = KeysOf(Game1.options.moveDownButton, Keys.Down);
-        this.leftKeys = KeysOf(Game1.options.moveLeftButton, Keys.Left);
-        this.rightKeys = KeysOf(Game1.options.moveRightButton, Keys.Right);
-        this.containsKeys = KeysOf(Game1.options.useToolButton);
-        this.notContainsKeys = KeysOf(Game1.options.actionButton);
-        this.leaveKeys = KeysOf(Game1.options.menuButton, Keys.Escape);
+        this.upKeys = KeyBindings.KeysOf(Game1.options.moveUpButton, Keys.Up);
+        this.downKeys = KeyBindings.KeysOf(Game1.options.moveDownButton, Keys.Down);
+        this.leftKeys = KeyBindings.KeysOf(Game1.options.moveLeftButton, Keys.Left);
+        this.rightKeys = KeyBindings.KeysOf(Game1.options.moveRightButton, Keys.Right);
+        this.Bindings = KeyBindings.ForPlayer(Game1.player);
     }
 
     public InputSample Sample()
@@ -77,10 +77,10 @@ internal sealed class NonogramInput
             Down = AnyDown(keys, this.downKeys) || pad.IsButtonDown(Buttons.DPadDown) || pad.IsButtonDown(Buttons.LeftThumbstickDown),
             Left = AnyDown(keys, this.leftKeys) || pad.IsButtonDown(Buttons.DPadLeft) || pad.IsButtonDown(Buttons.LeftThumbstickLeft),
             Right = AnyDown(keys, this.rightKeys) || pad.IsButtonDown(Buttons.DPadRight) || pad.IsButtonDown(Buttons.LeftThumbstickRight),
-            Contains = AnyDown(keys, this.containsKeys) || pad.IsButtonDown(Buttons.X),
-            NotContains = AnyDown(keys, this.notContainsKeys) || pad.IsButtonDown(Buttons.A),
-            Finish = keys.IsKeyDown(Keys.Enter) || pad.IsButtonDown(Buttons.Y),
-            Leave = AnyDown(keys, this.leaveKeys) || pad.IsButtonDown(Buttons.B),
+            Contains = AnyDown(keys, this.Bindings.KeysFor(KeyAction.Contains)) || pad.IsButtonDown(this.Bindings.PadFor(KeyAction.Contains)),
+            NotContains = AnyDown(keys, this.Bindings.KeysFor(KeyAction.NotContains)) || pad.IsButtonDown(this.Bindings.PadFor(KeyAction.NotContains)),
+            Finish = AnyDown(keys, this.Bindings.KeysFor(KeyAction.Finish)) || pad.IsButtonDown(this.Bindings.PadFor(KeyAction.Finish)),
+            Leave = keys.IsKeyDown(Keys.Escape) || AnyDown(keys, this.Bindings.KeysFor(KeyAction.Leave)) || pad.IsButtonDown(this.Bindings.PadFor(KeyAction.Leave)),
             MouseLeft = mouse.LeftButton == ButtonState.Pressed,
             MouseRight = mouse.RightButton == ButtonState.Pressed,
             PageUp = keys.IsKeyDown(Keys.PageUp) || pad.IsButtonDown(Buttons.LeftShoulder),
@@ -100,18 +100,5 @@ internal sealed class NonogramInput
         }
 
         return false;
-    }
-
-    /// <summary>The keys the game has for a button, plus some fixed ones.</summary>
-    private static Keys[] KeysOf(InputButton[] button, params Keys[] extra)
-    {
-        var found = new List<Keys>(extra);
-        foreach (Keys key in Enum.GetValues(typeof(Keys)))
-        {
-            if (key != Keys.None && !found.Contains(key) && Game1.options.doesInputListContain(button, key))
-                found.Add(key);
-        }
-
-        return found.ToArray();
     }
 }

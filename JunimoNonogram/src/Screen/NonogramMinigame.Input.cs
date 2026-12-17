@@ -13,13 +13,31 @@ namespace JunimoNonogram.Screen;
 /// <summary>NonogramMinigame: reading what the player presses, and the events of the game which are not used.</summary>
 internal sealed partial class NonogramMinigame
 {
-    /// <summary>The question about a saved run: left and right choose, a mark button, Enter, Y or a click answers.</summary>
+    /// <summary>Opens the "Change keys" screen, which goes back to the screen it came from when it is done.</summary>
+    private void OpenKeys(Stage returnTo)
+    {
+        this.keysReturn = returnTo;
+        this.currentStage = Stage.Keys;
+        this.keysScreen!.Open();
+    }
+
+    private void CloseKeys()
+    {
+        this.lastMouseX = int.MinValue;
+        if (this.keysOnly)
+            this.leaving = true;
+        else
+            this.currentStage = this.keysReturn;
+    }
+
+    /// <summary>The question about a saved run: left and right choose (Continue, Start over and Keys), a mark button, Enter, Y or a click answers.</summary>
     private void ReadResumeQuestion(InputSample now, InputSample before)
     {
+        int last = this.resumeKeysButton is null ? 1 : 2;
         if (now.Left && !before.Left)
-            this.resumeStartOverSelected = false;
+            this.resumeSelected = Math.Max(0, this.resumeSelected - 1);
         else if (now.Right && !before.Right)
-            this.resumeStartOverSelected = true;
+            this.resumeSelected = Math.Min(last, this.resumeSelected + 1);
 
         bool answered = (now.Finish && !before.Finish) || (now.Contains && !before.Contains) || (now.NotContains && !before.NotContains);
 
@@ -29,22 +47,17 @@ internal sealed partial class NonogramMinigame
         {
             this.lastMouseX = mouseX;
             this.lastMouseY = mouseY;
-            if (this.resumeContinueButton!.Contains(mouseX, mouseY))
-                this.resumeStartOverSelected = false;
-            else if (this.resumeStartOverButton!.Contains(mouseX, mouseY))
-                this.resumeStartOverSelected = true;
+            int over = this.ResumeButtonAt(mouseX, mouseY);
+            if (over >= 0)
+                this.resumeSelected = over;
         }
 
         if (now.MouseLeft && !before.MouseLeft)
         {
-            if (this.resumeContinueButton!.Contains(mouseX, mouseY))
+            int hit = this.ResumeButtonAt(mouseX, mouseY);
+            if (hit >= 0)
             {
-                this.resumeStartOverSelected = false;
-                answered = true;
-            }
-            else if (this.resumeStartOverButton!.Contains(mouseX, mouseY))
-            {
-                this.resumeStartOverSelected = true;
+                this.resumeSelected = hit;
                 answered = true;
             }
         }
@@ -52,7 +65,13 @@ internal sealed partial class NonogramMinigame
         if (!answered)
             return;
 
-        if (this.resumeStartOverSelected)
+        if (this.resumeSelected == 2)
+        {
+            this.OpenKeys(Stage.Resume);
+            return;
+        }
+
+        if (this.resumeSelected == 1)
         {
             RunSetup? fresh = this.startOver?.Invoke();
             if (fresh is null)
@@ -73,15 +92,62 @@ internal sealed partial class NonogramMinigame
         this.levelTitleMs = 0;
     }
 
-    /// <summary>The title screen of Endless Mode: a mark button, Enter, Y or a click on Start begins the run.</summary>
+    /// <summary>The button of the question about a saved run under a point: 0 Continue, 1 Start over, 2 Keys, or -1.</summary>
+    private int ResumeButtonAt(int x, int y)
+    {
+        if (this.resumeContinueButton!.Contains(x, y))
+            return 0;
+
+        if (this.resumeStartOverButton!.Contains(x, y))
+            return 1;
+
+        return this.resumeKeysButton is not null && this.resumeKeysButton.Contains(x, y) ? 2 : -1;
+    }
+
+    /// <summary>The title screen of Endless Mode: left and right choose Start or Keys, a mark button, Enter, Y or a click answers.</summary>
     private void ReadEndlessTitle(InputSample now, InputSample before)
     {
+        if (now.Left && !before.Left)
+            this.endlessKeysSelected = false;
+        else if (now.Right && !before.Right && this.endlessKeysButton is not null)
+            this.endlessKeysSelected = true;
+
         bool start = (now.Finish && !before.Finish) || (now.Contains && !before.Contains) || (now.NotContains && !before.NotContains);
-        if (!start && now.MouseLeft && !before.MouseLeft)
-            start = this.startButton!.Contains(Game1.getMouseX(), Game1.getMouseY());
+
+        int mouseX = Game1.getMouseX();
+        int mouseY = Game1.getMouseY();
+        if (mouseX != this.lastMouseX || mouseY != this.lastMouseY)
+        {
+            this.lastMouseX = mouseX;
+            this.lastMouseY = mouseY;
+            if (this.startButton!.Contains(mouseX, mouseY))
+                this.endlessKeysSelected = false;
+            else if (this.endlessKeysButton is not null && this.endlessKeysButton.Contains(mouseX, mouseY))
+                this.endlessKeysSelected = true;
+        }
+
+        if (now.MouseLeft && !before.MouseLeft)
+        {
+            if (this.startButton!.Contains(mouseX, mouseY))
+            {
+                this.endlessKeysSelected = false;
+                start = true;
+            }
+            else if (this.endlessKeysButton is not null && this.endlessKeysButton.Contains(mouseX, mouseY))
+            {
+                this.endlessKeysSelected = true;
+                start = true;
+            }
+        }
 
         if (!start)
             return;
+
+        if (this.endlessKeysSelected)
+        {
+            this.OpenKeys(Stage.EndlessTitle);
+            return;
+        }
 
         this.currentStage = Stage.Puzzle;
         this.PlayEndlessCue();
