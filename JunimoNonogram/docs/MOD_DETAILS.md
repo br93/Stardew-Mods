@@ -1,7 +1,7 @@
 # Junimo Nonogram: details
 
-This file describes the mod as it is planned for version 1.0.0. Nothing of the game is built yet, and this file will be
-checked against the code as each part is built. In-game text is in English.
+This file describes the mod, version 1.0.0. It was checked against the code in the last step of the work (every file and
+name it mentions is in the code). In-game text is in English.
 
 ## Contents
 
@@ -12,8 +12,9 @@ checked against the code as each part is built. In-game text is in English.
 5. [Rewards and marks](#5-rewards-and-marks)
 6. [Controls](#6-controls)
 7. [What the mod keeps in the save](#7-what-the-mod-keeps-in-the-save)
-8. [Planned](#8-planned)
+8. [How it was built](#8-how-it-was-built)
 9. [Where the code is](#9-where-the-code-is)
+10. [Console commands](#10-console-commands)
 
 ## 1. What the mod does
 
@@ -23,7 +24,7 @@ The rewards and marks of Junimo Kart are the same. Journey of the Prairie King i
 ## 2. The machine
 
 - The Skull Key is still needed, as in Junimo Kart.
-- The machine has three modes: Progress Mode, Endless Mode and Free Mode (Free Mode is the third option, between Endless Mode and Exit; it shows in the same machines and at the same moment as Endless Mode, that is, in the Saloon once the player has the Skull Key, and in the arcade system of the farm).
+- The question of the machine has five answers: Progress Mode, Endless Mode, Free Mode, Change Keys and Exit (Free Mode and Change Keys sit between Endless Mode and Exit; it shows in the same machines and at the same moment as Endless Mode, that is, in the Saloon once the player has the Skull Key, and in the arcade system of the farm).
 - The portable machine opens the nonogram too.
 - Game time is paused while the nonogram is open.
 
@@ -91,13 +92,13 @@ Mouse, keyboard and gamepad. By default they follow the options of the game.
 | List of Free Mode: change the tab ("All" or "To do") | Click on the tab | Left, Right | D-pad left, right |
 | List of Free Mode: open a puzzle | Click | Enter, or a mark button | Y, A or X |
 
-A "Change keys" screen lets you choose others for four actions: Contains, Does not contain, Finish and Leave, each with a key and a gamepad button. It opens with the answer "Change Keys" of the question of the machines (between Free Mode and Exit), and with the "Keys" button of the question about a saved Progress Mode run and of the title screen of Endless Mode (choose it with left and right, the mouse, or the mark buttons). Choose an action (up and down, or the mouse; left and right go between "Reset" and "Done"), press Enter, A or click, and then press the key or the gamepad button to give it. If another action already has that key or button, the two swap, and the line under the buttons says so. Esc cancels the waiting; Esc or B go back; "Reset" goes back to the game's keys; "Done" goes back. Esc always leaves, and it can't be given to an action. The keys which move the cursor, Start and the D-pad can't be given either. The mouse is not changed: the left button marks "contains" and the right one "does not contain". The choices are kept in each save.
+A "Change Keys" screen lets you choose others for four actions: Contains, Does not contain, Finish and Leave, each with a key and a gamepad button. It opens with the answer "Change Keys" of the question of the machines (between Free Mode and Exit), and with the "Keys" button of the question about a saved Progress Mode run and of the title screen of Endless Mode (choose it with left and right, the mouse, or the mark buttons). Choose an action (up and down, or the mouse; left and right go between "Reset" and "Done"), press Enter, A or click, and then press the key or the gamepad button to give it. If another action already has that key or button, the two swap, and the line under the buttons says so. Esc cancels the waiting; Esc or B go back; "Reset" goes back to the game's keys; "Done" goes back. Esc always leaves, and it can't be given to an action. The keys which move the cursor, Start and the D-pad can't be given either. The mouse is not changed: the left button marks "contains" and the right one "does not contain". The choices are kept in each save.
 
 ## 7. What the mod keeps in the save
 
 All in the save of the player (`modData`), under the key prefix `br93.JunimoNonogram/`. There are no settings files. So far it holds up to thirteen texts: the keys the player changed (`br93.JunimoNonogram/keys/contains/key`, `/pad`, and the same for `not-contains`, `finish` and `leave`; an action which was not changed has none), and the others: the puzzles solved in each mode (`br93.JunimoNonogram/done-progress`, `done-endless` and `done-free`, the ids of the puzzles split by tabs), and `br93.JunimoNonogram/progress`, the saved Progress Mode run (the format version, the next puzzle, and the 30 puzzles, split by tabs), and `br93.JunimoNonogram/endless-best`, the best Endless Mode score (one number).
 
-## 8. Planned
+## 8. How it was built
 
 Built so far (step 2, tested; step 3, tested): when Junimo Kart opens, it is replaced with a test screen which shows the
 mode and leaves with Esc.
@@ -135,9 +136,9 @@ Step 6c-2, the board and Mr. Qi's order (tested, passed): `EndlessBoard` is the 
 
 Step 6c-3, Free Mode and the achievement (tested, passed): `FreeListMinigame` is the list. `FreeListState` has its lines (for each level from 1 to 6, a title and the puzzles by name, ignoring the case) and where the player is (the chosen line, never a title; the first line shown), and is checked by `nonogram_test`. Only the lines which show are measured (a name too wide is cut once) and drawn, and nothing new is made while drawing. The mouse wheel, the arrows, Page Up/Down (LB/RB), Home/End (LT/RT), a click or a drag on the scroll bar, and pointing at a line with the mouse, all work; Enter, Y, A, X or a click opens the chosen puzzle. The puzzle opens in a `NonogramMinigame` which the list holds (the list has no music, the puzzle has the music of the test screens); Continue or Leave comes back to the list on the same line. Esc, or B, in the list leaves it at once. `PuzzleDoneStore` keeps which puzzles were solved in each mode in the data of the save; Progress Mode and Endless Mode mark the puzzle the moment it is solved, and Free Mode marks it when the screen says "Solved!". The Stardrop is read once from the item `(O)434` of the game. `NonogramAchievement` (id 930100, `Data/Achievements`) is given by `Game1.getAchievement` when the number of puzzles solved in any mode reaches the size of the pool. The list has two tabs: "All" and "To do". "To do" is made (a new `FreeListState` over the puzzles not solved in any mode, with its own cut names and sizes) each time the tab is chosen and each time a puzzle of it ends, so a puzzle just solved leaves the list and the chosen line goes to the next one (`FreeListState.Restore`); "All" is kept as it was left. "To do" has no columns of modes, and when empty it shows the line "Everything is done!". The test commands are `nonogram_open free list`, and `nonogram_done [almost|reset]`.
 
-Step 6d, puzzles with nothing to cross (written, to be tested): `NonogramPuzzle.HasNothingToCross` is true when every cell which is not filled in the answer is in a row or a column with the clue 0, that is, when the crosses the puzzle starts with already take all of them and what is left is to fill everything. `SpriteScanner` treats such a puzzle like one that line logic can't solve (it tries the next way to cut the sprite, and if none works the sprite is left out, counted as "nothing left to cross"). The pool was made again with `tools/make_pool.py` from the new scan: 828 puzzles (level 1: 38, 2: 82, 3: 116, 4: 150, 5: 202, 6: 240). Six puzzles of the old pool were like that (Outlet, Eye Patch, Cork Bobber, Combined Ring, Art Photo 2, Sandstone); Outlet and Art Photo 2 came back with another cut of the sprite, the other four left. `nonogram_pool check` also reports the puzzles of the pool which are like that.
+Step 6d, puzzles with nothing to cross (tested, passed): `NonogramPuzzle.HasNothingToCross` is true when every cell which is not filled in the answer is in a row or a column with the clue 0, that is, when the crosses the puzzle starts with already take all of them and what is left is to fill everything. `SpriteScanner` treats such a puzzle like one that line logic can't solve (it tries the next way to cut the sprite, and if none works the sprite is left out, counted as "nothing left to cross"). The pool was made again with `tools/make_pool.py` from the new scan: 828 puzzles (level 1: 38, 2: 82, 3: 116, 4: 150, 5: 202, 6: 240). Six puzzles of the old pool were like that (Outlet, Eye Patch, Cork Bobber, Combined Ring, Art Photo 2, Sandstone); Outlet and Art Photo 2 came back with another cut of the sprite, the other four left. `nonogram_pool check` also reports the puzzles of the pool which are like that.
 
-Step 8, the "Change keys" screen (tested, passed): `KeyBindings` (in `src/Run/`) keeps the key and the gamepad button of the four actions. It starts from the options of the game (the use tool button, the action button and the menu button, and X, A, Y and B on a gamepad, Enter for Finish), and keeps in the save only what was changed, through `IKeyStore` (the player's `modData`, or memory for the checks). Giving an action a key or a button which another has makes the two swap, as in Moonlit Confections. `NonogramInput` reads the keys of the actions from it each tick (arrays, nothing new is made). `KeysScreen` is drawn by the puzzle screen (the stage `Keys`) and reads the keyboard and the gamepad itself while a key is being chosen; the list of the keys held is made only then. The test command `nonogram_open keys` opens it alone, and so does the answer "Change Keys" of the machines (`MachinePatch` adds it with "Free Mode", and opens the screen for `MinecartGame_Keys`).
+Step 8, the "Change Keys" screen (tested, passed): `KeyBindings` (in `src/Run/`) keeps the key and the gamepad button of the four actions. It starts from the options of the game (the use tool button, the action button and the menu button, and X, A, Y and B on a gamepad, Enter for Finish), and keeps in the save only what was changed, through `IKeyStore` (the player's `modData`, or memory for the checks). Giving an action a key or a button which another has makes the two swap, as in Moonlit Confections. `NonogramInput` reads the keys of the actions from it each tick (arrays, nothing new is made). `KeysScreen` is drawn by the puzzle screen (the stage `Keys`) and reads the keyboard and the gamepad itself while a key is being chosen; the list of the keys held is made only then. The test command `nonogram_open keys` opens it alone, and so does the answer "Change Keys" of the machines (`MachinePatch` adds it with "Free Mode", and opens the screen for `MinecartGame_Keys`).
 
 Step 6c-4, Free Mode in the machines (tested, passed): `MachinePatch` has two Harmony patches, both on the question of the Junimo Kart machines (in the code of the game: the question with the key `MinecartGame`, made by the tile action `Arcade_Minecart` of the Saloon, which needs the Skull Key, and by the arcade system of the farm). The first runs when a box with answers is made (the constructor of `DialogueBox`) and, if the question being asked has the key `MinecartGame` and has the answer `Endless`, puts the answer `Free` ("Free Mode", from the i18n) before `Exit`. The second runs when an answer is handled (`GameLocation.answerDialogueAction`) and, for `MinecartGame_Free`, opens the list of Free Mode in place of the kart. Nothing else is touched. If one of the two methods is not found at the start, the log warns and the machines keep two options.
 
@@ -150,9 +151,23 @@ texts), `docs/`, `tools/` (scripts which are not part of the mod) and `preview/`
 | Folder | What is in it |
 |--------|---------------|
 | `src/ModEntry.cs` | The entry of the mod: the console commands, the new name of the game in the game's texts, the start of a run and its rewards |
-| `src/Patches/` | `KartPatch`: the Harmony patch which takes Junimo Kart's place. `MachinePatch`: the two patches which add "Free Mode" to the question of the machines |
+| `src/Patches/` | `KartPatch`: the Harmony patch which takes Junimo Kart's place. `MachinePatch`: the two patches which add "Free Mode" and "Change Keys" to the question of the machines |
 | `src/Puzzle/` | The logic of the nonogram, without a screen: `NonogramPuzzle` (cells, clues, check), `LineSolver`, `GridGroups` (the thick lines), `PuzzleController` (cursor and marking) |
 | `src/Screen/` | The minigame screen: `NonogramMinigame` (split by subject in `.Input`, `.Actions`, `.Draw` and `.Layout`), `PuzzleView`, `UiButton`, `NonogramInput`, `KeysScreen`, `GameTexts`, `MinigameMusic` |
 | `src/Run/` | Free Mode: `FreeListState` (the lines and the chosen line), `PuzzleDoneStore` (what was solved in each mode) and `NonogramAchievement`. Progress Mode: `ProgressRun` (the 30 puzzles and where the player is) and `RunProgressStore` (the saved run). Endless Mode: `EndlessRun` (the draw, the number, the score), `EndlessScore` (the points), `EndlessBestStore` (the best score) and `EndlessBoard` (the board of scores of the game and the special orders) |
 | `src/Pool/` | Where the puzzles come from: `PuzzlePool` (the list in `assets/puzzles.json`), `SpriteCut` (a sprite becomes cells), `SpriteScanner` (the tool which makes the list) |
 | `src/Testing/` | Only for testing the mod: `LogicSelfTest` (the `nonogram_test` command) and `TestPuzzles` |
+
+## 10. Console commands
+
+The mod adds seven commands to the SMAPI console. Five are for testing the mod and don't change how the game plays; they cost nothing while playing, because they are only registered when the game starts. `nonogram_scan` is the tool which makes the list of puzzles. Every command says how to use it when you type `help <name>`.
+
+| Command | What it does |
+|---|---|
+| `nonogram_open` | Opens a puzzle, a whole Progress Mode run, Endless Mode, the list of Free Mode or the "Change Keys" screen, without Junimo Kart (`nonogram_open keys`, `nonogram_open free list`, `nonogram_open endless`, `nonogram_open progress run`) |
+| `nonogram_progress` | Shows the saved Progress Mode run of this save; `clear` erases it |
+| `nonogram_endless` | Shows the best Endless Mode score of this save; `clear` erases it |
+| `nonogram_done` | Shows how many puzzles were solved in each mode; `almost` leaves only the first puzzle of the list undone; `reset` erases all the marks and the achievement |
+| `nonogram_test` | Runs the checks of the logic (104) and writes the results to the log |
+| `nonogram_pool` | Shows how many puzzles each level has; with `check` it builds all of them from the sprites and reports the failures and the puzzles with nothing to cross |
+| `nonogram_scan` | Goes through the sprites of the game and writes `scan-result.json` in the mod folder, from which `tools/make_pool.py` makes `assets/puzzles.json` |

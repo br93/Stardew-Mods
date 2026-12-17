@@ -251,7 +251,7 @@ Preparation: build and copy the mod, start the game, load a save and run `nonogr
 | 2 | Run `nonogram_test` in the SMAPI console | 73 passed, 0 failed |
 | 3 | Look at the Finish button, then mark all cells but one, then mark the last one | Finish is dimmed at the start and while one cell is empty. It is bright when every cell has a mark. Pressing it while dimmed does nothing |
 | 4 | Stars on the 9 cells of the cross (the middle row and the middle column), X on the other 16. Click Finish | A green "Solved!" above the buttons, and the log says "[test] Finish pressed: the puzzle is Correct." Mark or clear any cell: the message goes away |
-| 5 | Change one cell to the wrong mark and press Finish | A red text: "Something isn't right yet. Fix it and press Finish again, or restart." and the log says "... is Wrong." It doesn't say where the mistake is. Fix the cell without Restart and press Finish again: "Solved!" |
+| 5 | Change one cell to the wrong mark and press Finish | A red text: "Not quite right yet. Fix it and press Finish again, or restart." and the log says "... is Wrong." It doesn't say where the mistake is. Fix the cell without Restart and press Finish again: "Solved!" |
 | 6 | Clear everything (Restart). Put a star at the top of the middle column (cell 3 of the top row) | The clue of the top row (1) fades. The column is not done yet. Fill the 5 cells of the middle column with stars: its clue (5) fades, and the middle row's too. Put a star next to the first one in the top row: the top row's clue stops being faded. Change that star to an X: it fades again |
 | 7 | Run `nonogram_open progress wide`. Look at the second row | Its clue (0) is faded from the start, because there is nothing to mark. Put a star in that row: it stops being faded |
 | 8 | Keyboard: move the cursor to the last row and press the down arrow once. Then left and right. Then up | The Finish button gets a yellow outline and the grid highlight disappears. Left and right change between Finish and Restart. Up goes back to the grid, on the same cell as before. Holding down at the last row doesn't jump to the buttons: you need a new press |
@@ -524,7 +524,7 @@ Preparation: build the mod and start a save. Start the tests of saved runs (19 o
 | 11 | Run `nonogram_open progress run 4` | It starts with "Level 4" and a harder puzzle, with 5 squares: the first one gold |
 | 12 | Run `nonogram_open progress run skip` | It starts with "Level 6", and the fifth square is the gold one (the last puzzle of the run) |
 | 13 | Before solving, in the SMAPI console run `debug seenmail JunimoKart false` (it removes the "JunimoKart" flag from the save, if it had it). Then solve the puzzle of test 12 and press Finish | In the SMAPI console: "[test] The letter 'JunimoKart' was queued for tomorrow." and "[test] The message to the players was sent." A message may show in the chat, and it names "Junimo Nonogram": tell me what it says |
-| 14 | Press Continue | The credits: five lines in the middle of a dark screen: "Junimo Nonogram", "You solved all 30 puzzles!", "Every picture came from the world of Stardew Valley.", "Thank you for playing.", "A mod by br93". Any button leaves (also try Esc, and the mouse, in other runs): the game goes back to the world |
+| 14 | Press Continue | The credits: five lines in the middle of a dark screen: "Junimo Nonogram", "You solved all 30 puzzles!", "Every picture came from Stardew Valley itself.", "Thank you for playing.", "A mod by br93". Any button leaves (also try Esc, and the mouse, in other runs): the game goes back to the world |
 | 15 | After the credits, run `debug sleep` (it ends the day at once) and, in the morning, open the mailbox next to the farmhouse door. Read the letter and hold the mouse over the item attached to it | A letter from the "Junimo Nonogram Development Team" which says "You beat all the levels in 'Junimo Nonogram'..." and "Your prize: a home version of Junimo Nonogram!", with the "Junimo Nonogram Arcade System" attached, and its description "Play 'Junimo Nonogram' at home!". The title of the letter is "Junimo Nonogram Success!" |
 | 16 | Run `nonogram_open progress run skip` again, solve the puzzle, press Finish, and read the SMAPI console | "[test] The player already has or will receive the letter 'JunimoKart', so it wasn't queued again." and the message to the players is sent again. Then run `debug sleep`: no second letter in the mailbox the next morning |
 | 17 | Run `debug skullkey`, `debug time 1400` and `debug warp Saloon`, walk to the Junimo Kart machine (the one in the room with two arcade machines; its question box is titled "Junimo Nonogram"), use it and choose Progress Mode. Then leave (Esc, Leave) and run `debug minegame` and `debug minegame infinite` | The machine and `debug minegame` start a run like in test 2 ("Level 1" first). `debug minegame infinite` (Endless Mode) still opens the test cross until step 6c |
@@ -699,7 +699,7 @@ Result: all tests passed (1 to 10).
 - That the Saloon of 1.6.15 and the arcade system of the farm make their question the way the 1.6 code I read does (the code is from a decompiled 1.6 of the game, not from 1.6.15 itself). Tests 2 and 9 show it.
 - That the box with answers is made by the constructor `DialogueBox(string, Response[], int)` for this question: if the question shows with only three answers, tell me and send the log.
 
-## Step 8: "Change keys" screen (tested, passed)
+## Step 8: "Change Keys" screen (tested, passed)
 
 What it does: the player can choose the key and the gamepad button of four actions: Contains, Does not contain, Finish and Leave. The screen opens with the button "Keys" of the question about a saved Progress Mode run, and of the title screen of Endless Mode. If another action already has the key or button, the two swap. The choices are kept in each save, and only what was changed.
 Preparation: build the mod and start a save. `nonogram_open keys` opens the screen alone (over a dark screen, with no music); Done leaves. By default the keys are the game's: C (use tool) for Contains, X (action) for Does not contain, Enter for Finish and E (menu) for Leave; on the gamepad X, A, Y and B.
@@ -707,25 +707,25 @@ Preparation: build the mod and start a save. `nonogram_open keys` opens the scre
 | # | Do this | Expected |
 |---|---------|----------|
 | 1 | Build the mod and run `nonogram_test` | The build passes and the log says 104 passed, 0 failed (it was 103 before step 6d) |
-| 2 | Run `nonogram_open keys` | The screen "Change keys" with a text of how to use it, the columns "Keyboard" and "Gamepad", four lines (Contains, Does not contain, Finish, Leave) with the keys of the game and X, A, Y, B, and the buttons "Reset" and "Done". The first line has a gold border. The help line at the bottom says "Esc or B: back." |
+| 2 | Run `nonogram_open keys` | The screen "Change Keys" with a text of how to use it, the columns "Keyboard" and "Gamepad", four lines (Contains, Does not contain, Finish, Leave) with the keys of the game and X, A, Y, B, and the buttons "Reset" and "Done". The first line has a gold border. The help line at the bottom says "Esc or B: back." |
 | 3 | Press down four times, then right, then left, then up. Do the same with the D-pad of the gamepad | Down goes through the four lines and then to "Reset", and from there it wraps to the first line. Right on "Reset" goes to "Done", and left goes back. Up on "Reset" or "Done" goes to the last line, and up on the first line goes to "Reset". The mouse over a line or a button chooses it too |
 | 4 | Choose "Contains" and press Enter. Wait a moment | The line says "Press a key or a gamepad button... Esc cancels." in green, in place of the key and the button. Press Esc: the line shows its key again and nothing changed |
 | 5 | Choose "Contains", press Enter, then press the Q key | The line shows Q, and under the buttons: "Contains is now Q." in green. Do the same with the gamepad (A on a line, then press LB): the column Gamepad shows LB |
-| 6 | Choose "Does not contain", Enter, then press Q (the key Contains has now) | "Does not contain and Contains swapped." The line of Does not contain shows Q and the one of Contains shows the key Does not contain had (X). Do the same with a gamepad button which another line has: the two swap |
+| 6 | Choose "Does not contain", Enter, then press Q (the key Contains has now) | "Does not contain and Contains swapped keys." The line of Does not contain shows Q and the one of Contains shows the key Does not contain had (X). Do the same with a gamepad button which another line has: the two swap |
 | 7 | Choose a line, Enter, then press Esc, W (or the key which moves up), the D-pad, and Start | Esc cancels. The others are refused with "That key can't be used." or "That button can't be used.", the line keeps waiting, and nothing is given |
 | 8 | Click a line with the mouse, then press a key | The click starts the waiting and the key is given, as with Enter. The click which started it is not taken as the key |
-| 9 | Press Reset | All lines go back to the keys of the game (C, X, Enter, E and X, A, Y, B) and the text says "Back to the keys of the game." Press Done: the screen closes (the test command leaves the game) |
+| 9 | Press Reset | All lines go back to the keys of the game (C, X, Enter, E and X, A, Y, B) and the text says "Back to the game's own keys." Press Done: the screen closes (the test command leaves the game) |
 | 10 | Run `nonogram_open keys`, give Contains the key Q and Leave the key P, press Done. Open a puzzle with `nonogram_open progress` | In the puzzle, Q marks "contains" and C does nothing. P opens the question "leave?" and Esc opens it too |
 | 11 | Quit to the title and load the same save again. Run `nonogram_open keys` | Contains is still Q and Leave is still P: the choices are in the save. Another save of yours has the game's keys |
 | 12 | Run `nonogram_progress clear`, then `nonogram_open progress run`, solve the first puzzle (Finish, then Continue), press Esc and Leave. Run `nonogram_open progress run` once more | The question "Continue your run?" has three buttons: Continue, Start over and Keys. Left and right choose them, and so does the mouse |
-| 13 | Choose "Keys" (Enter or a click) | The screen "Change keys" opens. Change something and press Done: the question about the run is back with "Keys" chosen, and Continue still works |
+| 13 | Choose "Keys" (Enter or a click) | The screen "Change Keys" opens. Change something and press Done: the question about the run is back with "Keys" chosen, and Continue still works |
 | 14 | Run `nonogram_open endless` | The title screen has the buttons "Start" and "Keys" side by side, under the board. Left and right choose; Keys opens the screen, and Done goes back to the title screen. Start begins the run |
 | 15 | On both, press Esc on the question or the title | The question and the title still leave with Esc as before. Esc in the screen of the keys goes back to it, not out of the game |
 | 16 | With the gamepad: choose a line with up and down, A to wait, then press a button; B goes back | It works as with the keyboard. The A which chose the line is not taken as the button |
 | 17 | Resize the window (or change the size in the options of the game) with the screen open | The text, the lines and the buttons are placed again with no overlap |
 
 | 18 | `debug skullkey`, `debug warp Saloon`, use the machine | The question has five answers: Progress Mode, Endless Mode, Free Mode, Change Keys, Exit |
-| 19 | Choose "Change Keys" | The screen "Change keys" opens by itself, with no puzzle behind it and no music. The log has no line "Junimo Kart was replaced with the nonogram" |
+| 19 | Choose "Change Keys" | The screen "Change Keys" opens by itself, with no puzzle behind it and no music. The log has no line "Junimo Kart was replaced with the nonogram" |
 | 20 | Change a key, press Done (or Esc, or B on the gamepad) | You are back in the Saloon and can walk. Use the machine again: the same five answers, and the key you changed is still changed (open a puzzle to see it) |
 | 21 | If the save has the arcade system of the farm, use it | The same five answers, and "Change Keys" opens the screen |
 | 22 | Choose Free Mode, Progress Mode and Exit | They work as before (Free Mode opens the list, Exit only closes the box) |
@@ -737,7 +737,7 @@ Result: all tests passed (1 to 22).
 - That `Farmer.modData` accepts the keys of `ModDataKeyStore` like the other stores of the mod (the same calls are used), and that a swapped key is seen at once by the puzzle (tests 6 and 10).
 - That a gamepad button pressed while waiting is not also seen as a key (the game can send a key for a button): test 16.
 
-## Step 6d: no puzzle with nothing to cross
+## Step 6d: no puzzle with nothing to cross (tested, passed)
 
 What it does: the scan of the sprites leaves out a puzzle where the lines with the clue 0 (which start crossed out) already take every cell which is not filled in the answer, so all that is left is to fill every empty cell, with no logic. It is done in two parts: the scan now makes the check, and the pool (`assets/puzzles.json`) is made again from a new scan. `nonogram_pool check` tells if any puzzle of the pool is still like that.
 Preparation: build the mod and load a save.
@@ -752,6 +752,23 @@ Preparation: build the mod and load a save.
 | 6 | Run `nonogram_open progress run` and `nonogram_open endless` and solve a puzzle in each | Both start and play as before |
 | 7 | If you had a saved Progress Mode run with a puzzle which left the pool, open the Progress Mode of the machine | The run starts from zero (the log says the saved run doesn't match the pool) |
 
-## Step 9: final docs
+Result: all tests passed (1 to 7).
 
-Nothing to test.
+## Step 9: final docs and texts (finished, not tested)
+
+What it does: the texts of the game were read phrase by phrase and three were changed (the message of a wrong puzzle, the line of the credits about the pictures, and three lines of the "Change Keys" screen); the README, the docs, the manifest (it needs SMAPI 4.5.2) and the license (MIT) were finished. The tests below only look at what changed. The author decided not to run them and closed the step as finished.
+Preparation: build the mod and load a save.
+
+| # | Do this | Expected |
+|---|---------|----------|
+| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 104 passed, 0 failed |
+| 2 | Look at the SMAPI lines when the game starts | "Junimo Nonogram 1.0.0 by br93" is in the list of mods, with no warning about the version of SMAPI |
+| 3 | Run `nonogram_open progress cross`, mark one cell with the wrong mark and press Finish | A red text: "Not quite right yet. Fix it and press Finish again, or restart." |
+| 4 | Run `nonogram_open progress run skip`, solve the puzzle (the last of the run) and press Finish, then Continue | The credits show "Every picture came from Stardew Valley itself." between "You solved all 30 puzzles!" and "Thank you for playing." |
+| 5 | Run `nonogram_open keys` | The title of the screen is "Change Keys" |
+| 6 | Choose "Does not contain", Enter, then press the key Contains has now | The text says "Does not contain and Contains swapped keys." |
+| 7 | Press Reset | The text says "Back to the game's own keys." |
+
+Not tested by me, only read: the README, the `LICENSE` and `docs/MOD_DETAILS.md` against the code (every file and name in it exists; the last section lists the console commands).
+
+Result: not tested. The author closed the step, and with it the whole work, as finished.

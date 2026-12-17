@@ -2,9 +2,9 @@
   "Name": "Junimo Nonogram",
   "Author": "br93",
   "Version": "1.0.0",
-  "Description": "Replaces Junimo Kart in the Stardrop Saloon with a nonogram puzzle game, with the same rewards.",
+  "Description": "Replaces Junimo Kart in the Stardrop Saloon and the farm arcade with a nonogram puzzle game: Progress, Endless and Free Mode, with the same rewards.",
   "UniqueID": "br93.JunimoNonogram",
   "EntryDll": "JunimoNonogram.dll",
-  "MinimumApiVersion": "4.0.0",
+  "MinimumApiVersion": "4.5.2",
   "UpdateKeys": []
 }

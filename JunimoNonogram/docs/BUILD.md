@@ -7,7 +7,7 @@ The mod is built from source with `build.sh`, which is meant for Linux. For what
 To play:
 
 - Stardew Valley 1.6 on Linux.
-- [SMAPI](https://smapi.io) 4.0.0 or later, as set in `manifest.json`.
+- [SMAPI](https://smapi.io) 4.5.2 or later, as set in `manifest.json`.
 
 To build:
 
