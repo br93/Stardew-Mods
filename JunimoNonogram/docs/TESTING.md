@@ -465,10 +465,10 @@ part of the mod (the list has only where each sprite is in the game: texture, cu
 played, the mod reads that one sprite from the game's own texture, makes the grid and takes the colors of the picture for the reveal.
 `tools/make_pool.py` makes the list again from a `scan-result.json` when needed; it isn't part of the installed mod.
 
-The pool, as decided (changed in 6c-3: the 9 puzzles of level 0 were taken out, so it has 832): 841 puzzles, all made from the dark or the light parts of a sprite (no silhouettes, no clothes, wallpapers or floors).
+The pool, as decided (changed in 6c-3: the 9 puzzles of level 0 were taken out; changed in 6d: the puzzles with nothing to cross were taken out, so it has 828): 828 puzzles, all made from the dark or the light parts of a sprite (no silhouettes, no clothes, wallpapers or floors).
 The level of a puzzle comes from its **difficulty = the numbers in all its clues + its cells divided by 8**, which grows with the gaps in the
 lines and with the size of the grid: level 1 below 36, level 2 from 36, level 3 from 48, level 4 from 60, level 5 from 74 and level 6 from 95.
-A puzzle with a side under 5 is only for Free Play. Counts: level 1: 42, level 2: 82, level 3: 116, level 4: 150, level 5: 202, level 6: 240,
+A puzzle with a side under 5 is only for Free Play. Counts: level 1: 38, level 2: 82, level 3: 116, level 4: 150, level 5: 202, level 6: 240,
 only Free Play: 9. When the Progress Mode comes (6b), each run draws 5 puzzles per level from the level's list, easiest first, and avoids the
 ones of the last run. Free Play uses the whole list.
 
@@ -479,8 +479,8 @@ Preparation: build and copy the mod, start the game and load a save. Close every
 | # | What to do | What should happen |
 |---|---|---|
 | 1 | Build the mod | The build passes. If it fails, send me the error |
-| 2 | Run `nonogram_pool` | "The pool has 832 puzzles" (from 6c-3; 841 before), no line "only Free Play", and level 1: 42, level 2: 82, level 3: 116, level 4: 150, level 5: 202, level 6: 240 |
-| 3 | Run `nonogram_pool check` | It builds every puzzle from the sprites. "Built 832 of 832 puzzles in ... ms (0 failed)" (841 before 6c-3). If some fail, the log says which and why: send me those lines. Write down the time |
+| 2 | Run `nonogram_pool` | "The pool has 828 puzzles" (from 6d; 832 before), no line "only Free Play", and level 1: 38, level 2: 82, level 3: 116, level 4: 150, level 5: 202, level 6: 240 |
+| 3 | Run `nonogram_pool check` | It builds every puzzle from the sprites. "Built 828 of 828 puzzles in ... ms (0 failed, 0 with nothing to cross)" (832 before 6d). If some fail, the log says which and why: send me those lines. Write down the time |
 | 4 | Run `nonogram_open progress pool 1` | A small, easy puzzle (about 6 to 13 cells on its biggest side, with few numbers in the clues). The header does NOT have the name of the item (the name only shows after solving). Solve it (the clues are enough) and press Finish |
 | 5 | Look at the reveal | The **whole sprite** appears in its colors, in about half a second, not in plain green. It looks like the item (compare it with the item in the game) |
 | 6 | Run the same command five times, leaving each time (Esc, then Leave) | Different puzzles appear. They are all small |
@@ -494,7 +494,7 @@ Preparation: build and copy the mod, start the game and load a save. Close every
   animals and characters. The `check` command shows which ones fail.
 - That the colors are right: the texture keeps them multiplied by the opacity and I divide them again. Test 5 shows it.
 - That the sprites of the characters (a frame the scan saw) are still the same frame when read again: a frame which changed is skipped.
-- That the game's textures are read fast enough: the `check` time (841 sprites) tells me.
+- That the game's textures are read fast enough: the `check` time (828 sprites) tells me.
 
 ## Step 6b: the Progress Mode run
 
@@ -629,38 +629,38 @@ Result: all tests passed (1 to 14).
 
 ## Step 6c-3: Free Mode and the achievement (tested, passed)
 
-What it does: Free Mode is a list of all the 832 puzzles. For each level from 1 to 6 there is a title ("Level 1"...) and under it the puzzles by name. Each line has the name, the size of the grid (width x height) and
-three columns P, E and F (Progress, Endless, Free): a Stardrop shows in the column of each mode where that puzzle was solved. The top has "Free Mode" and "Done: N / 832"
+What it does: Free Mode is a list of all the 828 puzzles. For each level from 1 to 6 there is a title ("Level 1"...) and under it the puzzles by name. Each line has the name, the size of the grid (width x height) and
+three columns P, E and F (Progress, Endless, Free): a Stardrop shows in the column of each mode where that puzzle was solved. The top has "Free Mode" and "Done: N / 828"
 (the puzzles solved in any mode). A puzzle chosen opens; Continue or Leave comes back to the list. The list has no score and nothing of a puzzle left halfway is kept. The
-achievement "Nonogram Master" is given when all 832 puzzles were solved, in any mode. The list has two tabs, "All" (the whole list) and "To do" (only the puzzles not solved in any mode, with no columns P E F), chosen with Left and Right, or a click. (The third option of the machine, "Free Mode", is step 6c-4; the list also opens by the command.)
+achievement "Nonogram Master" is given when all 828 puzzles were solved, in any mode. The list has two tabs, "All" (the whole list) and "To do" (only the puzzles not solved in any mode, with no columns P E F), chosen with Left and Right, or a click. (The third option of the machine, "Free Mode", is step 6c-4; the list also opens by the command.)
 Preparation: build the mod, start a save and close every menu. Back up the save: tests 15 to 19 change the marks and the achievement. The commands are typed in the SMAPI console.
 
 | # | Do this | Expected |
 |---|---------|----------|
 | 1 | Build the mod and run `nonogram_test` | The build passes and the log says 98 passed, 0 failed |
-| 2 | Run `nonogram_done reset` | "All the marks were erased and the achievement was taken away." and "... in any mode: 0 of 832. Achievement: False." |
-| 3 | Run `nonogram_open free list` | A dark screen: "Free Mode" at the top, "Done: 0 / 832" under it, the letters P, E and F over three columns, two tabs on the left of that line ("All", chosen, with a gold border, and "To do" in dim letters), and the list below. The first line is "Level 1" (gold, with a line under it), then the puzzles of level 1 by name (Abigail's Bow, Art Photo 2...), each with the size of its grid in dim letters (like "10 x 8", width x height) and no Stardrop. The first puzzle has a gold border. A scroll bar is on the right. No music |
+| 2 | Run `nonogram_done reset` | "All the marks were erased and the achievement was taken away." and "... in any mode: 0 of 828. Achievement: False." |
+| 3 | Run `nonogram_open free list` | A dark screen: "Free Mode" at the top, "Done: 0 / 828" under it, the letters P, E and F over three columns, two tabs on the left of that line ("All", chosen, with a gold border, and "To do" in dim letters), and the list below. The first line is "Level 1" (gold, with a line under it), then the puzzles of level 1 by name (Explosive Ammo, Light Switch...), each with the size of its grid in dim letters (like "10 x 8", width x height) and no Stardrop. The first puzzle has a gold border. A scroll bar is on the right. No music |
 | 4 | Press the down and up arrows (or W and S) once each; then hold down for 3 seconds | The border moves one puzzle at a time, and it jumps over the title "Level 2" when it passes the end of level 1. Held, it moves after a short pause and then at a steady pace. The list moves when the border reaches the edge, and the title of a level comes into view with its first puzzle |
 | 5 | Press Page Down, Page Up, End and Home (the gamepad: LB, RB, LT and RT) | A page moves the border by as many lines as the screen shows. End goes to the last puzzle of the list (level 6, the last name) and shows the end of the list. Home goes back to the first. The scroll bar's thumb follows |
 | 6 | Turn the mouse wheel up and down over the list | The list scrolls three lines for each notch, and the border stays inside the lines shown |
 | 7 | Move the mouse over the lines, then drag the scroll bar's thumb, then click on the empty part of the bar above and below the thumb | The line under the mouse gets the border (a title doesn't). Dragging moves the list. A click above or below the thumb moves one page |
 | 8 | Choose a puzzle with the arrows and press Enter (also try Y, A or X on a gamepad) | The puzzle opens in the usual screen, with "Free Mode" at the top and music of the test screens. No name before it is solved |
-| 9 | Press Esc, then Leave | The list comes back, on the same line, silent. The top still says "Done: 0 / 832" |
-| 10 | Open a puzzle with a click, solve it and press Finish | "Solved! - name". The log says "Free Mode: name is marked as solved in Free Mode (1 of 832 solved in any mode)." |
-| 11 | Press Continue | The list comes back on the same line, with a Stardrop in the column F of that puzzle only, and the top says "Done: 1 / 832" |
+| 9 | Press Esc, then Leave | The list comes back, on the same line, silent. The top still says "Done: 0 / 828" |
+| 10 | Open a puzzle with a click, solve it and press Finish | "Solved! - name". The log says "Free Mode: name is marked as solved in Free Mode (1 of 828 solved in any mode)." |
+| 11 | Press Continue | The list comes back on the same line, with a Stardrop in the column F of that puzzle only, and the top says "Done: 1 / 828" |
 | 12 | Press Esc in the list | The list closes at once, with no question |
-| 13 | Run `nonogram_open endless`, click Start, solve one puzzle (note its name from the line "Solved! - name"), Esc, Leave. Run `nonogram_open free list` and look for that name | The puzzle has a Stardrop in the column E. The top counts it in "Done: N / 832". (Repeat in Progress Mode with `nonogram_open progress run`: the first puzzle gets the Stardrop in column P) |
+| 13 | Run `nonogram_open endless`, click Start, solve one puzzle (note its name from the line "Solved! - name"), Esc, Leave. Run `nonogram_open free list` and look for that name | The puzzle has a Stardrop in the column E. The top counts it in "Done: N / 828". (Repeat in Progress Mode with `nonogram_open progress run`: the first puzzle gets the Stardrop in column P) |
 | 14 | A puzzle with a long name | The name is cut so that it doesn't touch the size column. Open two puzzles and check that the size on the list is the size of the grid of the puzzle (count the columns and rows) |
-| 15 | Run `nonogram_done almost` | The log says the one left is the first of the list (level 1). `nonogram_open free list`: "Done: 831 / 832" and every puzzle but the first has a Stardrop in the column F. The log of the command: "Solved in Free Mode: 831" |
-| 16 | In the list the first puzzle is already chosen (the only one without a Stardrop). Open it, solve it and press Finish | The achievement window of the game shows "Nonogram Master". The log says "[test] The achievement for every puzzle was given." The top: "Done: 832 / 832" |
+| 15 | Run `nonogram_done almost` | The log says the one left is the first of the list (level 1). `nonogram_open free list`: "Done: 827 / 828" and every puzzle but the first has a Stardrop in the column F. The log of the command: "Solved in Free Mode: 827" |
+| 16 | In the list the first puzzle is already chosen (the only one without a Stardrop). Open it, solve it and press Finish | The achievement window of the game shows "Nonogram Master". The log says "[test] The achievement for every puzzle was given." The top: "Done: 832 / 828" |
 | 17 | Open the Collections tab of the menu, and look at the achievements (the Achievements tab) | "Nonogram Master" is there with the description "Solve every puzzle of Junimo Nonogram." (and before test 16 it showed with the pale star) |
 | 18 | Solve the same puzzle again, and run `nonogram_done` | The achievement does not show again. "Achievement: True" |
-| 19 | Run `nonogram_done reset`, then `nonogram_open free list` | "Done: 0 / 832" and no Stardrop. `nonogram_done` says "Achievement: False" |
+| 19 | Run `nonogram_done reset`, then `nonogram_open free list` | "Done: 0 / 828" and no Stardrop. `nonogram_done` says "Achievement: False" |
 | 20 | Resize the window while the list is open (or switch to the window mode and back) | The list is placed again and no line is lost; the chosen line stays in view |
 | 21 | With the gamepad: D-pad, LB/RB, LT/RT, A/X/Y and B in the list and in the puzzle | They work as in the table of controls (MOD_DETAILS, section 6) |
-| 22 | Run `nonogram_done reset`, then `nonogram_open free list`. Press the right arrow (the gamepad: D-pad right) | The tab "To do" gets the gold border, the letters P E F go away, and the list shows all 832 puzzles with "Level 1".. titles; the name has more room and the sizes are at the right edge. The top says "Done: 0 / 832" in both tabs. Press the left arrow: back to "All" with P E F |
+| 22 | Run `nonogram_done reset`, then `nonogram_open free list`. Press the right arrow (the gamepad: D-pad right) | The tab "To do" gets the gold border, the letters P E F go away, and the list shows all 828 puzzles with "Level 1".. titles; the name has more room and the sizes are at the right edge. The top says "Done: 0 / 828" in both tabs. Press the left arrow: back to "All" with P E F |
 | 23 | Click on "To do" and then on "All" with the mouse | Each click changes the tab. Going back to "All" shows the list where you left it (same line, same place) |
-| 24 | In "All" solve a puzzle (open it, Finish, Continue), then press the right arrow | The puzzle you solved is not in "To do" and its level title is still there (the other puzzles of the level remain). "Done: 1 / 832" |
+| 24 | In "All" solve a puzzle (open it, Finish, Continue), then press the right arrow | The puzzle you solved is not in "To do" and its level title is still there (the other puzzles of the level remain). "Done: 1 / 828" |
 | 25 | In "To do" choose a puzzle in the middle of the screen, open it, solve it and press Continue | The list comes back without that puzzle, and the chosen line is the next puzzle, at the same height of the screen. If you press Esc, then Leave, instead (without solving), the puzzle is still there and still chosen |
 | 26 | Run `nonogram_done almost`, then `nonogram_open free list` and go to "To do" | The tab shows one puzzle only: the first of the list, with the title "Level 1", and nothing else. The Stardrops in "All" are as before |
 | 27 | Solve that puzzle from "To do" and press Continue | The achievement window shows (as in test 16). The list comes back to the tab "To do" with no lines and the text "Everything is done!" in the middle; the arrows, Page Up/Down, Home and End do nothing wrong (no error in the log) and Esc leaves |
@@ -683,7 +683,7 @@ Preparation: build the mod and start a save. The commands are typed in the SMAPI
 |---|---------|----------|
 | 1 | Build the mod and run `nonogram_test` | The build passes and the log says 100 passed, 0 failed. At the start of the game the log has no warning about "the question of the Junimo Kart machines" |
 | 2 | Run `debug skullkey`, `debug time 1400` and `debug warp Saloon`, walk to the machine and use it | The box "Junimo Nonogram" has five answers in this order: Progress Mode, Endless Mode, Free Mode, Change Keys (added in step 8), Exit. "Free Mode" is written like the list's title |
-| 3 | Choose Free Mode | The list of Free Mode opens (title "Free Mode", "Done: N / 832", the tabs "All" and "To do", no music). The log has no line "Junimo Kart was replaced with the nonogram" |
+| 3 | Choose Free Mode | The list of Free Mode opens (title "Free Mode", "Done: N / 828", the tabs "All" and "To do", no music). The log has no line "Junimo Kart was replaced with the nonogram" |
 | 4 | Press Esc in the list | You are back in the Saloon, you can walk. Use the machine again: the same five answers |
 | 5 | Choose Progress Mode (or the resume question), leave it with Esc and Leave; then Endless Mode: the title screen, Esc | Both work as before. Choose Exit: the box closes and nothing else happens |
 | 6 | Choose Free Mode, open a puzzle, solve it, press Finish and Continue, then Esc and use the machine again, Free Mode | The puzzle you solved has the Stardrop in the column F, and the count on the top went up by one |
@@ -699,14 +699,14 @@ Result: all tests passed (1 to 10).
 - That the Saloon of 1.6.15 and the arcade system of the farm make their question the way the 1.6 code I read does (the code is from a decompiled 1.6 of the game, not from 1.6.15 itself). Tests 2 and 9 show it.
 - That the box with answers is made by the constructor `DialogueBox(string, Response[], int)` for this question: if the question shows with only three answers, tell me and send the log.
 
-## Step 8: "Change keys" screen
+## Step 8: "Change keys" screen (tested, passed)
 
 What it does: the player can choose the key and the gamepad button of four actions: Contains, Does not contain, Finish and Leave. The screen opens with the button "Keys" of the question about a saved Progress Mode run, and of the title screen of Endless Mode. If another action already has the key or button, the two swap. The choices are kept in each save, and only what was changed.
 Preparation: build the mod and start a save. `nonogram_open keys` opens the screen alone (over a dark screen, with no music); Done leaves. By default the keys are the game's: C (use tool) for Contains, X (action) for Does not contain, Enter for Finish and E (menu) for Leave; on the gamepad X, A, Y and B.
 
 | # | Do this | Expected |
 |---|---------|----------|
-| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 103 passed, 0 failed |
+| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 104 passed, 0 failed (it was 103 before step 6d) |
 | 2 | Run `nonogram_open keys` | The screen "Change keys" with a text of how to use it, the columns "Keyboard" and "Gamepad", four lines (Contains, Does not contain, Finish, Leave) with the keys of the game and X, A, Y, B, and the buttons "Reset" and "Done". The first line has a gold border. The help line at the bottom says "Esc or B: back." |
 | 3 | Press down four times, then right, then left, then up. Do the same with the D-pad of the gamepad | Down goes through the four lines and then to "Reset", and from there it wraps to the first line. Right on "Reset" goes to "Done", and left goes back. Up on "Reset" or "Done" goes to the last line, and up on the first line goes to "Reset". The mouse over a line or a button chooses it too |
 | 4 | Choose "Contains" and press Enter. Wait a moment | The line says "Press a key or a gamepad button... Esc cancels." in green, in place of the key and the button. Press Esc: the line shows its key again and nothing changed |
@@ -730,10 +730,27 @@ Preparation: build the mod and start a save. `nonogram_open keys` opens the scre
 | 21 | If the save has the arcade system of the farm, use it | The same five answers, and "Change Keys" opens the screen |
 | 22 | Choose Free Mode, Progress Mode and Exit | They work as before (Free Mode opens the list, Exit only closes the box) |
 
+Result: all tests passed (1 to 22).
+
 #### Not verified before writing the code (step 8)
 
 - That `Farmer.modData` accepts the keys of `ModDataKeyStore` like the other stores of the mod (the same calls are used), and that a swapped key is seen at once by the puzzle (tests 6 and 10).
 - That a gamepad button pressed while waiting is not also seen as a key (the game can send a key for a button): test 16.
+
+## Step 6d: no puzzle with nothing to cross
+
+What it does: the scan of the sprites leaves out a puzzle where the lines with the clue 0 (which start crossed out) already take every cell which is not filled in the answer, so all that is left is to fill every empty cell, with no logic. It is done in two parts: the scan now makes the check, and the pool (`assets/puzzles.json`) is made again from a new scan. `nonogram_pool check` tells if any puzzle of the pool is still like that.
+Preparation: build the mod and load a save.
+
+| # | Do this | Expected |
+|---|---------|----------|
+| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 104 passed, 0 failed |
+| 2 | Run `nonogram_pool check` with the pool you have now | The log says how many puzzles were built and how many have "nothing to cross", with a line for each (name and id). Send me the list |
+| 3 | Run `nonogram_scan` | The summary has a new line "nothing left to cross: N" (N is how many sprites are left out for this), and the line "accepted" is lower than in the last scan by about that much. The file `scan-result.json` is written in the mod folder. Send it to me |
+| 4 | (With the new `assets/puzzles.json`, 828 puzzles: level 1: 38, 2: 82, 3: 116, 4: 150, 5: 202, 6: 240) Run `nonogram_pool` and then `nonogram_pool check` | "The pool has 828 puzzles" with those counts, and the last line says "Built 828 of 828 puzzles in ... ms (0 failed, 0 with nothing to cross)" |
+| 5 | Run `nonogram_open free list` | "Done: 0 / 828", and none of these is in the list with the old cut: Eye Patch, Cork Bobber, Combined Ring, Sandstone (Outlet is in level 1 and Art Photo 2 is in level 2, each cut in another way) |
+| 6 | Run `nonogram_open progress run` and `nonogram_open endless` and solve a puzzle in each | Both start and play as before |
+| 7 | If you had a saved Progress Mode run with a puzzle which left the pool, open the Progress Mode of the machine | The run starts from zero (the log says the saved run doesn't match the pool) |
 
 ## Step 9: final docs
 

@@ -138,6 +138,9 @@ internal static class LogicSelfTest
         // 12. the keys of the player
         RunKeyChecks(results);
 
+        // 13. puzzles with nothing to cross
+        RunNothingToCrossChecks(results);
+
         results.Finish();
     }
 
@@ -188,6 +191,17 @@ internal static class LogicSelfTest
         StardewValley.Response[] again = MachinePatch.WithExtras(withFree, "Free Mode", "Change Keys");
         results.Expect("Machine: other questions are left alone, and a question which already has Free Mode doesn't get a second one",
             ReferenceEquals(MachinePatch.WithExtras(other, "Free Mode", "Change Keys"), other) && ReferenceEquals(again, withFree));
+    }
+
+    private static void RunNothingToCrossChecks(Results results)
+    {
+        NonogramPuzzle? holes = Create(TestPuzzles.Holes);
+        NonogramPuzzle? cross = Create(TestPuzzles.Cross);
+        NonogramPuzzle? frame = Create(TestPuzzles.Frame);
+        NonogramPuzzle? dots = Create(new[] { "#.#", "...", "#.#" });
+        results.Expect("Nothing to cross: puzzles where the lines of zeros take every unfilled cell (the holes, and four dots) are found, the cross and the frame are not",
+            holes is not null && holes.HasNothingToCross && dots is not null && dots.HasNothingToCross
+            && cross is not null && !cross.HasNothingToCross && frame is not null && !frame.HasNothingToCross);
     }
 
     private static void RunAutoCrossChecks(Results results)

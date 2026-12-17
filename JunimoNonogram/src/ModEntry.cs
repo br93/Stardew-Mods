@@ -86,7 +86,7 @@ internal sealed class ModEntry : Mod
 
         helper.ConsoleCommands.Add(
             "nonogram_pool",
-            "Shows how many puzzles each level has in assets/puzzles.json. With 'check' it also builds every puzzle from the game's sprites and reports the ones which fail. It's the mod's own test command.",
+            "Shows how many puzzles each level has in assets/puzzles.json. With 'check' it also builds every puzzle from the game's sprites and reports the ones which fail and the ones with nothing to cross (only to fill). It's the mod's own test command.",
             this.OnPoolCommand
         );
 
@@ -636,13 +636,22 @@ internal sealed class ModEntry : Mod
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
         int failed = 0;
+        int nothingToCross = 0;
         foreach (PoolEntry entry in puzzles.All)
         {
-            if (puzzles.Build(entry, message => this.Monitor.Log(message, LogLevel.Warn)) is null)
+            PuzzleImage? image = puzzles.Build(entry, message => this.Monitor.Log(message, LogLevel.Warn));
+            if (image is null)
+            {
                 failed++;
+            }
+            else if (image.Puzzle.HasNothingToCross)
+            {
+                nothingToCross++;
+                this.Monitor.Log($"Nothing to cross, only to fill: {entry.Name} ({entry.Source}).", LogLevel.Warn);
+            }
         }
 
-        this.Monitor.Log($"Built {puzzles.Count - failed} of {puzzles.Count} puzzles in {watch.ElapsedMilliseconds} ms ({failed} failed).", failed == 0 ? LogLevel.Info : LogLevel.Warn);
+        this.Monitor.Log($"Built {puzzles.Count - failed} of {puzzles.Count} puzzles in {watch.ElapsedMilliseconds} ms ({failed} failed, {nothingToCross} with nothing to cross).", failed == 0 && nothingToCross == 0 ? LogLevel.Info : LogLevel.Warn);
     }
 
     private void OnScanCommand()

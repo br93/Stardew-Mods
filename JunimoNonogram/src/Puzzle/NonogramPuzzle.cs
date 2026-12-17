@@ -205,6 +205,27 @@ internal sealed class NonogramPuzzle
             this.CrossOutColumn(x);
     }
 
+    /// <summary>
+    /// True when the lines with the clue 0, which start crossed out, already take every cell which is not filled in the answer: all that is left to do
+    /// is to fill every empty cell, with no logic at all. Such a puzzle is left out of the pool.
+    /// </summary>
+    public bool HasNothingToCross
+    {
+        get
+        {
+            for (int y = 0; y < this.Height; y++)
+            {
+                for (int x = 0; x < this.Width; x++)
+                {
+                    if (!this.solution[y * this.Width + x] && this.RowClues[y][0] != 0 && this.ColumnClues[x][0] != 0)
+                        return false;
+                }
+            }
+
+            return true;
+        }
+    }
+
     /// <summary>Whether this cell is filled in the answer. The solver uses it, and the game shouldn't show it.</summary>
     public bool IsSolutionFilled(int x, int y)
     {

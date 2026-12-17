@@ -94,6 +94,7 @@ internal sealed class SpriteScanner
             ["  made from the light parts"] = 0,
             ["  made from the silhouette"] = 0,
             ["line logic can't solve"] = 0,
+            ["nothing left to cross"] = 0,
             ["failed to read"] = 0
         };
         foreach (int limit in SizeLimits)
@@ -248,6 +249,7 @@ internal sealed class SpriteScanner
         int mode = SpriteMode.Silhouette;
         int filled = 0;
         bool anyCreated = false;
+        bool anyNothingToCross = false;
         foreach (int tryMode in new[] { SpriteMode.Dark, SpriteMode.Light, SpriteMode.Silhouette })
         {
             if (tryMode != SpriteMode.Silhouette && threshold < 0)
@@ -263,6 +265,14 @@ internal sealed class SpriteScanner
                 continue;
 
             anyCreated = true;
+
+            // a puzzle where the lines of zeros already take every cell which isn't filled is only "fill all that is left": not a puzzle
+            if (created.HasNothingToCross)
+            {
+                anyNothingToCross = true;
+                continue;
+            }
+
             if (!this.solver.CanSolve(created))
                 continue;
 
@@ -275,7 +285,7 @@ internal sealed class SpriteScanner
 
         if (rows is null || puzzle is null)
         {
-            counts[anyCreated ? "line logic can't solve" : "full rectangle"]++;
+            counts[anyNothingToCross ? "nothing left to cross" : anyCreated ? "line logic can't solve" : "full rectangle"]++;
             return;
         }
 
