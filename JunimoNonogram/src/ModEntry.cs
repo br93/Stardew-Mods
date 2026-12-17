@@ -50,7 +50,9 @@ internal sealed class ModEntry : Mod
     public override void Entry(IModHelper helper)
     {
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
-        KartPatch.Apply(new Harmony(this.ModManifest.UniqueID), this.Monitor, this.CreateGame);
+        var harmony = new Harmony(this.ModManifest.UniqueID);
+        KartPatch.Apply(harmony, this.Monitor, this.CreateGame);
+        MachinePatch.Apply(harmony, this.Monitor, this.CreateFreeList, () => helper.Translation.Get("free.title").ToString());
 
         helper.ConsoleCommands.Add(
             "nonogram_open",

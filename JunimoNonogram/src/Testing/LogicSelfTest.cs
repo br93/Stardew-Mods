@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Text;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
+using JunimoNonogram.Patches;
 using JunimoNonogram.Pool;
 using JunimoNonogram.Puzzle;
 using JunimoNonogram.Run;
@@ -130,7 +131,24 @@ internal static class LogicSelfTest
         // 10. how a sprite becomes cells
         RunSpriteCutChecks(results);
 
+        // 11. the question of the machines
+        RunMachineChecks(results);
+
         results.Finish();
+    }
+
+    private static void RunMachineChecks(Results results)
+    {
+        var machine = new[] { new StardewValley.Response("Progress", "P"), new StardewValley.Response("Endless", "E"), new StardewValley.Response("Exit", "X") };
+        StardewValley.Response[] withFree = MachinePatch.WithFree(machine, "Free Mode");
+        results.Expect("Machine: the question gets \"Free Mode\" between Endless Mode and Exit (Progress, Endless, Free, Exit)",
+            withFree.Length == 4 && withFree[0].responseKey == "Progress" && withFree[1].responseKey == "Endless" && withFree[2].responseKey == "Free"
+            && withFree[2].responseText == "Free Mode" && withFree[3].responseKey == "Exit" && machine.Length == 3);
+
+        var other = new[] { new StardewValley.Response("Yes", "Y"), new StardewValley.Response("No", "N") };
+        StardewValley.Response[] again = MachinePatch.WithFree(withFree, "Free Mode");
+        results.Expect("Machine: other questions are left alone, and a question which already has Free Mode doesn't get a second one",
+            ReferenceEquals(MachinePatch.WithFree(other, "Free Mode"), other) && ReferenceEquals(again, withFree));
     }
 
     private static void RunAutoCrossChecks(Results results)

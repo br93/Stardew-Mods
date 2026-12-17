@@ -4,8 +4,8 @@ A Stardew Valley mod that replaces the Junimo Kart game in the Stardrop Saloon w
 the nonogram gives the same rewards and marks as playing Junimo Kart. Journey of the Prairie King isn't touched.
 
 The mod is still being built. Playing Progress Mode (30 puzzles in 6 levels, saved as you go) and Endless Mode (random puzzles, with a
-score and a best score) already works. Free Mode (a list of all the 832 puzzles, with a Stardrop for each mode where you solved it) and the
-achievement for solving every puzzle are written, but the machine's third option isn't finished yet.
+score and a best score) already works. Free Mode (a list of all the 832 puzzles, with a Stardrop for each mode where you solved it, and a
+tab with only the puzzles still to do) is the third option of the machine, and there is an achievement for solving every puzzle.
 
 ## What you need
 

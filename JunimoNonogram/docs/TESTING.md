@@ -627,12 +627,12 @@ Result: all tests passed (1 to 14).
 - That `GetScores()` gives the scores in any order (the mod sorts them itself), and that the board keeps more than 5 scores (the game's way of cutting is not known).
 - That the message "JunimoKartHighScore" exists in 1.6.15 with the same name.
 
-## Step 6c-3: Free Mode and the achievement
+## Step 6c-3: Free Mode and the achievement (tested, passed)
 
 What it does: Free Mode is a list of all the 832 puzzles. For each level from 1 to 6 there is a title ("Level 1"...) and under it the puzzles by name. Each line has the name, the size of the grid (width x height) and
 three columns P, E and F (Progress, Endless, Free): a Stardrop shows in the column of each mode where that puzzle was solved. The top has "Free Mode" and "Done: N / 832"
 (the puzzles solved in any mode). A puzzle chosen opens; Continue or Leave comes back to the list. The list has no score and nothing of a puzzle left halfway is kept. The
-achievement "Nonogram Master" is given when all 832 puzzles were solved, in any mode. The list has two tabs, "All" (the whole list) and "To do" (only the puzzles not solved in any mode, with no columns P E F), chosen with Left and Right, or a click. (The third option of the machine, "Free Mode", comes in 6c-4. Until then the list opens by the command.)
+achievement "Nonogram Master" is given when all 832 puzzles were solved, in any mode. The list has two tabs, "All" (the whole list) and "To do" (only the puzzles not solved in any mode, with no columns P E F), chosen with Left and Right, or a click. (The third option of the machine, "Free Mode", is step 6c-4; the list also opens by the command.)
 Preparation: build the mod, start a save and close every menu. Back up the save: tests 15 to 19 change the marks and the achievement. The commands are typed in the SMAPI console.
 
 | # | Do this | Expected |
@@ -666,11 +666,36 @@ Preparation: build the mod, start a save and close every menu. Back up the save:
 | 27 | Solve that puzzle from "To do" and press Continue | The achievement window shows (as in test 16). The list comes back to the tab "To do" with no lines and the text "Everything is done!" in the middle; the arrows, Page Up/Down, Home and End do nothing wrong (no error in the log) and Esc leaves |
 | 28 | Run `nonogram_done reset`; open the list, press the right arrow, and scroll with the wheel, the bar and Page Down | The tab "To do" scrolls like "All" (same controls). Resize the window with the tab "To do" on: it is placed again with no lost line |
 
+Result: all tests passed (1 to 28).
+
 #### Not verified before writing the code (part 6c-3)
 
 - That the Stardrop is the object `(O)434` of the game and that `ItemRegistry.GetDataOrErrorItem` gives its texture and rectangle: the ID is from two lists of items of the game; the drawing is the one thing to look at in test 11.
 - That `Data/Achievements` takes the text "name^description^true^-1^-1" in 1.6.15 as it did before, and that `Game1.getAchievement(930100)` works for it: the same way Moonlit Confections does it.
 - That the list is fast with its 838 lines (only the ones shown are drawn). Tell me if scrolling stutters.
+
+## Step 6c-4: Free Mode in the machines
+
+What it does: the question of the Junimo Kart machines gets a third answer, "Free Mode", between "Endless Mode" and "Exit". It shows in the same machines and at the same time as Endless Mode: in the Saloon once you have the Skull Key (the question is the same one the Kart had, with the title "Junimo Nonogram"), and in the arcade system of the farm. Choosing it opens the list of Free Mode; Esc in the list goes back to the game.
+Preparation: build the mod and start a save. The commands are typed in the SMAPI console. Use `nonogram_done reset` first if you want an empty list.
+
+| # | Do this | Expected |
+|---|---------|----------|
+| 1 | Build the mod and run `nonogram_test` | The build passes and the log says 100 passed, 0 failed. At the start of the game the log has no warning about "the question of the Junimo Kart machines" |
+| 2 | Run `debug skullkey`, `debug time 1400` and `debug warp Saloon`, walk to the machine and use it | The box "Junimo Nonogram" has four answers in this order: Progress Mode, Endless Mode, Free Mode, Exit. "Free Mode" is written like the list's title |
+| 3 | Choose Free Mode | The list of Free Mode opens (title "Free Mode", "Done: N / 832", the tabs "All" and "To do", no music). The log has no line "Junimo Kart was replaced with the nonogram" |
+| 4 | Press Esc in the list | You are back in the Saloon, you can walk. Use the machine again: the same four answers |
+| 5 | Choose Progress Mode (or the resume question), leave it with Esc and Leave; then Endless Mode: the title screen, Esc | Both work as before. Choose Exit: the box closes and nothing else happens |
+| 6 | Choose Free Mode, open a puzzle, solve it, press Finish and Continue, then Esc and use the machine again, Free Mode | The puzzle you solved has the Stardrop in the column F, and the count on the top went up by one |
+| 7 | With the gamepad choose Free Mode with the A button; with the keyboard with Enter (and with a click) | The three ways open the list |
+| 8 | Use the Journey of the Prairie King machine of the Saloon | Its question has only its own answers (Continue / New Game / Exit, or it just starts). "Free Mode" does not show there |
+| 9 | If the save has the arcade system of the farm (the prize letter of Progress Mode, tests 13 to 15 of step 6b), put it down and use it | The same four answers, and Free Mode opens the list |
+| 10 | (If the save has no Skull Key) use the machine before `debug skullkey` | The game's own message that the machine is out of order. No question and no Free Mode |
+
+#### Not verified before writing the code (part 6c-4)
+
+- That the Saloon of 1.6.15 and the arcade system of the farm make their question the way the 1.6 code I read does (the code is from a decompiled 1.6 of the game, not from 1.6.15 itself). Tests 2 and 9 show it.
+- That the box with answers is made by the constructor `DialogueBox(string, Response[], int)` for this question: if the question shows with only three answers, tell me and send the log.
 
 ## Step 8: "Change keys" screen
 
