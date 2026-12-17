@@ -125,10 +125,15 @@ internal sealed class KeysScreen
         if ((keys.IsKeyDown(Keys.Escape) && !previousKeyboard.IsKeyDown(Keys.Escape)) || (pad.IsButtonDown(Buttons.B) && !previousGamepad.IsButtonDown(Buttons.B)))
             return true;
 
+        // the four lines are one under the other, and Reset and Done are side by side under them
         if (now.Up && !before.Up)
-            this.selected = (this.selected + ItemCount - 1) % ItemCount;
+            this.selected = this.selected >= ResetItem ? Rows - 1 : this.selected == 0 ? ResetItem : this.selected - 1;
         else if (now.Down && !before.Down)
-            this.selected = (this.selected + 1) % ItemCount;
+            this.selected = this.selected >= ResetItem ? 0 : this.selected == Rows - 1 ? ResetItem : this.selected + 1;
+        else if (now.Left && !before.Left && this.selected == DoneItem)
+            this.selected = ResetItem;
+        else if (now.Right && !before.Right && this.selected == ResetItem)
+            this.selected = DoneItem;
 
         int mouseX = Game1.getMouseX();
         int mouseY = Game1.getMouseY();
